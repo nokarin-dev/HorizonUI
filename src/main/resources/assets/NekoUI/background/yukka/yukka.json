@@ -1,0 +1,1339 @@
+{
+  "namespace": "bg_animations",
+  "core": {
+    "type": "image",
+    "fill": true,
+    "bilinear": true
+  },
+  "bg_main@core": {
+    "texture": "neko/common_background/bg_main"
+  },
+  "bg_play@core": {
+    "texture": "neko/common_background/bg_playscreen"
+  },
+  "bg_settings@core": {
+    "texture": "neko/common_background/bg_settings"
+  },
+  "blur_a": {
+    "type": "image",
+    "alpha": "@alpha_uwu",
+    "texture": "ui/neko/uwu/blur",
+    "fill": true,
+    "bilinear": true
+  },
+  "blur_b": {
+    "type": "image",
+    "alpha": "@alpha_uwu_2",
+    "texture": "ui/neko/uwu/blur",
+    "fill": true,
+    "bilinear": true
+  },
+  "blur_c": {
+    "type": "image",
+    "alpha": "@alpha_uwu_2",
+    "texture": "ui/neko/uwu/notice",
+    "fill": true,
+    "bilinear": true
+  },
+  "core_bg": {
+    "type": "panel",
+    "controls": [
+      {
+        "panel_a": {
+          "type": "panel",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "yaemiko",
+              "source_property_name": "#toggle_state",
+              "target_property_name": "#visible"
+            }
+          ],
+          "controls": [
+            {
+              "core@neko_c.bg_2": {
+                "fill": true,
+                "alpha": 0.8
+              }
+            },
+            {
+              "bg_main@bg_main": {
+                "alpha": 0
+              }
+            }
+          ]
+        }
+      },
+      {
+        "panel_b": {
+          "type": "panel",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "venti",
+              "source_property_name": "#toggle_state",
+              "target_property_name": "#visible"
+            }
+          ],
+          "controls": [
+            {
+              "bg_main@bg_main": {}
+            }
+          ]
+        }
+      }
+      /*      {
+        "panel_d": {
+          "type": "panel",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "raiden",
+              "source_property_name": "#toggle_state",
+              "target_property_name": "#visible"
+            }
+          ],
+          "controls": [
+            {
+              "blur_c@blur_c": {}
+            }
+          ]
+        }
+      } */
+    ]
+  },
+  /*///// ANIMATION TEMPLATE /////*/
+  "anim_base": {
+    "anim_type": "offset",
+    "easing": "linear",
+    "duration": "$duration_per_frame",
+    "from": "$anm_offset",
+    "to": "$anm_offset"
+  },
+  /*///// CONTENT /////*/
+  "img": {
+    "type": "image",
+    "bilinear": true,
+    "fill": true,
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "texture": "('ui/neko/uwu/' + $img + '-min' )" //"('ui/neko/uwu/' + $img + '-min' )"
+  },
+  /*///// STACK PANEL /////*/
+  "bg_anim": {
+    "type": "stack_panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "offset": "@bg_animations.01",
+    "$duration_per_frame|default": 0.10,
+    "controls": [
+      {
+        "i01@bg_animations.img": {
+          "$img": "ezgif-frame-001"
+        }
+      },
+      {
+        "i02@bg_animations.img": {
+          "$img": "ezgif-frame-002"
+        }
+      },
+      {
+        "i03@bg_animations.img": {
+          "$img": "ezgif-frame-003"
+        }
+      },
+      {
+        "i04@bg_animations.img": {
+          "$img": "ezgif-frame-004"
+        }
+      },
+      {
+        "i05@bg_animations.img": {
+          "$img": "ezgif-frame-005"
+        }
+      },
+      {
+        "i06@bg_animations.img": {
+          "$img": "ezgif-frame-006"
+        }
+      },
+      {
+        "i07@bg_animations.img": {
+          "$img": "ezgif-frame-007"
+        }
+      },
+      {
+        "i08@bg_animations.img": {
+          "$img": "ezgif-frame-008"
+        }
+      },
+      {
+        "i09@bg_animations.img": {
+          "$img": "ezgif-frame-009"
+        }
+      },
+      {
+        "i10@bg_animations.img": {
+          "$img": "ezgif-frame-010"
+        }
+      },
+      {
+        "i11@bg_animations.img": {
+          "$img": "ezgif-frame-011"
+        }
+      },
+      {
+        "i12@bg_animations.img": {
+          "$img": "ezgif-frame-012"
+        }
+      },
+      {
+        "i13@bg_animations.img": {
+          "$img": "ezgif-frame-013"
+        }
+      },
+      {
+        "i14@bg_animations.img": {
+          "$img": "ezgif-frame-014"
+        }
+      },
+      {
+        "i15@bg_animations.img": {
+          "$img": "ezgif-frame-015"
+        }
+      },
+      {
+        "i16@bg_animations.img": {
+          "$img": "ezgif-frame-016"
+        }
+      },
+      {
+        "i17@bg_animations.img": {
+          "$img": "ezgif-frame-017"
+        }
+      },
+      {
+        "i18@bg_animations.img": {
+          "$img": "ezgif-frame-018"
+        }
+      },
+      {
+        "i19@bg_animations.img": {
+          "$img": "ezgif-frame-019"
+        }
+      },
+      {
+        "i20@bg_animations.img": {
+          "$img": "ezgif-frame-020"
+        }
+      },
+      {
+        "i21@bg_animations.img": {
+          "$img": "ezgif-frame-021"
+        }
+      },
+      {
+        "i22@bg_animations.img": {
+          "$img": "ezgif-frame-022"
+        }
+      },
+      {
+        "i23@bg_animations.img": {
+          "$img": "ezgif-frame-023"
+        }
+      },
+      {
+        "i24@bg_animations.img": {
+          "$img": "ezgif-frame-024"
+        }
+      },
+      {
+        "i25@bg_animations.img": {
+          "$img": "ezgif-frame-025"
+        }
+      },
+      {
+        "i26@bg_animations.img": {
+          "$img": "ezgif-frame-026"
+        }
+      },
+      {
+        "i27@bg_animations.img": {
+          "$img": "ezgif-frame-027"
+        }
+      },
+      {
+        "i28@bg_animations.img": {
+          "$img": "ezgif-frame-028"
+        }
+      },
+      {
+        "i29@bg_animations.img": {
+          "$img": "ezgif-frame-029"
+        }
+      },
+      {
+        "i30@bg_animations.img": {
+          "$img": "ezgif-frame-030"
+        }
+      },
+      {
+        "i31@bg_animations.img": {
+          "$img": "ezgif-frame-031"
+        }
+      },
+      {
+        "i32@bg_animations.img": {
+          "$img": "ezgif-frame-032"
+        }
+      },
+      {
+        "i33@bg_animations.img": {
+          "$img": "ezgif-frame-033"
+        }
+      },
+      {
+        "i34@bg_animations.img": {
+          "$img": "ezgif-frame-034"
+        }
+      },
+      {
+        "i35@bg_animations.img": {
+          "$img": "ezgif-frame-035"
+        }
+      },
+      {
+        "i36@bg_animations.img": {
+          "$img": "ezgif-frame-036"
+        }
+      },
+      {
+        "i37@bg_animations.img": {
+          "$img": "ezgif-frame-037"
+        }
+      },
+      {
+        "i38@bg_animations.img": {
+          "$img": "ezgif-frame-038"
+        }
+      },
+      {
+        "i39@bg_animations.img": {
+          "$img": "ezgif-frame-039"
+        }
+      },
+      {
+        "i40@bg_animations.img": {
+          "$img": "ezgif-frame-040"
+        }
+      },
+      {
+        "i41@bg_animations.img": {
+          "$img": "ezgif-frame-041"
+        }
+      },
+      {
+        "i42@bg_animations.img": {
+          "$img": "ezgif-frame-042"
+        }
+      },
+      {
+        "i43@bg_animations.img": {
+          "$img": "ezgif-frame-043"
+        }
+      },
+      {
+        "i44@bg_animations.img": {
+          "$img": "ezgif-frame-044"
+        }
+      },
+      {
+        "i45@bg_animations.img": {
+          "$img": "ezgif-frame-045"
+        }
+      },
+      {
+        "i46@bg_animations.img": {
+          "$img": "ezgif-frame-046"
+        }
+      },
+      {
+        "i47@bg_animations.img": {
+          "$img": "ezgif-frame-047"
+        }
+      },
+      {
+        "i48@bg_animations.img": {
+          "$img": "ezgif-frame-048"
+        }
+      },
+      {
+        "i49@bg_animations.img": {
+          "$img": "ezgif-frame-049"
+        }
+      },
+      {
+        "i50@bg_animations.img": {
+          "$img": "ezgif-frame-050"
+        }
+      },
+      {
+        "i01@bg_animations.img": {
+          "$img": "ezgif-frame-051"
+        }
+      },
+      {
+        "i02@bg_animations.img": {
+          "$img": "ezgif-frame-052"
+        }
+      },
+      {
+        "i03@bg_animations.img": {
+          "$img": "ezgif-frame-053"
+        }
+      },
+      {
+        "i04@bg_animations.img": {
+          "$img": "ezgif-frame-054"
+        }
+      },
+      {
+        "i05@bg_animations.img": {
+          "$img": "ezgif-frame-055"
+        }
+      },
+      {
+        "i06@bg_animations.img": {
+          "$img": "ezgif-frame-056"
+        }
+      },
+      {
+        "i07@bg_animations.img": {
+          "$img": "ezgif-frame-057"
+        }
+      },
+      {
+        "i08@bg_animations.img": {
+          "$img": "ezgif-frame-058"
+        }
+      },
+      {
+        "i09@bg_animations.img": {
+          "$img": "ezgif-frame-059"
+        }
+      },
+      {
+        "i10@bg_animations.img": {
+          "$img": "ezgif-frame-060"
+        }
+      },
+      {
+        "i11@bg_animations.img": {
+          "$img": "ezgif-frame-061"
+        }
+      },
+      {
+        "i12@bg_animations.img": {
+          "$img": "ezgif-frame-062"
+        }
+      },
+      {
+        "i13@bg_animations.img": {
+          "$img": "ezgif-frame-063"
+        }
+      },
+      {
+        "i14@bg_animations.img": {
+          "$img": "ezgif-frame-064"
+        }
+      },
+      {
+        "i15@bg_animations.img": {
+          "$img": "ezgif-frame-065"
+        }
+      },
+      {
+        "i16@bg_animations.img": {
+          "$img": "ezgif-frame-066"
+        }
+      },
+      {
+        "i17@bg_animations.img": {
+          "$img": "ezgif-frame-067"
+        }
+      },
+      {
+        "i18@bg_animations.img": {
+          "$img": "ezgif-frame-068"
+        }
+      },
+      {
+        "i19@bg_animations.img": {
+          "$img": "ezgif-frame-069"
+        }
+      },
+      {
+        "i20@bg_animations.img": {
+          "$img": "ezgif-frame-070"
+        }
+      },
+      {
+        "i21@bg_animations.img": {
+          "$img": "ezgif-frame-071"
+        }
+      },
+      {
+        "i22@bg_animations.img": {
+          "$img": "ezgif-frame-072"
+        }
+      },
+      {
+        "i23@bg_animations.img": {
+          "$img": "ezgif-frame-073"
+        }
+      },
+      {
+        "i24@bg_animations.img": {
+          "$img": "ezgif-frame-074"
+        }
+      },
+      {
+        "i25@bg_animations.img": {
+          "$img": "ezgif-frame-075"
+        }
+      },
+      {
+        "i26@bg_animations.img": {
+          "$img": "ezgif-frame-076"
+        }
+      },
+      {
+        "i27@bg_animations.img": {
+          "$img": "ezgif-frame-077"
+        }
+      },
+      {
+        "i28@bg_animations.img": {
+          "$img": "ezgif-frame-078"
+        }
+      },
+      {
+        "i29@bg_animations.img": {
+          "$img": "ezgif-frame-079"
+        }
+      },
+      {
+        "i30@bg_animations.img": {
+          "$img": "ezgif-frame-080"
+        }
+      },
+      {
+        "i31@bg_animations.img": {
+          "$img": "ezgif-frame-081"
+        }
+      },
+      {
+        "i32@bg_animations.img": {
+          "$img": "ezgif-frame-082"
+        }
+      },
+      {
+        "i33@bg_animations.img": {
+          "$img": "ezgif-frame-083"
+        }
+      },
+      {
+        "i34@bg_animations.img": {
+          "$img": "ezgif-frame-084"
+        }
+      },
+      {
+        "i35@bg_animations.img": {
+          "$img": "ezgif-frame-085"
+        }
+      },
+      {
+        "i36@bg_animations.img": {
+          "$img": "ezgif-frame-086"
+        }
+      },
+      {
+        "i37@bg_animations.img": {
+          "$img": "ezgif-frame-087"
+        }
+      },
+      {
+        "i38@bg_animations.img": {
+          "$img": "ezgif-frame-088"
+        }
+      },
+      {
+        "i39@bg_animations.img": {
+          "$img": "ezgif-frame-089"
+        }
+      },
+      {
+        "i40@bg_animations.img": {
+          "$img": "ezgif-frame-090"
+        }
+      },
+      {
+        "i41@bg_animations.img": {
+          "$img": "ezgif-frame-091"
+        }
+      },
+      {
+        "i42@bg_animations.img": {
+          "$img": "ezgif-frame-092"
+        }
+      },
+      {
+        "i43@bg_animations.img": {
+          "$img": "ezgif-frame-093"
+        }
+      },
+      {
+        "i44@bg_animations.img": {
+          "$img": "ezgif-frame-094"
+        }
+      },
+      {
+        "i45@bg_animations.img": {
+          "$img": "ezgif-frame-095"
+        }
+      },
+      {
+        "i46@bg_animations.img": {
+          "$img": "ezgif-frame-096"
+        }
+      },
+      {
+        "i47@bg_animations.img": {
+          "$img": "ezgif-frame-097"
+        }
+      },
+      {
+        "i48@bg_animations.img": {
+          "$img": "ezgif-frame-098"
+        }
+      },
+      {
+        "i49@bg_animations.img": {
+          "$img": "ezgif-frame-099"
+        }
+      },
+      {
+        "i50@bg_animations.img": {
+          "$img": "ezgif-frame-100"
+        }
+      }
+    ]
+  },
+  /*///// FRAMES /////*/
+  "01@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " 0% "
+    ],
+    "next": "@bg_animations.02"
+  },
+  "02@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -100% "
+    ],
+    "next": "@bg_animations.03"
+  },
+  "03@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -200% "
+    ],
+    "next": "@bg_animations.04"
+  },
+  "04@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -300% "
+    ],
+    "next": "@bg_animations.05"
+  },
+  "05@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -400% "
+    ],
+    "next": "@bg_animations.06"
+  },
+  "06@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -500% "
+    ],
+    "next": "@bg_animations.07"
+  },
+  "07@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -600% "
+    ],
+    "next": "@bg_animations.08"
+  },
+  "08@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -700% "
+    ],
+    "next": "@bg_animations.09"
+  },
+  "09@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -800% "
+    ],
+    "next": "@bg_animations.10"
+  },
+  "10@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -900% "
+    ],
+    "next": "@bg_animations.11"
+  },
+  "11@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -1000% "
+    ],
+    "next": "@bg_animations.12"
+  },
+  "12@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -1100% "
+    ],
+    "next": "@bg_animations.13"
+  },
+  "13@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -1200% "
+    ],
+    "next": "@bg_animations.14"
+  },
+  "14@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -1300% "
+    ],
+    "next": "@bg_animations.15"
+  },
+  "15@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -1400% "
+    ],
+    "next": "@bg_animations.16"
+  },
+  "16@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -1500% "
+    ],
+    "next": "@bg_animations.17"
+  },
+  "17@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -1600% "
+    ],
+    "next": "@bg_animations.18"
+  },
+  "18@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -1700% "
+    ],
+    "next": "@bg_animations.19"
+  },
+  "19@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -1800% "
+    ],
+    "next": "@bg_animations.20"
+  },
+  "20@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -1900% "
+    ],
+    "next": "@bg_animations.21"
+  },
+  "21@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -2000% "
+    ],
+    "next": "@bg_animations.22"
+  },
+  "22@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -2100% "
+    ],
+    "next": "@bg_animations.23"
+  },
+  "23@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -2200% "
+    ],
+    "next": "@bg_animations.24"
+  },
+  "24@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -2300% "
+    ],
+    "next": "@bg_animations.25"
+  },
+  "25@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -2400% "
+    ],
+    "next": "@bg_animations.26"
+  },
+  "26@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -2500% "
+    ],
+    "next": "@bg_animations.27"
+  },
+  "27@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -2600% "
+    ],
+    "next": "@bg_animations.28"
+  },
+  "28@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -2700% "
+    ],
+    "next": "@bg_animations.29"
+  },
+  "29@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -2800% "
+    ],
+    "next": "@bg_animations.30"
+  },
+  "30@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -2900% "
+    ],
+    "next": "@bg_animations.31"
+  },
+  "31@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -3000% "
+    ],
+    "next": "@bg_animations.32"
+  },
+  "32@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -3100% "
+    ],
+    "next": "@bg_animations.33"
+  },
+  "33@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -3200% "
+    ],
+    "next": "@bg_animations.34"
+  },
+  "34@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -3300% "
+    ],
+    "next": "@bg_animations.35"
+  },
+  "35@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -3400% "
+    ],
+    "next": "@bg_animations.36"
+  },
+  "36@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -3500% "
+    ],
+    "next": "@bg_animations.37"
+  },
+  "37@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -3600% "
+    ],
+    "next": "@bg_animations.38"
+  },
+  "38@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -3700% "
+    ],
+    "next": "@bg_animations.39"
+  },
+  "39@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -3800% "
+    ],
+    "next": "@bg_animations.40"
+  },
+  "40@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -3900% "
+    ],
+    "next": "@bg_animations.41"
+  },
+  "41@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -4000% "
+    ],
+    "next": "@bg_animations.42"
+  },
+  "42@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -4100% "
+    ],
+    "next": "@bg_animations.43"
+  },
+  "43@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -4200% "
+    ],
+    "next": "@bg_animations.44"
+  },
+  "44@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -4300% "
+    ],
+    "next": "@bg_animations.45"
+  },
+  "45@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -4400% "
+    ],
+    "next": "@bg_animations.46"
+  },
+  "46@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -4500% "
+    ],
+    "next": "@bg_animations.47"
+  },
+  "47@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -4600% "
+    ],
+    "next": "@bg_animations.48"
+  },
+  "48@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -4700% "
+    ],
+    "next": "@bg_animations.49"
+  },
+  "49@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -4800% "
+    ],
+    "next": "@bg_animations.50"
+  },
+  "50@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -4900% "
+    ],
+    "next": "@bg_animations.51"
+  },
+  "51@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -5000% "
+    ],
+    "next": "@bg_animations.52"
+  },
+  "52@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -5100% "
+    ],
+    "next": "@bg_animations.53"
+  },
+  "53@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -5200% "
+    ],
+    "next": "@bg_animations.54"
+  },
+  "54@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -5300% "
+    ],
+    "next": "@bg_animations.55"
+  },
+  "55@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -5400% "
+    ],
+    "next": "@bg_animations.56"
+  },
+  "56@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -5500% "
+    ],
+    "next": "@bg_animations.57"
+  },
+  "57@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -5600% "
+    ],
+    "next": "@bg_animations.58"
+  },
+  "58@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -5700% "
+    ],
+    "next": "@bg_animations.59"
+  },
+  "59@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -5800% "
+    ],
+    "next": "@bg_animations.60"
+  },
+  "60@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -5900% "
+    ],
+    "next": "@bg_animations.61"
+  },
+  "61@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -6000% "
+    ],
+    "next": "@bg_animations.62"
+  },
+  "62@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -6100% "
+    ],
+    "next": "@bg_animations.63"
+  },
+  "63@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -6200% "
+    ],
+    "next": "@bg_animations.64"
+  },
+  "64@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -6300% "
+    ],
+    "next": "@bg_animations.65"
+  }, // edit 65
+  "65@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -6400% "
+    ],
+    "next": "@bg_animations.66"
+  }, // edit 66
+  "66@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -6500% "
+    ],
+    "next": "@bg_animations.01"
+  },
+  "67@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -6600% "
+    ],
+    "next": "@bg_animations.68"
+  }, // edit 68
+  "68@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -6700% "
+    ],
+    "next": "@bg_animations.69"
+  }, // edit 69 
+  "69@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -6800% "
+    ],
+    "next": "@bg_animations.70"
+  },
+  "70@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -6900% "
+    ],
+    "next": "@bg_animations.71"
+  },
+  "71@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -7000% "
+    ],
+    "next": "@bg_animations.72"
+  },
+  "72@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -7100% "
+    ],
+    "next": "@bg_animations.73"
+  },
+  "73@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -7200% "
+    ],
+    "next": "@bg_animations.74"
+  },
+  "74@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -7300% "
+    ],
+    "next": "@bg_animations.75"
+  },
+  "75@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -7400% "
+    ],
+    "next": "@bg_animations.76"
+  },
+  "76@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -7500% "
+    ],
+    "next": "@bg_animations.77"
+  },
+  "77@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -7600% "
+    ],
+    "next": "@bg_animations.78"
+  },
+  "78@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -7700% "
+    ],
+    "next": "@bg_animations.79"
+  },
+  "79@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -7800% "
+    ],
+    "next": "@bg_animations.80"
+  },
+  "80@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -7900% "
+    ],
+    "next": "@bg_animations.81"
+  },
+  "81@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -8000% "
+    ],
+    "next": "@bg_animations.82"
+  },
+  "82@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -8100% "
+    ],
+    "next": "@bg_animations.83"
+  },
+  "83@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -8200% "
+    ],
+    "next": "@bg_animations.84"
+  },
+  "84@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -8300% "
+    ],
+    "next": "@bg_animations.85"
+  },
+  "85@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -8400% "
+    ],
+    "next": "@bg_animations.86"
+  },
+  "86@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -8500% "
+    ],
+    "next": "@bg_animations.87"
+  },
+  "87@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -8600% "
+    ],
+    "next": "@bg_animations.88"
+  },
+  "88@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -8700% "
+    ],
+    "next": "@bg_animations.89"
+  },
+  "89@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -8800% "
+    ],
+    "next": "@bg_animations.90"
+  },
+  "90@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -8900% "
+    ],
+    "next": "@bg_animations.91"
+  },
+  "91@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -9000% "
+    ],
+    "next": "@bg_animations.92"
+  },
+  "92@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -9100% "
+    ],
+    "next": "@bg_animations.93"
+  },
+  "93@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -9200% "
+    ],
+    "next": "@bg_animations.94"
+  },
+  "94@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -9300% "
+    ],
+    "next": "@bg_animations.95"
+  },
+  "95@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -9400% "
+    ],
+    "next": "@bg_animations.01"
+  },
+  "96@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -9500% "
+    ],
+    "next": "@bg_animations.97"
+  },
+  "97@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -9600% "
+    ],
+    "next": "@bg_animations.98"
+  },
+  "98@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -9700% "
+    ],
+    "next": "@bg_animations.99"
+  },
+  "99@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -9800% "
+    ],
+    "next": "@bg_animations.100"
+  },
+  "100@bg_animations.anim_base": {
+    "$anm_offset": [
+      0,
+      " -9900% "
+    ],
+    "next": "@bg_animations.01"
+  }
+}
