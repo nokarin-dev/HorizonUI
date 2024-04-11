@@ -4,8 +4,6 @@
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/NekoUI_-_Mods.main.iml" filepath="$PROJECT_DIR$/.idea/modules/NekoUI_-_Mods.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/NekoUI_-_Mods.test.iml" filepath="$PROJECT_DIR$/.idea/modules/NekoUI_-_Mods.test.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/jdk.main.iml" filepath="$PROJECT_DIR$/.idea/modules/jdk.main.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/jdk.test.iml" filepath="$PROJECT_DIR$/.idea/modules/jdk.test.iml" />
     </modules>
   </component>
 </project>

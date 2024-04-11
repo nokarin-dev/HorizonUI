@@ -1,6 +1,8 @@
 {
   "pack": {
-    "description": "Custom Blue Archive UI",
+    "description": {
+      "text": "${mod_id} resources"
+    },
     "pack_format": 15
   }
 }
