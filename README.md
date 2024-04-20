@@ -1,5 +1,8 @@
 # NekoUI Java Edition
-Custom Blue Archive UI - Coming Soon
+
+> Coming Soon
+
+Creating a Custom User Interface (UI) Inspired by Blue Archive for Minecraft Java Edition
 
 # Example On Menu Screen (Bedrock Edition)
 <img width="500px" height="auto" src="https://github.com/brokenedtzjs/NekoUI-Java-Edition/assets/72795026/08ab7c57-d7b6-4f58-a7f5-27fede530052" alt="nekoui">
