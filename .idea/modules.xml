@@ -2,8 +2,13 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/NekoUI_-_Mods.main.iml" filepath="$PROJECT_DIR$/.idea/modules/NekoUI_-_Mods.main.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/NekoUI_-_Mods.test.iml" filepath="$PROJECT_DIR$/.idea/modules/NekoUI_-_Mods.test.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/common/NekoUI.common.iml" filepath="$PROJECT_DIR$/.idea/modules/common/NekoUI.common.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/common/NekoUI.common.main.iml" filepath="$PROJECT_DIR$/.idea/modules/common/NekoUI.common.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/common/NekoUI.common.test.iml" filepath="$PROJECT_DIR$/.idea/modules/common/NekoUI.common.test.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/fabric/NekoUI.fabric.main.iml" filepath="$PROJECT_DIR$/.idea/modules/fabric/NekoUI.fabric.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/fabric/NekoUI.fabric.test.iml" filepath="$PROJECT_DIR$/.idea/modules/fabric/NekoUI.fabric.test.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/forge/NekoUI.forge.main.iml" filepath="$PROJECT_DIR$/.idea/modules/forge/NekoUI.forge.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/forge/NekoUI.forge.test.iml" filepath="$PROJECT_DIR$/.idea/modules/forge/NekoUI.forge.test.iml" />
     </modules>
   </component>
 </project>

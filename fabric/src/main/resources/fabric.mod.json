@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "nekoui_id",
+  "version": "${version}",
+  "name": "NekoUI",
+  "description": "Creating a Custom User Interface (UI) Inspired by Blue Archive for Minecraft Java Edition",
+  "authors": [
+    "brokenedtz"
+  ],
+  "contact": {},
+  "license": "MIT",
+  "icon": "icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.brokenedtz.nekoui.fabric.NekoUIFabric"
+    ]
+  },
+  "mixins": [
+    "nekoui_id.mixins.json",
+    "nekoui_id-common.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.10",
+    "minecraft": ">=1.20.1"
+  }
+}

@@ -1,0 +1,30 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/brokenedtzjs/NekoUI"
+
+[[mods]]
+modId = "nekoui_id"
+version = "${version}"
+displayName = "NekoUI"
+logoFile = "icon.png"
+credits = "All Developers Of Han's Community"
+displayURL = "https://discord.gg/G6tkeVa2JP"
+authors = "brokenedtz"
+description = '''
+Creating a Custom User Interface (UI) Inspired by Blue Archive for Minecraft Java Edition
+'''
+
+[[dependencies.nekoui_id]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.nekoui_id]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.21)"
+ordering = "NONE"
+side = "BOTH"
