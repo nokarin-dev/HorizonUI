@@ -9,11 +9,20 @@ Creating a Custom User Interface (UI) Inspired by Blue Archive for Minecraft Jav
 <img width="500px" height="auto" src="https://github.com/brokenedtzjs/NekoUI-Java-Edition/assets/72795026/08ab7c57-d7b6-4f58-a7f5-27fede530052" alt="nekoui">
 
 # Installation
+> First Downloads The Jar File From Verified Platfroms:
+> - CurseForge: -
+> - Modrinth: -
+> 
+> Or Downloads From NekoUI Official Github Release:
+> - Github: -
+>
 
-- CurseForge: -
-- Modrinth: -
+Note: NekoUI Fabric Is Under Developments And Will Coming Soon
 
-> Fabric is under developments
+### How To Using The Mods
+> Copy The Jar File To ".minecraft/mods" Folders
+> 
+> Note: If Using MultiMC, PrimsLauncher, Or Others Modified Minecraft Launcher. You Can Import From The Application
 
 # Credit
 
