@@ -20,14 +20,13 @@ Creating a Custom User Interface (UI) Inspired by Blue Archive for Minecraft Jav
 > 
 > Or Downloads From NekoUI Official Github Release:
 > - Github: -
->
 
-Note: NekoUI Fabric Is Under Developments And Will Coming Soon
+Note: NekoUI Fabric Is Under Developments And Will Coming Soon.
 
 ### How To Using The Mods
-> Copy The Jar File To ".minecraft/mods" Folders
+> Copy The Jar File To ".minecraft/mods" Folders.
 > 
-> Note: If Using MultiMC, PrimsLauncher, Or Others Modified Minecraft Launcher. You Can Import From The Application
+> Note: If Using MultiMC, PrimsLauncher, Or Others Modified Minecraft Launcher. You Can Import / Downloads From The The Launcher.
 
 # Credit
 
