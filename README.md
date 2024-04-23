@@ -4,6 +4,11 @@
 
 Creating a Custom User Interface (UI) Inspired by Blue Archive for Minecraft Java Edition
 
+<div align="center">
+<img src="https://github.com/CyraTeam/NekoUI/actions/workflows/dependabot/dependabot-updates/badge.svg" href="https://github.com/CyraTeam/NekoUI/actions/workflows/dependabot/dependabot-updates" alt="dependabot-update">
+<img src="https://github.com/CyraTeam/NekoUI/actions/workflows/gradle.yml/badge.svg" href="https://github.com/CyraTeam/NekoUI/actions/workflows/gradle.yml" alt="gradle">
+</div>
+
 # Example On Menu Screen (Bedrock Edition)
 
 <img width="500px" height="auto" src="https://github.com/brokenedtzjs/NekoUI-Java-Edition/assets/72795026/08ab7c57-d7b6-4f58-a7f5-27fede530052" alt="nekoui">
