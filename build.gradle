@@ -1,10 +1,15 @@
 plugins {
-    id "architectury-plugin" version "3.4-SNAPSHOT"
-    id "dev.architectury.loom" version "1.5-SNAPSHOT" apply false
+    id "architectury-plugin" version "3.4.155" //"3.4-SNAPSHOT"
+    id "dev.architectury.loom" version "1.6.394" apply false //"1.5-SNAPSHOT" apply false;
 }
 
 architectury {
     minecraft = minecraft_version
+}
+
+wrapper {
+    gradleVersion = '8.7'
+    distributionUrl = distributionUrl.replace("bin", "all")
 }
 
 subprojects {
