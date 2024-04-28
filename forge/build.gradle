@@ -14,7 +14,7 @@ architectury {
 
 configurations {
     common
-    shadowCommon // Don't use shadow from the shadow plugin since it *excludes* files.
+    shadowCommon
     compileClasspath.extendsFrom common
     runtimeClasspath.extendsFrom common
     developmentForge.extendsFrom common
@@ -22,9 +22,12 @@ configurations {
 
 dependencies {
     forge "net.minecraftforge:forge:${forge_version}"
-    // Remove the next line if you don't want to depend on the API
+
     modApi "dev.architectury:architectury-forge:${architectury_version}"
     modApi "me.shedaniel.cloth:cloth-config-forge:11.1.118"
+
+    compileOnly "com.github.Anuken.Arc:arc-core:${mindustry_version}"
+    compileOnly "com.github.Anuken.Mindustry:core:${mindustry_version}"
 
     common(project(path: ":common", configuration: "namedElements")) { transitive false }
     shadowCommon(project(path: ":common", configuration: "transformProductionForge")) { transitive = false }
@@ -75,8 +78,6 @@ publishing {
         }
     }
 
-    // See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
     repositories {
-        // Add repositories to publish to here.
     }
 }

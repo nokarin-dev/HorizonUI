@@ -14,6 +14,7 @@ authors = "brokenedtz"
 description = '''
 Creating a Custom User Interface (UI) Inspired by Blue Archive for Minecraft Java Edition
 '''
+updateJSONURL = ""
 
 [[dependencies.nekoui_id]]
 modId = "forge"

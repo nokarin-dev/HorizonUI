@@ -1,0 +1,74 @@
+{
+  "music.menu.serika": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "nekoui_id:sounds/bgm/serika"
+      }
+    ]
+  },
+  "music.menu.miyu": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "nekoui_id:sounds/bgm/miyu"
+      }
+    ]
+  },
+  "music.menu.kotama": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "nekoui_id:sounds/bgm/kotama"
+      }
+    ]
+  },
+  "music.menu.noa": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "nekoui_id:sounds/bgm/noa"
+      }
+    ]
+  },
+  "music.menu.hoshino": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "nekoui_id:sounds/bgm/hoshino"
+      }
+    ]
+  },
+  "music.menu.yuuka": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "nekoui_id:sounds/bgm/yuuka"
+      }
+    ]
+  },
+  "music.menu.shiroko": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "nekoui_id:sounds/bgm/shiroko"
+      }
+    ]
+  },
+  "music.menu.mari": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "nekoui_id:sounds/bgm/mari"
+      }
+    ]
+  },
+  "music.menu.chise": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "nekoui_id:sounds/bgm/chise"
+      }
+    ]
+  }
+}

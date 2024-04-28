@@ -31,8 +31,9 @@ Note: The Fabric Versions Of NekoUI Is Under Developments, Please Keep Patients
 # Credit
 
 > All Staff & Contributor On NekoUI Java Edition / Han's Community
-> - brokenedtz (The Mods Developers)
-> - Han's (The Original Creators)
+> - brokenedtz (Mods Developers)
+> - Han's (Original Creators)
+> - AetherLumine (Contributor)
 
 # License
 
