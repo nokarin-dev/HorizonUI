@@ -4,4 +4,6 @@ public interface IClientConfig {
     boolean isAnimatedBackgroundEnabled();
 
     boolean isWelcomeScreenEnabled();
+
+    String CONFIGGUIFACTORY();
 }

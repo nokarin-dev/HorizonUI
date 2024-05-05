@@ -23,6 +23,8 @@ configurations {
 dependencies {
     forge "net.minecraftforge:forge:${forge_version}"
 
+    implementation "curse.maven:configuration-444699:4710266"
+
     modApi "dev.architectury:architectury-forge:${architectury_version}"
     modApi "me.shedaniel.cloth:cloth-config-forge:11.1.118"
 

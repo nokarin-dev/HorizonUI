@@ -71,5 +71,20 @@
       <option name="name" value="maven2" />
       <option name="url" value="https://maven.shedaniel.me/" />
     </remote-repository>
+    <remote-repository>
+      <option name="id" value="maven6" />
+      <option name="name" value="maven6" />
+      <option name="url" value="https://www.jitpack.io" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="maven5" />
+      <option name="name" value="maven5" />
+      <option name="url" value="https://raw.githubusercontent.com/Zelaux/MindustryRepo/master/repository" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="maven2" />
+      <option name="name" value="maven2" />
+      <option name="url" value="https://www.cursemaven.com" />
+    </remote-repository>
   </component>
 </project>
