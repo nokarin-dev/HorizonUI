@@ -2,7 +2,7 @@
 
 > Coming Soon
 
-Creating a Custom User Interface (UI) Inspired by Blue Archive for Minecraft Java Edition
+Creating a Custom User Interface (UI), Blue Archive Background And Sounds In Minecraft Java Edition
 
 <div align="center">
 <img src="https://github.com/CyraTeam/NekoUI/actions/workflows/dependabot/dependabot-updates/badge.svg" href="https://github.com/CyraTeam/NekoUI/actions/workflows/dependabot/dependabot-updates" alt="dependabot-update">
@@ -41,4 +41,6 @@ Note: The Fabric Versions Of NekoUI Is Under Developments, Please Keep Patients
 This Project under MIT License
 - Copyright (c) 2024 Han's Community
 - © 2019 - 2024 CyraTeam. All Rights Reserved
+
+Also this project is unaffiliated with developer of Blue Archive game: Nexon, NAT GAMES and Yostar.
 ```
