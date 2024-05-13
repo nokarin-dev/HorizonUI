@@ -39,8 +39,8 @@ Note: The Fabric Versions Of NekoUI Is Under Developments, Please Keep Patients
 
 ```
 This Project under MIT License
-- Copyright (c) 2024 Han's Community
-- © 2019 - 2024 CyraTeam. All Rights Reserved
+> Copyright (c) 2024 Han's Community
+> © 2019 - 2024 CyraTeam. All Rights Reserved
 
 Also this project is unaffiliated with developer of Blue Archive game: Nexon, NAT GAMES and Yostar.
 ```
