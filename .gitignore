@@ -19,6 +19,9 @@ atlassian-ide-plugin.xml
 # Log file
 *.log
 
+# Bin Folders
+bin/
+
 # BlueJ files
 *.ctxt
 

@@ -1,7 +1,7 @@
 modLoader = "javafml"
 loaderVersion = "[47,)"
-license = "MIT"
-issueTrackerURL = "https://github.com/brokenedtzjs/NekoUI"
+license = "All Rights Reserved."
+issueTrackerURL = "https://github.com/CyraTeam/NekoUI/issues"
 
 [[mods]]
 modId = "nekoui_id"
@@ -9,10 +9,10 @@ version = "${version}"
 displayName = "NekoUI"
 logoFile = "icon.png"
 credits = "All Developers Of Han's Community"
-displayURL = "https://discord.gg/G6tkeVa2JP"
+displayURL = "https://discord.gg/8QnVAwUwfA"
 authors = "brokenedtz"
 description = '''
-Creating a Custom User Interface (UI) Inspired by Blue Archive for Minecraft Java Edition
+Creating a Custom User Interface (UI), Blue Archive Background And Sounds In Minecraft Java Edition
 '''
 updateJSONURL = ""
 

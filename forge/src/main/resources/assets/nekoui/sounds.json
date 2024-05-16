@@ -1,0 +1,74 @@
+{
+  "music.menu.serika": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "nekoui:serika"
+      }
+    ]
+  },
+  "music.menu.miyu": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "nekoui:miyu"
+      }
+    ]
+  },
+  "music.menu.kotama": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "nekoui:kotama"
+      }
+    ]
+  },
+  "music.menu.noa": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "nekoui:noa"
+      }
+    ]
+  },
+  "music.menu.hoshino": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "nekoui:hoshino"
+      }
+    ]
+  },
+  "music.menu.yuuka": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "nekoui:yuuka"
+      }
+    ]
+  },
+  "music.menu.shiroko": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "nekoui:shiroko"
+      }
+    ]
+  },
+  "music.menu.mari": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "nekoui:mari"
+      }
+    ]
+  },
+  "music.menu.chise": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "nekoui:chise"
+      }
+    ]
+  }
+}

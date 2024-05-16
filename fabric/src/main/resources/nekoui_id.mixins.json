@@ -1,7 +1,7 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "com.brokenedtz.nekoui.fabric.mixin",
+  "package": "org.brokenedtz.nekoui_id.fabric.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
   ],
