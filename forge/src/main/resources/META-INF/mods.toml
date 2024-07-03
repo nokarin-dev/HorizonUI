@@ -1,7 +1,7 @@
 modLoader = "javafml"
 loaderVersion = "[47,)"
 license = "All Rights Reserved."
-issueTrackerURL = "https://github.com/CyraTeam/NekoUI/issues"
+issueTrackerURL = "https://github.com/CyraTeam/NekoUI-Download/issues"
 
 [[mods]]
 modId = "nekoui_id"

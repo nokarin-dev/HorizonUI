@@ -1,12 +1,13 @@
 plugins {
     id "com.github.johnrengelman.shadow" version "7.1.2"
 }
+
 loom {
     forge {
         mixinConfig "nekoui_id-common.mixins.json"
-        mixinConfig "nekoui_id.mixins.json"
     }
 }
+
 architectury {
     platformSetupLoomIde()
     forge()
@@ -23,11 +24,7 @@ configurations {
 dependencies {
     forge "net.minecraftforge:forge:${forge_version}"
 
-    implementation "maven.modrinth:konkrete:1.6.1-2-1.20-forge"
-    implementation "maven.modrinth:melody:1.0.3-1.20.1-1.20.4-forge"
-
     modApi "dev.architectury:architectury-forge:${architectury_version}"
-    modApi "me.shedaniel.cloth:cloth-config-forge:11.1.118"
 
     common(project(path: ":common", configuration: "namedElements")) { transitive false }
     shadowCommon(project(path: ":common", configuration: "transformProductionForge")) { transitive = false }
@@ -44,6 +41,7 @@ processResources {
 shadowJar {
     exclude "fabric.mod.json"
 
+    archiveClassifier.set('shadow')
     configurations = [project.configurations.shadowCommon]
     archiveClassifier = "dev-shadow"
 }
@@ -79,5 +77,8 @@ publishing {
     }
 
     repositories {
+        maven {
+            url "file://${buildDir}/repos"
+        }
     }
 }

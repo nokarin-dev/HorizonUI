@@ -1,0 +1,10 @@
+{
+  "music.miyu": {
+    "sounds": [
+      {
+        "name": "nekoui:music/miyu",
+        "stream": true
+      }
+    ]
+  }
+}

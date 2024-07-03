@@ -1,6 +1,7 @@
 plugins {
     id "architectury-plugin" version "3.4-SNAPSHOT"
     id "dev.architectury.loom" version "1.6-SNAPSHOT" apply false
+    id 'com.diffplug.spotless' version '6.25.0' apply false
 }
 
 architectury {
@@ -21,15 +22,17 @@ subprojects {
 
     dependencies {
         minecraft "com.mojang:minecraft:${minecraft_version}"
-
         mappings loom.officialMojangMappings()
+        implementation 'com.github.spotbugs:spotbugs-annotations:4.7.3'
     }
 }
 
 allprojects {
     apply plugin: "java"
-    apply plugin: "architectury-plugin"
+    apply plugin: "signing"
     apply plugin: "maven-publish"
+    apply plugin: "architectury-plugin"
+    apply plugin: "com.diffplug.spotless"
 
     archivesBaseName = archives_base_name
     version = mod_version
@@ -38,23 +41,21 @@ allprojects {
     repositories {
         mavenCentral()
         maven { url "https://www.cursemaven.com" }
-        maven { url "https://maven.shedaniel.me/" }
         maven { url "https://modmaven.dev" }
         maven { url "https://dvs1.progwml6.com/files/maven/" }
         maven { url "https://raw.githubusercontent.com/Zelaux/MindustryRepo/master/repository" }
         maven { url 'https://www.jitpack.io' }
-        maven {
-            url "https://cursemaven.com"
-            content {
-                includeGroup "curse.maven"
-            }
-        }
         maven {
             url "https://api.modrinth.com/maven"
             content {
                 includeGroup "maven.modrinth"
             }
         }
+        maven {
+            name = 'forge'
+            url = 'https://maven.minecraftforge.net'
+        }
+        mavenCentral()
     }
 
     tasks.withType(JavaCompile).configureEach {
@@ -64,5 +65,25 @@ allprojects {
 
     java {
         withSourcesJar()
+    }
+
+    jar {
+        manifest {
+            attributes(
+                    'Specification-Title': 'NekoUI',
+                    'Specification-Vendor': 'SIT Community',
+                    'Specification-Version': '1',
+                    'Implementation-Title': 'NekoUI',
+                    'Implementation-Version': version,
+                    'Implementation-Vendor': 'SIT Community',
+                    'Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+            )
+        }
+    }
+
+    spotless {
+        java {
+            licenseHeaderFile rootProject.file('HEADER')
+        }
     }
 }

@@ -4,8 +4,7 @@
   "package": "org.brokenedtz.nekoui.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
-  ],
-  "client": [
+    "BackgroundMixin"
   ],
   "injectors": {
     "defaultRequire": 1
