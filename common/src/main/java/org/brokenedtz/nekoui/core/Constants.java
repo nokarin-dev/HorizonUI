@@ -54,6 +54,8 @@
  */
 package org.brokenedtz.nekoui.core;
 
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.resources.ResourceLocation;
 import org.brokenedtz.nekoui.logging.ApacheLogger;
 import org.brokenedtz.nekoui.logging.JavaLogger;
 import org.brokenedtz.nekoui.logging.LoggingImpl;
@@ -67,31 +69,19 @@ import java.util.concurrent.ScheduledExecutorService;
 
 public class Constants {
     public static final String MOD_NAME = "NekoUI";
-
     public static final String VERSION_ID = "v1.0";
-
     public static final String VERSION_TYPE = "ALPHA";
-
     public static final String MOD_ID = "nekoui_id";
-
     public static final String MCBuildVersion = "1.20.1";
-
     public static final String UPDATE_JSON = "";
-
     public static final String configDir = OSUtils.USER_DIR + File.separator + "config";
-
     public static final String modsDir = OSUtils.USER_DIR + File.separator + "mods";
-
     public static boolean HAS_GAME_LOADED = false;
-
     public static boolean IS_GAME_CLOSING = false;
-
     public static final boolean IS_LEGACY_SOFT = StringUtils.getValidBoolean("@IS_LEGACY@").getSecond();
-
     public static final LoggingImpl LOG = IS_LEGACY_SOFT ? new JavaLogger(MOD_ID) : new ApacheLogger(MOD_ID);
-
     public static Supplier<Integer> MOD_COUNT_SUPPLIER = null;
-
+    public static ModScreenSupplier MOD_SCREEN_SUPPLIER = null;
     private static int DETECTED_MOD_COUNT = -1;
 
     public static int getModCount() {
@@ -117,5 +107,49 @@ public class Constants {
             }
         }
         return Math.max(1, modCount);
+    }
+
+    public interface ModScreenSupplier {
+        Screen getModListScreen(Screen parentscreen);
+    }
+
+    public enum Background {
+        YUUKA(createFramePaths("nekoui:background/yuuka/yuuka", 66)),
+        MIYU(createFramePaths("nekoui:background/miyu/miyu", 68)),
+        NOA(createFramePaths("nekoui:background/noa/noa", 66)),
+        KOTAMA(createFramePaths("nekoui:background/kotama/kotama", 68));
+
+        private final String[] framePaths;
+
+        Background(String[] framePaths) {
+            this.framePaths = framePaths;
+        }
+
+        public String[] getFramePaths() {
+            return framePaths;
+        }
+
+        private static String[] createFramePaths(String basePath, int frameCount) {
+            String[] paths = new String[frameCount];
+            for (int i = 1; i <= frameCount; i++) {
+                paths[i - 1] = basePath + i + ".png";
+            }
+            return paths;
+        }
+    }
+
+    public enum Music {
+        YUUKA(new ResourceLocation("nekoui", "yuuka")),
+        MIYU(new ResourceLocation("nekoui", "miyu"));
+
+        private final ResourceLocation soundLocation;
+
+        Music(ResourceLocation soundLocation) {
+            this.soundLocation = soundLocation;
+        }
+
+        public ResourceLocation getSoundLocation() {
+            return soundLocation;
+        }
     }
 }

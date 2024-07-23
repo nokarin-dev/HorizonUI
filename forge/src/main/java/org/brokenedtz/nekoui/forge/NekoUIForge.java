@@ -57,6 +57,7 @@ package org.brokenedtz.nekoui.forge;
 import org.brokenedtz.nekoui.client.CustomMenuScreen;
 import org.brokenedtz.nekoui.config.screen.ConfigScreen;
 import org.brokenedtz.nekoui.core.Constants;
+import org.brokenedtz.nekoui.forge.mods.ModScreenSupplier;
 import org.brokenedtz.nekoui.utils.MappingUtils;
 import org.brokenedtz.nekoui.utils.OSUtils;
 import org.brokenedtz.nekoui.NekoUI;
@@ -75,6 +76,9 @@ import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.network.NetworkConstants;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
 import net.minecraftforge.fml.common.Mod;
+
+import org.jetbrains.annotations.NotNull;
+
 import org.spongepowered.asm.mixin.MixinEnvironment;
 import org.spongepowered.asm.mixin.Mixins;
 
@@ -102,8 +106,14 @@ public class NekoUIForge {
 
         if (FMLEnvironment.dist.isClient()) {
             MappingUtils.setFilePath("/mappings-forge.srg");
+
             Constants.MOD_COUNT_SUPPLIER = () -> ModList.get().getMods().size();
+            Constants.MOD_SCREEN_SUPPLIER = new ModScreenSupplier();
+
             new NekoUI(this::setupIntegrations);
+
+            //Minecraft.getInstance().getResourcePackRepository().addPackFinder();
+
             Mixins.addConfiguration("nekoui_id-common.mixins.json");
             MixinEnvironment.getDefaultEnvironment().setObfuscationContext("searge");
             MinecraftForge.EVENT_BUS.addListener(this::onScreenOpen);
@@ -116,7 +126,7 @@ public class NekoUIForge {
     }
 
     @SubscribeEvent
-    public void onScreenOpen(ScreenEvent.Opening event) {
+    public void onScreenOpen(ScreenEvent.@NotNull Opening event) {
         if (event.getScreen() instanceof TitleScreen) {
             event.setNewScreen(new CustomMenuScreen());
         }

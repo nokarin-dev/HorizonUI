@@ -6,5 +6,13 @@
         "stream": true
       }
     ]
+  },
+  "music.yuuka": {
+    "sounds": [
+      {
+        "name": "nekoui:music/yuuka",
+        "stream": true
+      }
+    ]
   }
 }

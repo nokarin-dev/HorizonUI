@@ -54,7 +54,7 @@
  */
 package org.brokenedtz.nekoui.client;
 
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import org.brokenedtz.nekoui.client.gui.button.ButtonBuilder;
 import org.brokenedtz.nekoui.client.gui.button.IconButton;
 
@@ -66,6 +66,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
+import org.brokenedtz.nekoui.core.Constants;
 import org.jetbrains.annotations.NotNull;
 
 public class CustomMenuScreen extends Screen {
@@ -117,7 +118,9 @@ public class CustomMenuScreen extends Screen {
                 buttonPosition + 55, buttonY, modsButtonWidth, 20,
                 modsText,
                 button -> {
-                    this.minecraft.setScreen(null);
+                    if (Constants.MOD_SCREEN_SUPPLIER != null) {
+                        this.minecraft.setScreen(Constants.MOD_SCREEN_SUPPLIER.getModListScreen(this));
+                    }
                 }));
 
         // realms button
@@ -133,6 +136,7 @@ public class CustomMenuScreen extends Screen {
                 buttonPosition + 5, y - 25, 130, 50, PLAY_ICON_TEXTURE, 130, 50, playText,
                 button -> {
                     // play
+                    this.minecraft.setScreen(new SelectWorldScreen(this));
                 }, true, 10, 2));
     }
 

@@ -55,127 +55,52 @@
 package org.brokenedtz.nekoui.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvent;
-import org.brokenedtz.nekoui.config.Config.Background;
-import org.brokenedtz.nekoui.core.Constants;
+import org.brokenedtz.nekoui.core.Constants.Background;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
 
 public class BackgroundBuilder extends TitleScreen {
-    public static Background selectedBackground = Background.MIYU;
-    private static boolean isMusicPaused = false;
-
+    public static Background selectedBackground = Background.NOA;
     private static int currentFrame = 0;
-    private static long FRAME_DELAY = 33;
+    private static final long FRAME_DURATION = 1000 / 20;
 
-    private static Timer animationTimer;
-    private static int frameCount;
-    private static List<String> framePaths = new ArrayList<>();
+    static {
+        startFrameTimer();
+    }
 
     public static void selectBackground(@NotNull Background background) {
         selectedBackground = background;
-        changeMusic(background.getMusicKey());
-        framePaths = loadFramePaths(getFolderPath(background));
-        frameCount = framePaths.size();
         currentFrame = 0;
-        resetAnimationTimer();
     }
 
-    private static void resetAnimationTimer() {
-        if (animationTimer != null) {
-            animationTimer.cancel();
-        }
-        animationTimer = new Timer(true);
-        animationTimer.scheduleAtFixedRate(new TimerTask() {
+    private static void startFrameTimer() {
+        Timer timer = new Timer();
+        timer.scheduleAtFixedRate(new TimerTask() {
             @Override
             public void run() {
-                currentFrame = (currentFrame + 1) % frameCount;
+                updateFrame();
             }
-        }, FRAME_DELAY, FRAME_DELAY);
+        }, 0, FRAME_DURATION);
     }
 
-    private static @NotNull String getFolderPath(@NotNull Background background) {
-        return String.format("assets/nekoui/background/%s", background.name().toLowerCase());
-    }
-
-    private static @NotNull List<String> loadFramePaths(String folderPath) {
-        File folder = new File(folderPath);
-        List<String> paths = new ArrayList<>();
-        if (folder.isDirectory()) {
-            File[] subfolders = folder.listFiles(File::isDirectory);
-            if (subfolders != null) {
-                for (File subfolder : subfolders) {
-                    File[] files = subfolder.listFiles((dir, name) -> name.matches(".*\\d+\\.png"));
-                    if (files != null) {
-                        for (File file : files) {
-                            paths.add(file.getPath());
-                        }
-                    }
-                }
-            }
-        }
-        return paths;
-    }
-
-    public static void changeMusic(String musicKey) {
-        Minecraft minecraft = Minecraft.getInstance();
-        minecraft.getSoundManager().stop();
-        minecraft.getSoundManager().play(SimpleSoundInstance.forMusic(SoundEvent.createVariableRangeEvent(new ResourceLocation(musicKey))));
-        isMusicPaused = false;
-    }
-
-    public static void stopMusic() {
-        Minecraft minecraft = Minecraft.getInstance();
-        minecraft.getSoundManager().stop();
-        isMusicPaused = false;
-    }
-
-    public static void pauseMusic() {
-        if (!isMusicPaused) {
-            Minecraft.getInstance().getSoundManager().pause();
-            isMusicPaused = true;
-        }
-    }
-
-    public static void resumeMusic() {
-        if (isMusicPaused) {
-            Minecraft.getInstance().getSoundManager().resume();
-            isMusicPaused = false;
-        }
+    private static void updateFrame() {
+        currentFrame = (currentFrame + 1) % selectedBackground.getFramePaths().length;
     }
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(graphics);
+        renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTicks);
     }
 
-    public static void renderBackground(GuiGraphics graphics, int width, int height) {
-        if (framePaths.isEmpty()) {
-            Constants.LOG.error("No frame paths found for the background.");
-            RenderSystem.setShaderTexture(0, new ResourceLocation(selectedBackground.getPath()));
-            graphics.blit(new ResourceLocation(selectedBackground.getPath()), 0, 0, 0, 0, width, height, width, height);
-            return;
-        }
-        String framePath = framePaths.get(currentFrame);
-        try {
-            RenderSystem.setShaderTexture(0, new ResourceLocation(framePath));
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            graphics.blit(new ResourceLocation(framePath), 0, 0, 0, 0, width, height, width, height);
-        } catch (Exception e) {
-            Constants.LOG.error("Error rendering background frame: " + e.getMessage());
-            RenderSystem.setShaderTexture(0, new ResourceLocation(selectedBackground.getPath()));
-            graphics.blit(new ResourceLocation(selectedBackground.getPath()), 0, 0, 0, 0, width, height, width, height);
-        }
+    public static void renderBackground(@NotNull GuiGraphics graphics, int width, int height) {
+        RenderSystem.setShaderTexture(0, new ResourceLocation(selectedBackground.getFramePaths()[currentFrame]));
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        graphics.blit(new ResourceLocation(selectedBackground.getFramePaths()[currentFrame]), 0, 0, 0, 0, width, height, width, height);
     }
 }

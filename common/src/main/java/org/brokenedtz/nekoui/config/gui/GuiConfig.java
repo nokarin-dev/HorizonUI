@@ -54,24 +54,26 @@
  */
 package org.brokenedtz.nekoui.config.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import org.brokenedtz.nekoui.client.BackgroundBuilder;
+import org.brokenedtz.nekoui.config.Config;
+import org.brokenedtz.nekoui.config.widget.ConfigWidget;
+import org.brokenedtz.nekoui.config.widget.LabelWidget;
+import org.brokenedtz.nekoui.core.Constants;
+
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import org.brokenedtz.nekoui.config.Config;
-import org.brokenedtz.nekoui.config.widget.ConfigWidget;
-import org.brokenedtz.nekoui.config.widget.LabelWidget;
+
 import org.jetbrains.annotations.NotNull;
 
 public class GuiConfig extends Screen {
     private final Screen parent;
-    private Config.Background selectedBackground;
-    private Config.Background originalBackground;
+    private Constants.Background selectedBackground;
+    private Constants.Background originalBackground;
     private EditBox searchBox;
-    private CycleButton<Config.Background> backgroundButton;
+    private CycleButton<Constants.Background> backgroundButton;
     private final Component note = Component.literal("This Is NekoUI Alpha Versions");
 
     public GuiConfig(Screen parent) {
@@ -83,50 +85,53 @@ public class GuiConfig extends Screen {
 
     @Override
     protected void init() {
+        int screenWidth = this.width;
+        int screenHeight = this.height;
+
+        int buttonHeight = screenHeight / 20;
+
+        int y = screenHeight - (buttonHeight * 2);
+        int buttonPosition = 5;
+
         int buttonWidth = Math.min(200, (width - 50 - 12) / 3);
-        int buttonHeight = 20;
+        int buttonHeights = 20;
         int yPosition = this.height / 2 - 50;
 
-        searchBox = new EditBox(this.font, this.width / 2 - buttonWidth / 2, yPosition - 110, buttonWidth, buttonHeight, Component.literal("Search..."));
+        searchBox = new EditBox(this.font, this.width / 2 - buttonWidth / 2, yPosition - 110, buttonWidth, buttonHeights, Component.literal("Search..."));
         this.addRenderableWidget(searchBox);
 
         this.addRenderableWidget(new LabelWidget(this.width / 2 - 150, yPosition, Component.literal("Select Background")));
 
-        backgroundButton = CycleButton.builder((Config.Background background) -> Component.literal(background.name()))
-                .withValues(Config.Background.values())
+        backgroundButton = CycleButton.builder((Constants.Background background) -> Component.literal(background.name()))
+                .withValues(Constants.Background.values())
                 .withInitialValue(selectedBackground)
-                .create(this.width / 2 - buttonWidth / 2 + 100, yPosition, buttonWidth - 50, buttonHeight, Component.literal(""), (button, background) -> {
+                .create(this.width / 2 - buttonWidth / 2 + 100, yPosition, buttonWidth - 50, buttonHeights, Component.literal(""), (button, background) -> {
                     selectedBackground = background;
                 });
         this.addRenderableWidget(backgroundButton);
 
-        this.addRenderableWidget(new ConfigWidget(this.width / 2 - buttonWidth / 2 + 265, yPosition + 180, buttonWidth, buttonHeight, Component.literal("Reset to Default"), button -> {
-            selectedBackground = Config.Background.MIYU;
-            backgroundButton.setValue(Config.Background.MIYU);
+        this.addRenderableWidget(new ConfigWidget(this.width / 2 - buttonWidth / 2 + 265, yPosition + 180, buttonWidth, buttonHeights, Component.literal("Reset to Default"), button -> {
+            selectedBackground = Constants.Background.NOA;
+            backgroundButton.setValue(Constants.Background.NOA);
         }));
 
-        this.addRenderableWidget(new ConfigWidget(this.width / 2 - buttonWidth / 2 - 170, yPosition + 180, 10, buttonHeight, Component.literal("Save"), button -> {
+        this.addRenderableWidget(new ConfigWidget(this.width / 2 - buttonWidth / 2 - 170, yPosition + 180, 10, buttonHeights, Component.literal("Save"), button -> {
             Config.getInstance().background = selectedBackground;
             Config.getInstance().save();
+            BackgroundBuilder.selectBackground(selectedBackground);
+            this.minecraft.setScreen(parent);
         }));
 
-        this.addRenderableWidget(new ConfigWidget(this.width / 2 - buttonWidth / 2 - 200, yPosition + 180, 10, buttonHeight, Component.literal("Exit"), button -> {
+        this.addRenderableWidget(new ConfigWidget(this.width / 2 - buttonWidth / 2 - 200, yPosition + 180, 10, buttonHeights, Component.literal("Exit"), button -> {
             this.minecraft.setScreen(parent);
         }));
     }
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(graphics);
+        BackgroundBuilder.renderBackground(graphics, this.width, this.height);
         super.render(graphics, mouseX, mouseY, partialTicks);
         graphics.drawString(this.font, note.getString(), this.width / 2 - this.font.width(note) / 2, this.height / 2 + 150, 0xFFFFFF);
         searchBox.render(graphics, mouseX, mouseY, partialTicks);
-    }
-
-    @Override
-    public void renderBackground(GuiGraphics graphics) {
-        RenderSystem.setShaderTexture(0, new ResourceLocation(Config.getInstance().background.getPath()));
-        RenderSystem.setShaderColor(0.5F, 0.5F, 0.5F, 1.0F);
-        graphics.blit(new ResourceLocation(Config.getInstance().background.getPath()), 0, 0, 0, 0, this.width, this.height, this.width, this.height);
     }
 }

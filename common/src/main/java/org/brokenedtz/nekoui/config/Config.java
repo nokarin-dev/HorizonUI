@@ -57,7 +57,8 @@ package org.brokenedtz.nekoui.config;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.Expose;
-import net.minecraft.resources.ResourceLocation;
+import org.brokenedtz.nekoui.core.Constants.Background;
+import org.brokenedtz.nekoui.core.Constants.Music;
 import org.brokenedtz.nekoui.core.Constants;
 
 import java.io.*;
@@ -71,10 +72,10 @@ public class Config {
     private static Config instance;
 
     @Expose
-    public Background background = Background.YUUKA;
+    public Background background = Background.NOA;
 
     @Expose
-    public Music music = Music.MIYU;
+    public Music music = Music.YUUKA;
 
     private Config() {
         properties = new Properties();
@@ -106,14 +107,14 @@ public class Config {
             e.printStackTrace();
         }
 
-        background = Background.valueOf(properties.getProperty("background", Background.MIYU.name()));
-        music = Music.valueOf(properties.getProperty("music", Music.MIYU.name()));
+        background = Background.valueOf(properties.getProperty("background", background.name()));
+        music = Music.valueOf(properties.getProperty("music", music.name()));
     }
 
     private void createDefaultProperties(File configFile) {
         try (FileOutputStream output = new FileOutputStream(configFile)) {
-            properties.setProperty("background", Background.MIYU.name());
-            properties.setProperty("music", Music.MIYU.name());
+            properties.setProperty("background", background.name());
+            properties.setProperty("music", music.name());
             properties.store(output, "NekoUI Default Configuration");
         } catch (IOException e) {
             e.printStackTrace();
@@ -157,43 +158,6 @@ public class Config {
             GSON.toJson(this, writer);
         } catch (IOException e) {
             e.printStackTrace();
-        }
-    }
-
-    public enum Background {
-        YUUKA("nekoui:background/yuuka/yuuka1.png", "nekoui:music.yuuka"),
-        NOA("nekoui:background/noa/noa1.png", "nekoui:music.noa"),
-        MIYU("nekoui:background/miyu/miyu1.png", "nekoui:music.miyu"),
-        KOTAMA("nekoui:background/kotama/kotama1.png", "nekoui:music.kotama");
-
-        private final String path;
-        private final String musicKey;
-
-        Background(String path, String musicKey) {
-            this.path = path;
-            this.musicKey = musicKey;
-        }
-
-        public String getPath() {
-            return path;
-        }
-
-        public String getMusicKey() {
-            return musicKey;
-        }
-    }
-
-    public enum Music {
-        MIYU(new ResourceLocation("nekoui", "miyu"));
-
-        private final ResourceLocation soundLocation;
-
-        Music(ResourceLocation soundLocation) {
-            this.soundLocation = soundLocation;
-        }
-
-        public ResourceLocation getSoundLocation() {
-            return soundLocation;
         }
     }
 }

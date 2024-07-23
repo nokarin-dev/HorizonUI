@@ -54,14 +54,16 @@
  */
 package org.brokenedtz.nekoui;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.User;
-import net.minecraft.world.entity.player.Player;
 import org.brokenedtz.nekoui.config.Config;
 import org.brokenedtz.nekoui.core.Constants;
 import org.brokenedtz.nekoui.utils.OSUtils;
 import org.brokenedtz.nekoui.utils.TimeUtils;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.User;
+import net.minecraft.world.entity.player.Player;
+
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 
 @SuppressFBWarnings("MS_CANNOT_BE_FINAL")
 public class NekoUI {
@@ -94,7 +96,6 @@ public class NekoUI {
 		isDataLoaded = true;
 
 		Config.getInstance();
-
 		initialized = true;
 	}
 
