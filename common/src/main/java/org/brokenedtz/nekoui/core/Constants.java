@@ -73,7 +73,7 @@ public class Constants {
     public static final String VERSION_TYPE = "ALPHA";
     public static final String MOD_ID = "nekoui_id";
     public static final String MCBuildVersion = "1.20.1";
-    public static final String UPDATE_JSON = "";
+    public static final String UPDATE_JSON = "https://raw.githubusercontent.com/SITCommunity/NekoUI-Download/main/update.json";
     public static final String configDir = OSUtils.USER_DIR + File.separator + "config";
     public static final String modsDir = OSUtils.USER_DIR + File.separator + "mods";
     public static boolean HAS_GAME_LOADED = false;

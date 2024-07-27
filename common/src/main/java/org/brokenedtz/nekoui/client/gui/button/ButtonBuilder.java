@@ -81,10 +81,6 @@ public class ButtonBuilder extends Button {
         int width = this.width;
         int height = this.height;
 
-        graphics.drawCenteredString(minecraft.font, message, x + width / 2 + 1, y + (height - 8) / 2, color);
-        graphics.drawCenteredString(minecraft.font, message, x + width / 2 - 1, y + (height - 8) / 2, color);
-        graphics.drawCenteredString(minecraft.font, message, x + width / 2, y + (height - 8) / 2 + 1, color);
-        graphics.drawCenteredString(minecraft.font, message, x + width / 2, y + (height - 8) / 2 - 1, color);
         graphics.drawCenteredString(minecraft.font, message, x + width / 2, y + (height - 8) / 2, color);
     }
 }

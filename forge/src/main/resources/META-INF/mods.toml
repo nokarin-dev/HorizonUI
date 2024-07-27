@@ -14,7 +14,7 @@ authors = "brokenedtz"
 description = '''
 Creating a Custom User Interface (UI), Blue Archive Background And Sounds In Minecraft Java Edition
 '''
-updateJSONURL = ""
+updateJSONURL = "https://raw.githubusercontent.com/SITCommunity/NekoUI-Download/main/update.json"
 
 [[dependencies.nekoui_id]]
 modId = "forge"

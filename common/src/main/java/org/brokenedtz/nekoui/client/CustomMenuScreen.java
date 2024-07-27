@@ -76,7 +76,7 @@ public class CustomMenuScreen extends Screen {
     private static final ResourceLocation LOGO_TEXTURE = new ResourceLocation("nekoui", "textures/gui/neko_studios.png");
 
     public CustomMenuScreen() {
-        super(Component.translatable("menu.game"));
+        super(Component.literal("Game Menu"));
     }
 
     @Override
@@ -115,7 +115,7 @@ public class CustomMenuScreen extends Screen {
 
         // mods button
         this.addRenderableWidget(new ButtonBuilder(
-                buttonPosition + 55, buttonY, modsButtonWidth, 20,
+                buttonPosition + 70, buttonY, modsButtonWidth, 20,
                 modsText,
                 button -> {
                     if (Constants.MOD_SCREEN_SUPPLIER != null) {
@@ -125,7 +125,7 @@ public class CustomMenuScreen extends Screen {
 
         // realms button
         this.addRenderableWidget(new ButtonBuilder(
-                buttonPosition + 95, buttonY, realmsButtonWidth, 20,
+                buttonPosition + 115, buttonY, realmsButtonWidth, 20,
                 realmsText,
                 button -> {
                     this.minecraft.setScreen(new RealmsMainScreen(this));
