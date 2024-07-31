@@ -52,7 +52,7 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.brokenedtz.nekoui.client;
+package org.brokenedtz.nekoui.client.background;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
@@ -65,7 +65,7 @@ import java.util.Timer;
 import java.util.TimerTask;
 
 public class BackgroundBuilder extends TitleScreen {
-    public static Background selectedBackground = Background.NOA;
+    public static Background selectedBackground = Background.STATIC;
     private static int currentFrame = 0;
     private static final long FRAME_DURATION = 1000 / 20;
 

@@ -54,7 +54,11 @@
  */
 package org.brokenedtz.nekoui.client;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import org.brokenedtz.nekoui.client.background.BackgroundBuilder;
 import org.brokenedtz.nekoui.client.gui.button.ButtonBuilder;
 import org.brokenedtz.nekoui.client.gui.button.IconButton;
 
@@ -74,6 +78,11 @@ public class CustomMenuScreen extends Screen {
     private static final ResourceLocation QUIT_ICON_TEXTURE = new ResourceLocation("nekoui", "textures/gui/quit_icon.png");
     private static final ResourceLocation OPTIONS_ICON_TEXTURE = new ResourceLocation("nekoui", "textures/gui/options_icon.png");
     private static final ResourceLocation LOGO_TEXTURE = new ResourceLocation("nekoui", "textures/gui/neko_studios.png");
+    private static final ResourceLocation MC_LOGO = new ResourceLocation("nekoui", "textures/gui/mc_ui.png");
+    private static final ResourceLocation NEKOUI_LOGO = new ResourceLocation("nekoui", "textures/gui/neko_ui.png");
+    private boolean isPlayPopupVisible = false;
+    private Button singleplayerButton;
+    private Button multiplayerButton;
 
     public CustomMenuScreen() {
         super(Component.literal("Game Menu"));
@@ -83,9 +92,7 @@ public class CustomMenuScreen extends Screen {
     protected void init() {
         int screenWidth = this.width;
         int screenHeight = this.height;
-
         int buttonHeight = screenHeight / 20;
-
         int y = screenHeight - (buttonHeight * 2);
 
         Component playText = Component.translatable("nekoui.menu.play");
@@ -135,9 +142,26 @@ public class CustomMenuScreen extends Screen {
         this.addRenderableWidget(new IconButton(
                 buttonPosition + 5, y - 25, 130, 50, PLAY_ICON_TEXTURE, 130, 50, playText,
                 button -> {
-                    // play
-                    this.minecraft.setScreen(new SelectWorldScreen(this));
+                    this.isPlayPopupVisible = true;
+                    this.singleplayerButton.visible = true;
+                    this.multiplayerButton.visible = true;
                 }, true, 10, 2));
+
+        // singleplayer button (initially invisible)
+        this.singleplayerButton = Button.builder(
+                Component.translatable("menu.singleplayer"), button -> {
+                    this.minecraft.setScreen(new SelectWorldScreen(this));
+        }).bounds(screenWidth / 2 - 100, screenHeight / 2 - 24, 200, 20).build();
+        this.singleplayerButton.visible = false;
+        this.addRenderableWidget(this.singleplayerButton);
+
+        // multiplayer button (initially invisible)
+        this.multiplayerButton = Button.builder(
+                Component.translatable("menu.multiplayer"), button -> {
+                    this.minecraft.setScreen(new JoinMultiplayerScreen(this));
+        }).bounds(screenWidth / 2 - 100, screenHeight / 2 + 4, 200, 20).build();
+        this.multiplayerButton.visible = false;
+        this.addRenderableWidget(this.multiplayerButton);
     }
 
     @Override
@@ -147,18 +171,61 @@ public class CustomMenuScreen extends Screen {
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        int screenHeight = 25;
+        int screenWidth = this.width;
+        int screenHeights = this.height;
+        int lineColor = 0xCC000000;
+        int lineX = screenWidth - 35;
+        int lineY = screenHeights - 10;
+        int color = 0xFFFFFF;
+        int textHeight = screenHeight / 20;
+        int y = screenHeights - (textHeight * 2);
+        int logoX = 5;
+        int logoY = -4;
+
+        Minecraft minecraft = Minecraft.getInstance();
         this.renderBackground(graphics);
 
         // headline
-        int lineHeight = 25;
-        int lineWidth = this.width;
-        int lineColor = 0xCC000000;
-        graphics.fill(0, 0, lineWidth, lineHeight, lineColor);
+        graphics.fill(0, 0, screenWidth, screenHeight, lineColor);
+
+        // copyright background
+        graphics.fill(lineX - 80, lineY - 20, lineX + 40, lineY + 60, lineColor);
+        graphics.fill(lineX - 200, lineY - 20, lineX - 85, lineY + 60, lineColor);
 
         // nekoui studio
-        int logoX = 5;
-        int logoY = -4;
         graphics.blit(LOGO_TEXTURE, logoX, logoY, 0, 0, 62, 32, 62, 32);
+
+        graphics.pose().pushPose();
+        graphics.pose().scale(0.8F, 0.8F, 0.8F);
+
+        // copyright text
+        String minecraftC = "Minecraft 1.20.1";
+        String minecraftC1 = "© Mojang AB";
+
+        String nekoUIC = "NekoUI Java v1.0";
+        String nekoUIC1 = "Alpha | NIGHTLY";
+
+        int adjustedLineX = (int) ((lineX - 10) / 0.8F);
+        int adjustedLineY = (int) ((y - 22) / 0.8F);
+        int adjustedLineY1 = (int) ((y - 12) / 0.8F);
+        int adjustedLineX1 = (int) ((lineX - 130) / 0.8F);
+
+        graphics.drawCenteredString(minecraft.font, minecraftC, adjustedLineX, adjustedLineY, color);
+        graphics.drawCenteredString(minecraft.font, minecraftC1, adjustedLineX, adjustedLineY1, color);
+        graphics.drawCenteredString(minecraft.font, nekoUIC, adjustedLineX1, adjustedLineY, color);
+        graphics.drawCenteredString(minecraft.font, nekoUIC1, adjustedLineX1, adjustedLineY1, color);
+        graphics.blit(MC_LOGO, adjustedLineX - 80, adjustedLineY - 2, 0, 0, 28, 28, 28, 28);
+        graphics.blit(NEKOUI_LOGO, adjustedLineX1 - 90, adjustedLineY - 10, 0, 0, 46, 46, 46, 46);
+
+        graphics.pose().popPose();
+
+        if (isPlayPopupVisible) {
+            graphics.fill(0, 0, this.width, this.height, 0x80000000);
+
+            this.singleplayerButton.render(graphics, mouseX, mouseY, delta);
+            this.multiplayerButton.render(graphics, mouseX, mouseY, delta);
+        }
 
         super.render(graphics, mouseX, mouseY, delta);
     }

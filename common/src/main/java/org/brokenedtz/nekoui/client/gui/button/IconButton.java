@@ -102,7 +102,6 @@ public class IconButton extends Button {
                 int scaledTextY = (int) ((textY + 1) / 1.5f);
 
                 graphics.drawString(font, this.getMessage().getVisualOrderText(), scaledTextX, scaledTextY, 0xFF000000, false);
-                graphics.drawString(font, this.getMessage().getVisualOrderText(), scaledTextX + 1, scaledTextY, 0xFF000000, false);
 
                 graphics.pose().popPose();
             }

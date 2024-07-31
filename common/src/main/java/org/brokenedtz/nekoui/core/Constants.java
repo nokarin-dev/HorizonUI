@@ -70,7 +70,7 @@ import java.util.concurrent.ScheduledExecutorService;
 public class Constants {
     public static final String MOD_NAME = "NekoUI";
     public static final String VERSION_ID = "v1.0";
-    public static final String VERSION_TYPE = "ALPHA";
+    public static final String VERSION_TYPE = "alpha";
     public static final String MOD_ID = "nekoui_id";
     public static final String MCBuildVersion = "1.20.1";
     public static final String UPDATE_JSON = "https://raw.githubusercontent.com/SITCommunity/NekoUI-Download/main/update.json";
@@ -114,6 +114,7 @@ public class Constants {
     }
 
     public enum Background {
+        STATIC(createFramePaths("nekoui:background/static/static", 1)),
         YUUKA(createFramePaths("nekoui:background/yuuka/yuuka", 66)),
         MIYU(createFramePaths("nekoui:background/miyu/miyu", 68)),
         NOA(createFramePaths("nekoui:background/noa/noa", 66)),

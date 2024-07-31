@@ -56,7 +56,7 @@ package org.brokenedtz.nekoui.mixin;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.TitleScreen;
-import org.brokenedtz.nekoui.client.BackgroundBuilder;
+import org.brokenedtz.nekoui.client.background.BackgroundBuilder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

@@ -72,7 +72,7 @@ public class Config {
     private static Config instance;
 
     @Expose
-    public Background background = Background.NOA;
+    public Background background = Background.STATIC;
 
     @Expose
     public Music music = Music.YUUKA;

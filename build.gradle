@@ -35,7 +35,7 @@ allprojects {
     apply plugin: "com.diffplug.spotless"
 
     archivesBaseName = archives_base_name
-    version = mod_version
+    version = "${versionId}-${versionLabel}"
     group = maven_group
 
     repositories {
@@ -61,6 +61,12 @@ allprojects {
     tasks.withType(JavaCompile).configureEach {
         options.encoding = "UTF-8"
         options.release.set(17)
+    }
+
+    tasks.getByName("compileJava").configure {
+        doLast {
+
+        }
     }
 
     java {

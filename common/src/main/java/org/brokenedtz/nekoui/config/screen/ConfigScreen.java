@@ -54,9 +54,12 @@
  */
 package org.brokenedtz.nekoui.config.screen;
 
-import org.brokenedtz.nekoui.client.BackgroundBuilder;
+import static org.brokenedtz.nekoui.client.background.BackgroundBuilder.selectedBackground;
 import org.brokenedtz.nekoui.config.gui.GuiConfig;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -78,16 +81,14 @@ public class ConfigScreen extends Screen {
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        BackgroundBuilder.renderBackground(graphics, this.width, this.height);
+        renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTicks);
     }
 
-    /*
     @Override
     public void renderBackground(@NotNull GuiGraphics graphics) {
-        ResourceLocation background = new ResourceLocation(Config.getInstance().background.getFramePaths()[0]);
-        RenderSystem.setShaderTexture(0, background);
+        RenderSystem.setShaderTexture(0, new ResourceLocation(selectedBackground.getFramePaths()[0]));
         RenderSystem.setShaderColor(0.5F, 0.5F, 0.5F, 1.0F);
-        graphics.blit(background, 0, 0, 0, 0, this.width, this.height, this.width, this.height);
-    }**/
+        graphics.blit(new ResourceLocation(selectedBackground.getFramePaths()[0]), 0, 0, 0, 0, width, height, width, height);
+    }
 }

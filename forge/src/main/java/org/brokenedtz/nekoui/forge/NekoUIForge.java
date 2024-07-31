@@ -99,9 +99,9 @@ public class NekoUIForge {
             ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class, () ->
                     new ConfigScreenHandler.ConfigScreenFactory((client, parent) ->
                             new ConfigScreen(parent)));
-            Constants.LOG.info("NekoUI > 1.0-ALPHA, Successfully resgiter GUI Config");
+            Constants.LOG.info("NekoUI > " + Constants.VERSION_ID + "-" + Constants.VERSION_TYPE +  ", Successfully resgiter GUI Config");
         } catch (Throwable ex) {
-            Constants.LOG.error("NekoUI > 1.0-ALPHA, Failed while register GUI Config", ex);
+            Constants.LOG.error("NekoUI > " + Constants.VERSION_ID + "-" + Constants.VERSION_TYPE +  ", Failed while register GUI Config", ex);
         }
 
         if (FMLEnvironment.dist.isClient()) {
@@ -112,13 +112,12 @@ public class NekoUIForge {
 
             new NekoUI(this::setupIntegrations);
 
-            //Minecraft.getInstance().getResourcePackRepository().addPackFinder();
-
             Mixins.addConfiguration("nekoui_id-common.mixins.json");
             MixinEnvironment.getDefaultEnvironment().setObfuscationContext("searge");
+
             MinecraftForge.EVENT_BUS.addListener(this::onScreenOpen);
         } else {
-            Constants.LOG.info("NekoUI > 1.0-ALPHA, Disabling, as it is client side only.");
+            Constants.LOG.info("NekoUI > " + Constants.VERSION_ID + "-" + Constants.VERSION_TYPE + ", Disabling, as it is client side only.");
         }
     }
 

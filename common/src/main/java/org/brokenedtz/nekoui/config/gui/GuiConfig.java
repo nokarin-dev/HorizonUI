@@ -54,7 +54,9 @@
  */
 package org.brokenedtz.nekoui.config.gui;
 
-import org.brokenedtz.nekoui.client.BackgroundBuilder;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.resources.ResourceLocation;
+import org.brokenedtz.nekoui.client.background.BackgroundBuilder;
 import org.brokenedtz.nekoui.config.Config;
 import org.brokenedtz.nekoui.config.widget.ConfigWidget;
 import org.brokenedtz.nekoui.config.widget.LabelWidget;
@@ -71,7 +73,6 @@ import org.jetbrains.annotations.NotNull;
 public class GuiConfig extends Screen {
     private final Screen parent;
     private Constants.Background selectedBackground;
-    private Constants.Background originalBackground;
     private EditBox searchBox;
     private CycleButton<Constants.Background> backgroundButton;
     private final Component note = Component.literal("This Is NekoUI Alpha Versions");
@@ -79,20 +80,11 @@ public class GuiConfig extends Screen {
     public GuiConfig(Screen parent) {
         super(Component.literal("NekoUI Config GUI"));
         this.parent = parent;
-        this.originalBackground = Config.getInstance().background;
-        this.selectedBackground = originalBackground;
+        this.selectedBackground = Config.getInstance().background;
     }
 
     @Override
     protected void init() {
-        int screenWidth = this.width;
-        int screenHeight = this.height;
-
-        int buttonHeight = screenHeight / 20;
-
-        int y = screenHeight - (buttonHeight * 2);
-        int buttonPosition = 5;
-
         int buttonWidth = Math.min(200, (width - 50 - 12) / 3);
         int buttonHeights = 20;
         int yPosition = this.height / 2 - 50;
@@ -111,8 +103,8 @@ public class GuiConfig extends Screen {
         this.addRenderableWidget(backgroundButton);
 
         this.addRenderableWidget(new ConfigWidget(this.width / 2 - buttonWidth / 2 + 265, yPosition + 180, buttonWidth, buttonHeights, Component.literal("Reset to Default"), button -> {
-            selectedBackground = Constants.Background.NOA;
-            backgroundButton.setValue(Constants.Background.NOA);
+            selectedBackground = Constants.Background.STATIC;
+            backgroundButton.setValue(Constants.Background.STATIC);
         }));
 
         this.addRenderableWidget(new ConfigWidget(this.width / 2 - buttonWidth / 2 - 170, yPosition + 180, 10, buttonHeights, Component.literal("Save"), button -> {
@@ -129,9 +121,16 @@ public class GuiConfig extends Screen {
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        BackgroundBuilder.renderBackground(graphics, this.width, this.height);
+        this.renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTicks);
         graphics.drawString(this.font, note.getString(), this.width / 2 - this.font.width(note) / 2, this.height / 2 + 150, 0xFFFFFF);
         searchBox.render(graphics, mouseX, mouseY, partialTicks);
+    }
+
+    @Override
+    public void renderBackground(@NotNull GuiGraphics graphics) {
+        RenderSystem.setShaderTexture(0, new ResourceLocation(selectedBackground.getFramePaths()[0]));
+        RenderSystem.setShaderColor(0.5F, 0.5F, 0.5F, 1.0F);
+        graphics.blit(new ResourceLocation(selectedBackground.getFramePaths()[0]), 0, 0, 0, 0, width, height, width, height);
     }
 }
