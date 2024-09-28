@@ -1,28 +1,47 @@
-plugins {
-    id 'com.github.johnrengelman.shadow' version '7.1.2'
+import java.nio.charset.Charset
+
+def widenerFile = new File("$rootDir/fabric/src/main/resources/${mod_id}.accesswidener")
+
+unimined.minecraft {
+	defaultRemapJar = false
+	fabric {
+		if (widenerFile.exists()) {
+			accessWidener(widenerFile)
+		}
+		loader(fabric_loader_version)
+	}
 }
 
-architectury {
-    common(enabled_platforms.split(","))
+configurations {
+	shade
+
+	shadeOnly
+
+	runtime
 }
 
 dependencies {
-    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
-
-    compileOnly("com.google.code.findbugs:jsr305:3.0.2")
-    compileOnly("com.github.spotbugs:spotbugs-annotations:4.8.5")
-
-    modApi "dev.architectury:architectury:${architectury_version}"
+	modImplementation "net.lenni0451:Reflect:${reflect_version}"
+	modImplementation "com.kohlschutter.junixsocket:junixsocket-common:${junix_vesion}"
+	modImplementation "io.github.CDAGaming:starscript:${starscript_version}"
 }
 
-publishing {
-    publications {
-        mavenCommon(MavenPublication) {
-            artifactId = archives_base_name
-            from components.java
-        }
-    }
-
-    repositories {
-    }
+tasks.jar {
+	from(sourceSets.main.output)
 }
+
+tasks.shadowJar {
+	configurations = [project.configurations.getByName('shade'), project.configurations.getByName('shadeOnly')]
+	archiveClassifier.set('dev-shadow')
+}
+
+tasks.processResources {
+	filesMatching("assets/${mod_id}/lang/**") {
+		var text = file.getText(Charset.defaultCharset() as String)
+		if (text.isEmpty() || text == "{}") {
+			exclude()
+		}
+	}
+}
+
+processResources.outputs.upToDateWhen { false }

@@ -59,8 +59,8 @@ import net.minecraftforge.client.gui.ModListScreen;
 import org.brokenedtz.nekoui.core.Constants;
 
 public class ModScreenSupplier implements Constants.ModScreenSupplier {
-    @Override
-    public Screen getModListScreen(Screen parentScreen) {
-        return new ModListScreen(parentScreen);
-    }
+	@Override
+	public Screen getModListScreen(Screen parentScreen) {
+		return new ModListScreen(parentScreen);
+	}
 }

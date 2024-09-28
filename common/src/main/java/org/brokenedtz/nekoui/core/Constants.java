@@ -54,103 +54,147 @@
  */
 package org.brokenedtz.nekoui.core;
 
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.SharedConstants;
+import net.minecraft.client.Minecraft;
 import org.brokenedtz.nekoui.logging.ApacheLogger;
 import org.brokenedtz.nekoui.logging.JavaLogger;
 import org.brokenedtz.nekoui.logging.LoggingImpl;
-import org.brokenedtz.nekoui.utils.FileUtils;
-import org.brokenedtz.nekoui.utils.OSUtils;
-import org.brokenedtz.nekoui.utils.StringUtils;
+import org.brokenedtz.nekoui.utils.*;
+
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.resources.ResourceLocation;
 
 import java.io.File;
+import java.util.concurrent.ThreadFactory;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.concurrent.ScheduledExecutorService;
 
 public class Constants {
-    public static final String MOD_NAME = "NekoUI";
-    public static final String VERSION_ID = "v1.0";
-    public static final String VERSION_TYPE = "alpha";
-    public static final String MOD_ID = "nekoui_id";
-    public static final String MCBuildVersion = "1.20.1";
-    public static final String UPDATE_JSON = "https://raw.githubusercontent.com/SITCommunity/NekoUI-Download/main/update.json";
-    public static final String configDir = OSUtils.USER_DIR + File.separator + "config";
-    public static final String modsDir = OSUtils.USER_DIR + File.separator + "mods";
-    public static boolean HAS_GAME_LOADED = false;
-    public static boolean IS_GAME_CLOSING = false;
-    public static final boolean IS_LEGACY_SOFT = StringUtils.getValidBoolean("@IS_LEGACY@").getSecond();
-    public static final LoggingImpl LOG = IS_LEGACY_SOFT ? new JavaLogger(MOD_ID) : new ApacheLogger(MOD_ID);
-    public static Supplier<Integer> MOD_COUNT_SUPPLIER = null;
-    public static ModScreenSupplier MOD_SCREEN_SUPPLIER = null;
-    private static int DETECTED_MOD_COUNT = -1;
+	public static final String MOD_NAME = "NekoUI";
+	public static final String VERSION_ID = "v1.0";
+	public static final String VERSION_TYPE = "alpha";
+	public static final String MOD_ID = "nekoui";
+	public static final String APP_ID = "nekoui";
+	public static final String MCBuildVersion = Minecraft.getInstance().getLaunchedVersion();
+	public static final String MCVersion = SharedConstants.getCurrentVersion().getName();
+	public static final int MCBuildProtocol = StringUtils.getValidInteger("340").getSecond();
+	public static final String UPDATE_JSON = "https://raw.githubusercontent.com/SITCommunity/NekoUI-Download/main/update.json";
+	public static final String resourceDir = OSUtils.USER_DIR + File.separator + "resources";
+	public static final String configDir = OSUtils.USER_DIR + File.separator + "config";
+	public static final String modsDir = OSUtils.USER_DIR + File.separator + "mods";
+	public static String GAME_LOADER = null;
+	public static boolean IS_GAME_CLOSING = false;
+	public static final boolean IS_LEGACY_SOFT = StringUtils.getValidBoolean("@IS_LEGACY@").getSecond();
+	public static final LoggingImpl LOG = IS_LEGACY_SOFT ? new JavaLogger(MOD_ID) : new ApacheLogger(MOD_ID);
+	public static Supplier<Integer> MOD_COUNT_SUPPLIER = null;
+	public static ModScreenSupplier MOD_SCREEN_SUPPLIER = null;
 
-    public static int getModCount() {
-        if (DETECTED_MOD_COUNT <= 0) {
-            DETECTED_MOD_COUNT = MOD_COUNT_SUPPLIER != null ? MOD_COUNT_SUPPLIER.get() : getRawModCount();
-        }
-        return DETECTED_MOD_COUNT;
-    }
+	public static final TranslationUtils TRANSLATOR = new TranslationUtils(
+			MOD_ID, true
+	)
+			.setDefaultLanguage(getDefaultLanguage())
+			.build();
 
-    public static ScheduledExecutorService getThreadPool() {
-        return FileUtils.getThreadPool(MOD_NAME);
-    }
+	private static int DETECTED_MOD_COUNT = -1;
+	private static final Function<Integer, String> DEFAULT_LANGUAGE_SUPPLIER = (protocol) -> protocol >= 315 ? "en_us" : "en_US";
+	private static final String DEFAULT_LANGUAGE = getDefaultLanguage(MCBuildProtocol);
 
-    private static int getRawModCount() {
-        int modCount = 0;
-        final File[] mods = new File(Constants.modsDir).listFiles();
+	public static int getModCount() {
+		if (DETECTED_MOD_COUNT <= 0) {
+			DETECTED_MOD_COUNT = MOD_COUNT_SUPPLIER != null ? MOD_COUNT_SUPPLIER.get() : getRawModCount();
+		}
+		return DETECTED_MOD_COUNT;
+	}
 
-        if (mods != null) {
-            for (File modFile : mods) {
-                if (FileUtils.getFileExtension(modFile).equals(".jar")) {
-                    modCount++;
-                }
-            }
-        }
-        return Math.max(1, modCount);
-    }
+	public static ScheduledExecutorService getThreadPool() {
+		return FileUtils.getThreadPool(MOD_NAME);
+	}
 
-    public interface ModScreenSupplier {
-        Screen getModListScreen(Screen parentscreen);
-    }
+	private static int getRawModCount() {
+		int modCount = 0;
+		final File[] mods = new File(Constants.modsDir).listFiles();
 
-    public enum Background {
-        STATIC(createFramePaths("nekoui:background/static/static", 1)),
-        YUUKA(createFramePaths("nekoui:background/yuuka/yuuka", 66)),
-        MIYU(createFramePaths("nekoui:background/miyu/miyu", 68)),
-        NOA(createFramePaths("nekoui:background/noa/noa", 66)),
-        KOTAMA(createFramePaths("nekoui:background/kotama/kotama", 68));
+		if (mods != null) {
+			for (File modFile : mods) {
+				if (FileUtils.getFileExtension(modFile).equals(".jar")) {
+					modCount++;
+				}
+			}
+		}
+		return Math.max(1, modCount);
+	}
 
-        private final String[] framePaths;
+	public static void scheduleTickEvent(final String name, final Runnable event) {
+		if (!IS_GAME_CLOSING) {
+			FileUtils.getThreadPool(name).scheduleAtFixedRate(
+					event, 0, 50, TimeUtils.getTimeUnitFrom("MILLISECONDS")
+			);
+		}
+	}
 
-        Background(String[] framePaths) {
-            this.framePaths = framePaths;
-        }
+	public static void scheduleTickEvent(final Runnable event) {
+		scheduleTickEvent(MOD_NAME, event);
+	}
 
-        public String[] getFramePaths() {
-            return framePaths;
-        }
+	public static ThreadFactory getThreadFactory() {
+		return FileUtils.getThreadFactory(MOD_NAME);
+	}
 
-        private static String[] createFramePaths(String basePath, int frameCount) {
-            String[] paths = new String[frameCount];
-            for (int i = 1; i <= frameCount; i++) {
-                paths[i - 1] = basePath + i + ".png";
-            }
-            return paths;
-        }
-    }
+	public interface ModScreenSupplier {
+		Screen getModListScreen(Screen parentscreen);
+	}
 
-    public enum Music {
-        YUUKA(new ResourceLocation("nekoui", "yuuka")),
-        MIYU(new ResourceLocation("nekoui", "miyu"));
+	public static String getDefaultLanguage(final int protocol) {
+		return DEFAULT_LANGUAGE_SUPPLIER.apply(protocol);
+	}
 
-        private final ResourceLocation soundLocation;
+	public static String getDefaultLanguage() {
+		return DEFAULT_LANGUAGE;
+	}
 
-        Music(ResourceLocation soundLocation) {
-            this.soundLocation = soundLocation;
-        }
+	public enum Background {
+		STATIC(createFramePaths("nekoui:background/static/static", 1)),
+		KOTAMA(createFramePaths("nekoui:background/kotama/kotama", 68)),
+		MIKA(createFramePaths("nekoui:background/mika/mika", 98)),
+		MINA(createFramePaths("nekoui:background/mina/mina", 68)),
+		MIYU(createFramePaths("nekoui:background/miyu/miyu", 68)),
+		NOA(createFramePaths("nekoui:background/noa/noa", 66)),
+		REISA(createFramePaths("nekoui:background/reisa/reisa", 146));
 
-        public ResourceLocation getSoundLocation() {
-            return soundLocation;
-        }
-    }
+		private final String[] framePaths;
+
+		Background(String[] framePaths) {
+			this.framePaths = framePaths;
+		}
+
+		public String[] getFramePaths() {
+			return framePaths;
+		}
+
+		private static String[] createFramePaths(String basePath, int frameCount) {
+			String[] paths = new String[frameCount];
+			for (int i = 1; i <= frameCount; i++) {
+				paths[i - 1] = basePath + i + ".png";
+			}
+			return paths;
+		}
+	}
+
+	public enum Music {
+		YUUKA(new ResourceLocation("nekoui", "sounds/music/yuuka.ogg")),
+		MIYU(new ResourceLocation("nekoui", "sounds/music/miyu.ogg")),
+		NOA(new ResourceLocation("nekoui", "sounds/music/noa.ogg")),
+		KOTAMA(new ResourceLocation("nekoui", "sounds/music/kotama.ogg"));
+
+		private final ResourceLocation soundLocation;
+
+		Music(ResourceLocation soundLocation) {
+			this.soundLocation = soundLocation;
+		}
+
+		public ResourceLocation getSoundLocation() {
+			return soundLocation;
+		}
+	}
 }

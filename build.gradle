@@ -1,95 +1,292 @@
+import com.diffplug.gradle.spotless.SpotlessExtension
+import com.hypherionmc.modpublisher.plugin.ModPublisherGradleExtension
+import xyz.wagyourtail.unimined.api.UniminedExtension
+
 plugins {
-    id "architectury-plugin" version "3.4-SNAPSHOT"
-    id "dev.architectury.loom" version "1.6-SNAPSHOT" apply false
+    id 'com.gradleup.shadow' version '8.3.0'
+    id 'xyz.wagyourtail.jvmdowngrader' version '1.1.2'
     id 'com.diffplug.spotless' version '6.25.0' apply false
+    id 'xyz.wagyourtail.unimined' version '1.3.9' apply false
+    id 'com.hypherionmc.modutils.modpublisher' version '2.1.6' apply false
 }
 
-architectury {
-    minecraft = minecraft_version
-}
+def mcVersionExt = display_version ?: minecraft_version
+def versionLabelExt = version_label.equalsIgnoreCase('release') ? '' : version_label
 
-wrapper {
-    gradleVersion = '8.7'
-    distributionUrl = distributionUrl.replace("bin", "all")
+def versionInfoExt = versionLabelExt ? "-${versionLabelExt}" : ''
+def baseVersionExt = (version_id + versionInfoExt.replaceAll('\\s', '.')).toLowerCase()
+
+def protocolExt = minecraft_protocol.toInteger()
+def classPathExt = "${rootProject.group}".replace('.', '/') + "/${mod_id}"
+def versionFormatExt = "${baseVersionExt}+${mcVersionExt}"
+def fileFormatExt = "${mod_name}-${versionFormatExt}"
+def displayFormatExt = versionFormatExt.replaceAll('\\s', '').toLowerCase()
+
+def uploadVersions = [minecraft_version]
+additional_mc_versions?.split(',')?.each {
+    if (it) {
+        uploadVersions.add(it)
+    }
 }
 
 subprojects {
-    apply plugin: "dev.architectury.loom"
+    apply plugin: 'java'
+    apply plugin: 'com.gradleup.shadow'
+    apply plugin: 'com.diffplug.spotless'
+    apply plugin: 'xyz.wagyourtail.unimined'
+    apply plugin: 'xyz.wagyourtail.jvmdowngrader'
 
-    loom {
-        silentMojangMappingsLicense()
+    version = "${version_id}-${version_label}"
+    group = maven_group
+
+    def isLoaderSource = path != ":common"
+    def protocol = protocolExt
+    def classPath = classPathExt
+    def displayFormat = displayFormatExt
+    def versionLabel = versionLabelExt
+    def mcVersionLabel = mcVersionExt
+    def fileFormat = fileFormatExt
+
+    def displayLoaderName = name.substring(0, 1).toUpperCase(Locale.getDefault()) + name.substring(1).toLowerCase(Locale.getDefault())
+
+    def sourceVersion = project.hasProperty('source_java_version') ? JavaVersion.toVersion(project.property('source_java_version')) : null
+    def sourceVersionInt = sourceVersion ? Integer.parseInt(sourceVersion.majorVersion) : null
+
+    def sourceSets = extensions.getByType(SourceSetContainer)
+
+    if (isLoaderSource) {
+        apply plugin: 'com.hypherionmc.modutils.modpublisher'
+    }
+
+    repositories {
+        mavenLocal()
+        mavenCentral()
+        maven { url 'https://www.cursemaven.com' }
+
+        maven { url 'https://modmaven.dev' }
+
+        maven { url 'https://www.jitpack.io' }
+
+        maven { url "https://maven.wagyourtail.xyz/releases" }
+        maven { url "https://maven.wagyourtail.xyz/snapshots" }
+
+        maven { url 'https://maven.lenni0451.net/releases' }
+
+        maven { url 'https://maven.meteordev.org/releases' }
+
+        maven { url 'https://maven.firstdark.dev/releases' }
+        maven { url 'https://maven.firstdark.dev/snapshots' }
+        maven { url "https://mcentral.firstdark.dev/releases" }
+
+        maven {
+            url 'https://api.modrinth.com/maven'
+            content {
+                includeGroup 'maven.modrinth'
+            }
+        }
+
+        maven {
+            url 'https://maven.neoforged.net/releases'
+            name = 'NeoForged'
+            metadataSources {
+                mavenPom()
+                artifact()
+            }
+        }
+
+        maven {
+            url 'https://maven.minecraftforge.net/'
+            name = 'Forge'
+            metadataSources {
+                mavenPom()
+                artifact()
+            }
+        }
+
+        maven {
+            url 'https://maven.fabricmc.net/'
+            name = 'Fabric'
+        }
+
+        maven {
+            url 'https://maven.legacyfabric.net/'
+            name = 'Legacy Fabric'
+        }
     }
 
     dependencies {
-        minecraft "com.mojang:minecraft:${minecraft_version}"
-        mappings loom.officialMojangMappings()
-        implementation 'com.github.spotbugs:spotbugs-annotations:4.7.3'
+        compileOnly('com.google.code.findbugs:jsr305:3.0.2')
+        compileOnly('com.github.spotbugs:spotbugs-annotations:4.7.3')
     }
-}
 
-allprojects {
-    apply plugin: "java"
-    apply plugin: "signing"
-    apply plugin: "maven-publish"
-    apply plugin: "architectury-plugin"
-    apply plugin: "com.diffplug.spotless"
+    extensions.getByType(UniminedExtension).useGlobalCache = true
 
-    archivesBaseName = archives_base_name
-    version = "${versionId}-${versionLabel}"
-    group = maven_group
+    extensions.getByType(UniminedExtension).minecraft(sourceSets.getByName('main'), true) {
+        version(minecraft_version)
 
-    repositories {
-        mavenCentral()
-        maven { url "https://www.cursemaven.com" }
-        maven { url "https://modmaven.dev" }
-        maven { url "https://dvs1.progwml6.com/files/maven/" }
-        maven { url "https://raw.githubusercontent.com/Zelaux/MindustryRepo/master/repository" }
-        maven { url 'https://www.jitpack.io' }
-        maven {
-            url "https://api.modrinth.com/maven"
-            content {
-                includeGroup "maven.modrinth"
-            }
+        mappings {
+            mojmap()
+            devNamespace "mojmap"
         }
-        maven {
-            name = 'forge'
-            url = 'https://maven.minecraftforge.net'
-        }
-        mavenCentral()
-    }
 
-    tasks.withType(JavaCompile).configureEach {
-        options.encoding = "UTF-8"
-        options.release.set(17)
-    }
-
-    tasks.getByName("compileJava").configure {
-        doLast {
-
+        minecraftRemapper.config {
+            ignoreFieldDesc(true)
+            ignoreConflicts(true)
         }
     }
 
-    java {
+    extensions.getByType(BasePluginExtension).setArchivesName(mod_name)
+
+    extensions.getByType(JavaPluginExtension).tap {
+        toolchain {
+            languageVersion.set(JavaLanguageVersion.of(sourceVersionInt))
+        }
         withSourcesJar()
     }
 
-    jar {
+    tasks.withType(JavaCompile).configureEach {
+        it.options.encoding = 'UTF-8'
+
+        it.options.release = 21
+    }
+
+    tasks.withType(GenerateModuleMetadata).configureEach {
+        enabled = false
+    }
+
+    def relocatePath = "${mod_id}.external"
+
+    tasks.shadowJar {
+        exclude("**/LICENSE*")
+        exclude("**/Log4J*")
+        exclude("META-INF/NOTICE*")
+        exclude("META-INF/versions/**")
+        exclude("lib/*BSD*/**")
+        exclude("lib/*Sun*/**")
+        exclude("lib/*Window*/**")
+        exclude("lib/aarch64-Linux*/**")
+        exclude("lib/ppc*/**")
+        exclude("lib/risc*/**")
+        exclude("lib/s390x*/**")
+        exclude("lib/arm*/**")
+        exclude("META-INF/native-image/com.kohlschutter.junixsocket/junixsocket-native-*BSD*/**")
+        exclude("META-INF/native-image/com.kohlschutter.junixsocket/junixsocket-native-*Sun*/**")
+        exclude("META-INF/native-image/com.kohlschutter.junixsocket/junixsocket-native-*Window*/**")
+        exclude("META-INF/native-image/com.kohlschutter.junixsocket/junixsocket-native-aarch64-Linux*/**")
+        exclude("META-INF/native-image/com.kohlschutter.junixsocket/junixsocket-native-ppc*/**")
+        exclude("META-INF/native-image/com.kohlschutter.junixsocket/junixsocket-native-risc*/**")
+        exclude("META-INF/native-image/com.kohlschutter.junixsocket/junixsocket-native-s390x*/**")
+        exclude("META-INF/native-image/com.kohlschutter.junixsocket/junixsocket-native-arm*/**")
+
+        relocate('net.lenni0451', "${relocatePath}.net.lenni0451")
+        relocate('com.jagrosh', "${relocatePath}.com.jagrosh")
+        relocate('org.meteordev', "${relocatePath}.org.meteordev")
+
+        if (protocol < 755) {
+            relocate('org.slf4j', "${relocatePath}.org.slf4j")
+            relocate('org.apache.logging.slf4j', "${relocatePath}.org.apache.logging.slf4j")
+        }
+    }
+
+    gradle.projectsEvaluated {
+        tasks.withType(Javadoc).configureEach {
+            it.options.encoding = 'UTF-8'
+
+            exclude("${classPath}/**/config/**")
+        }
+    }
+
+    if (isLoaderSource) {
+        def targetFile = "build/libs/${fileFormat}-${name}.jar"
+        def uploadLoaders = [name]
+        def additionalLoaders = "additional_${name}_loaders"
+        if (additionalLoaders) {
+            additionalLoaders.split(',').each { v ->
+                if (v) {
+                    uploadLoaders.add(v)
+                }
+            }
+        }
+
+        extensions.getByType(ModPublisherGradleExtension).tap {
+            apiKeys {
+                curseforge(System.getenv('CF_APIKEY'))
+                modrinth(System.getenv('MODRINTH_TOKEN'))
+            }
+
+            debug = false
+            curseID = '999428'
+            modrinthID = 'EZpbRipP'
+            nightbloomID = mod_id
+            versionType = deployment_type.toLowerCase()
+            changelog = file("${rootDir}/Changes.md").text
+            projectVersion = "$displayFormat-$name"
+            displayName = "[$displayLoaderName $mcVersionLabel] ${mod_name} v${version_id}${versionLabel ? "$versionLabel" : ''}"
+            gameVersions = uploadVersions
+            loaders = uploadLoaders
+            curseEnvironment = 'client'
+            artifact = targetFile
+        }
+    }
+
+    tasks.named('jar', Jar) {
         manifest {
             attributes(
-                    'Specification-Title': 'NekoUI',
-                    'Specification-Vendor': 'SIT Community',
-                    'Specification-Version': '1',
-                    'Implementation-Title': 'NekoUI',
-                    'Implementation-Version': version,
-                    'Implementation-Vendor': 'SIT Community',
-                    'Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+                    'Specification-Title'     : mod_name,
+                    'Specification-Vendor'    : 'SIT Community',
+                    'Specification-Version'   : '1.0',
+                    'Implementation-Title'    : mod_name,
+                    'Implementation-Version'  : version,
+                    'Implementation-Vendor'   : 'SIT Community',
+                    'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                    'Timestamp'               : System.currentTimeMillis(),
+                    'Built-On-Java'           : "${System.getProperty('java.vm.version')} (${System.getProperty('java.vm.vendor')})",
+                    'Built-On-Minecraft'	  : minecraft_version,
             )
         }
     }
 
-    spotless {
+    extensions.getByType(SpotlessExtension).tap {
+        format 'misc', {
+            target '*.gradle', '.gitattributes', '.gitignore'
+
+            trimTrailingWhitespace()
+            indentWithTabs()
+            endWithNewline()
+        }
+
         java {
             licenseHeaderFile rootProject.file('HEADER')
+            formatAnnotations()
+            trimTrailingWhitespace()
+            indentWithTabs()
+            endWithNewline()
         }
+    }
+
+    if (project.name !== 'common') {
+        tasks.register('delDevJar') {
+            doLast {
+                def tree = fileTree('build/libs')
+                tree.include '**/*-dev-shadow.jar'
+                tree.include '**/*-dev.jar'
+                tree.include '**/*-all.jar'
+                tree.include '**/*-slim.jar'
+                tree.each { it.delete() }
+            }
+        }
+        build.finalizedBy delDevJar
+
+        tasks.register('copyAllArtifacts', Copy) {
+            from "$buildDir/libs"
+            into "$rootDir/artifacts"
+            include("*.jar")
+        }
+
+        build.finalizedBy(copyAllArtifacts)
+    }
+
+    clean {
+        delete "$rootDir/artifacts"
     }
 }

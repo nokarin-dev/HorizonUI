@@ -56,8 +56,11 @@ package org.brokenedtz.nekoui;
 
 import org.brokenedtz.nekoui.config.Config;
 import org.brokenedtz.nekoui.core.Constants;
+import org.brokenedtz.nekoui.core.rpc.DiscordUtils;
+import org.brokenedtz.nekoui.core.update.ModVersionChecker;
+import org.brokenedtz.nekoui.utils.GameUtils;
+import org.brokenedtz.nekoui.utils.ModUtils;
 import org.brokenedtz.nekoui.utils.OSUtils;
-import org.brokenedtz.nekoui.utils.TimeUtils;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
@@ -70,12 +73,21 @@ public class NekoUI {
 	private static boolean initialized = false;
 	private static Runnable initCallback;
 
+	public static final DiscordUtils RPC = new DiscordUtils();
 	public static boolean isDataLoaded = false;
 	public static Minecraft instance;
 	public static User session;
 	public static Player player;
 	public static String username;
 	public static String uuid;
+
+	public static final ModVersionChecker UPDATER = new ModVersionChecker(
+			Constants.MOD_ID,
+			Constants.UPDATE_JSON,
+			Constants.VERSION_ID,
+			Constants.VERSION_TYPE,
+			Constants.MCVersion
+	);
 
 	public NekoUI(final Runnable callback) {
 		initCallback = callback;
@@ -87,6 +99,8 @@ public class NekoUI {
 	}
 
 	public static void init() {
+		UPDATER.checkForUpdates(() -> Constants.LOG.info("NekoUI > Update check completed."));
+
 		Constants.LOG.debugWarn("NekoUI > You are running in a debugging environment, some features may not function properly!");
 		Constants.LOG.debugInfo("NekoUI > Detected OS: %1$s (Architecture: %2$s, Is 64-Bit: %3$s)", OSUtils.OS_NAME, OSUtils.OS_ARCH, OSUtils.IS_64_BIT);
 
@@ -95,38 +109,29 @@ public class NekoUI {
 		}
 		isDataLoaded = true;
 
+		RPC.setup();
 		Config.getInstance();
 		initialized = true;
 	}
 
 	private void scheduleTick() {
-		if (!Constants.IS_GAME_CLOSING) {
-			Constants.getThreadPool().scheduleAtFixedRate(
-					() -> {
-						try {
-							this.clientTick();
-						} catch (Throwable ex) {
-							Constants.LOG.error(ex);
-						}
-					},
-					0, 50, TimeUtils.getTimeUnitFrom("MILLISECONDS")
-			);
-		}
+		Constants.scheduleTickEvent(Constants.MOD_NAME, this::clientTick);
 	}
 
 	private void clientTick() {
 		if (!Constants.IS_GAME_CLOSING) {
-			instance = Minecraft.getInstance();
-			if (initialized) {
-				session = instance.getUser();
-				player = instance.player;
+			instance = ModUtils.getMinecraft();
+			if(initialized || instance != null) {
+				session = GameUtils.getSession(instance);
+				if (initialized) {
+					player = GameUtils.getPlayer();
 
-				username = session.getName();
-				uuid = session.getUuid();
-			} else {
-				session = instance.getUser();
-                init();
-            }
+					username = GameUtils.getUsername();
+					uuid = GameUtils.getUuid();
+				} else if (session != null) {
+					init();
+				}
+			}
 		}
 	}
 }

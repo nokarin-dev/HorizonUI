@@ -85,49 +85,50 @@ import org.spongepowered.asm.mixin.Mixins;
 @Mod(Constants.MOD_ID)
 @Mod.EventBusSubscriber(modid = Constants.MOD_ID, bus = Bus.MOD, value = Dist.CLIENT)
 public class NekoUIForge {
-    public NekoUIForge() {
-        if (OSUtils.JAVA_SPEC < 17.0f) {
-            throw new UnsupportedOperationException("Incompatible JVM!!! @MOD_NAME@ requires Java 17 or above to work properly!");
-        }
+	public NekoUIForge() {
+		if (OSUtils.JAVA_SPEC < 17.0f) {
+			throw new UnsupportedOperationException("Incompatible JVM!!! " + Constants.MOD_NAME + " requires Java 17 or above to work properly!");
+		}
 
-        try {
-            ModLoadingContext.get().registerExtensionPoint(IExtensionPoint.DisplayTest.class, () -> new IExtensionPoint.DisplayTest(() -> NetworkConstants.IGNORESERVERONLY, (a, b) -> true));
-        } catch (Throwable ignored) {
-        }
+		try {
+			ModLoadingContext.get().registerExtensionPoint(IExtensionPoint.DisplayTest.class, () -> new IExtensionPoint.DisplayTest(() -> NetworkConstants.IGNORESERVERONLY, (a, b) -> true));
+		} catch (Throwable ignored) {
+		}
 
-        try {
-            ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class, () ->
-                    new ConfigScreenHandler.ConfigScreenFactory((client, parent) ->
-                            new ConfigScreen(parent)));
-            Constants.LOG.info("NekoUI > " + Constants.VERSION_ID + "-" + Constants.VERSION_TYPE +  ", Successfully resgiter GUI Config");
-        } catch (Throwable ex) {
-            Constants.LOG.error("NekoUI > " + Constants.VERSION_ID + "-" + Constants.VERSION_TYPE +  ", Failed while register GUI Config", ex);
-        }
+		try {
+			ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class, () ->
+					new ConfigScreenHandler.ConfigScreenFactory((client, parent) ->
+							new ConfigScreen(parent)));
+			Constants.LOG.info("NekoUI > " + Constants.VERSION_ID + "-" + Constants.VERSION_TYPE +  ", Successfully resgiter GUI Config");
+		} catch (Throwable ex) {
+			Constants.LOG.error("NekoUI > " + Constants.VERSION_ID + "-" + Constants.VERSION_TYPE +  ", Failed while register GUI Config", ex);
+		}
 
-        if (FMLEnvironment.dist.isClient()) {
-            MappingUtils.setFilePath("/mappings-forge.srg");
+		if (FMLEnvironment.dist.isClient()) {
+			MappingUtils.setFilePath("/mappings-forge.srg");
 
-            Constants.MOD_COUNT_SUPPLIER = () -> ModList.get().getMods().size();
-            Constants.MOD_SCREEN_SUPPLIER = new ModScreenSupplier();
+			Constants.MOD_COUNT_SUPPLIER = () -> ModList.get().getMods().size();
+			Constants.MOD_SCREEN_SUPPLIER = new ModScreenSupplier();
+			Constants.GAME_LOADER = "forge";
 
-            new NekoUI(this::setupIntegrations);
+			new NekoUI(this::setupIntegrations);
 
-            Mixins.addConfiguration("nekoui_id-common.mixins.json");
-            MixinEnvironment.getDefaultEnvironment().setObfuscationContext("searge");
+			Mixins.addConfiguration("nekoui.mixins.json");
+			MixinEnvironment.getDefaultEnvironment().setObfuscationContext("searge");
 
-            MinecraftForge.EVENT_BUS.addListener(this::onScreenOpen);
-        } else {
-            Constants.LOG.info("NekoUI > " + Constants.VERSION_ID + "-" + Constants.VERSION_TYPE + ", Disabling, as it is client side only.");
-        }
-    }
+			MinecraftForge.EVENT_BUS.addListener(this::onScreenOpen);
+		} else {
+			Constants.LOG.info("NekoUI > " + Constants.VERSION_ID + "-" + Constants.VERSION_TYPE + ", Disabling, as it is client side only.");
+		}
+	}
 
-    public void setupIntegrations() {
-    }
+	public void setupIntegrations() {
+	}
 
-    @SubscribeEvent
-    public void onScreenOpen(ScreenEvent.@NotNull Opening event) {
-        if (event.getScreen() instanceof TitleScreen) {
-            event.setNewScreen(new CustomMenuScreen());
-        }
-    }
+	@SubscribeEvent
+	public void onScreenOpen(ScreenEvent.@NotNull Opening event) {
+		if (event.getScreen() instanceof TitleScreen) {
+			event.setNewScreen(new CustomMenuScreen());
+		}
+	}
 }

@@ -54,53 +54,57 @@
  */
 package org.brokenedtz.nekoui.client.background;
 
+import org.brokenedtz.nekoui.config.Config;
+import org.brokenedtz.nekoui.core.Constants.Background;
+
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.gui.GuiGraphics;
+
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.ResourceLocation;
-import org.brokenedtz.nekoui.core.Constants.Background;
+import net.minecraft.client.gui.GuiGraphics;
+
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Timer;
 import java.util.TimerTask;
+import java.util.Timer;
 
 public class BackgroundBuilder extends TitleScreen {
-    public static Background selectedBackground = Background.STATIC;
-    private static int currentFrame = 0;
-    private static final long FRAME_DURATION = 1000 / 20;
+	public static Background selectedBackground = Config.getInstance().background;
+	private static int currentFrame = 0;
+	private static final long FRAME_DURATION = 1000 / 20;
 
-    static {
-        startFrameTimer();
-    }
+	static {
+		startFrameTimer();
+	}
 
-    public static void selectBackground(@NotNull Background background) {
-        selectedBackground = background;
-        currentFrame = 0;
-    }
+	public static void selectBackground(@NotNull Background background) {
+		selectedBackground = background;
+		currentFrame = 0;
+	}
 
-    private static void startFrameTimer() {
-        Timer timer = new Timer();
-        timer.scheduleAtFixedRate(new TimerTask() {
-            @Override
-            public void run() {
-                updateFrame();
-            }
-        }, 0, FRAME_DURATION);
-    }
+	private static void startFrameTimer() {
+		Timer timer = new Timer();
+		timer.scheduleAtFixedRate(new TimerTask() {
+			@Override
+			public void run() {
+				updateFrame();
+			}
+		}, 0, FRAME_DURATION);
+	}
 
-    private static void updateFrame() {
-        currentFrame = (currentFrame + 1) % selectedBackground.getFramePaths().length;
-    }
+	private static void updateFrame() {
+		currentFrame = (currentFrame + 1) % selectedBackground.getFramePaths().length;
+	}
 
-    @Override
-    public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        renderBackground(graphics);
-        super.render(graphics, mouseX, mouseY, partialTicks);
-    }
+	@Override
+	public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+		renderBackground(graphics);
+		super.render(graphics, mouseX, mouseY, partialTicks);
+	}
 
-    public static void renderBackground(@NotNull GuiGraphics graphics, int width, int height) {
-        RenderSystem.setShaderTexture(0, new ResourceLocation(selectedBackground.getFramePaths()[currentFrame]));
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        graphics.blit(new ResourceLocation(selectedBackground.getFramePaths()[currentFrame]), 0, 0, 0, 0, width, height, width, height);
-    }
+	public static void renderBackground(@NotNull GuiGraphics graphics, int width, int height) {
+		RenderSystem.setShaderTexture(0, new ResourceLocation(selectedBackground.getFramePaths()[currentFrame]));
+		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+		graphics.blit(new ResourceLocation(selectedBackground.getFramePaths()[currentFrame]), 0, 0, 0, 0, width, height, width, height);
+	}
 }

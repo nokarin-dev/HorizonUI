@@ -59,20 +59,21 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
+
 import org.jetbrains.annotations.NotNull;
 
 public class LabelWidget extends AbstractWidget {
-    public LabelWidget(int x, int y, Component title) {
-        super(x, y, Minecraft.getInstance().font.width(title), 20, title);
-    }
+	public LabelWidget(int x, int y, Component title) {
+		super(x, y, Minecraft.getInstance().font.width(title), 20, title);
+	}
 
-    @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        graphics.drawString(Minecraft.getInstance().font, this.getMessage(), this.getX(), this.getY() + (this.height - 8) / 2, 0xFFFFFF);
-    }
+	@Override
+	public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+		graphics.drawString(Minecraft.getInstance().font, this.getMessage(), this.getX(), this.getY() + (this.height - 8) / 2, 0xFFFFFF);
+	}
 
-    @Override
-    protected void updateWidgetNarration(@NotNull NarrationElementOutput output) {
-        this.defaultButtonNarrationText(output);
-    }
+	@Override
+	protected void updateWidgetNarration(@NotNull NarrationElementOutput output) {
+		this.defaultButtonNarrationText(output);
+	}
 }

@@ -54,8 +54,10 @@
  */
 package org.brokenedtz.nekoui.config.screen;
 
-import static org.brokenedtz.nekoui.client.background.BackgroundBuilder.selectedBackground;
-import org.brokenedtz.nekoui.config.gui.GuiConfig;
+import org.brokenedtz.nekoui.client.background.BackgroundBuilder;
+import org.brokenedtz.nekoui.client.gui.button.IconButton;
+import org.brokenedtz.nekoui.config.Config;
+import org.brokenedtz.nekoui.core.Constants;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 
@@ -67,28 +69,119 @@ import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
 public class ConfigScreen extends Screen {
-    private final Screen parent;
+	private static final ResourceLocation BACK_ICON_TEXTURE = new ResourceLocation("nekoui", "textures/gui/back_icon.png");
+	private static final ResourceLocation LEFT_ICON_TEXTURE = new ResourceLocation("nekoui", "textures/gui/left.png");
+	private static final ResourceLocation RIGHT_ICON_TEXTURE = new ResourceLocation("nekoui", "textures/gui/right.png");
+	private static final ResourceLocation RESET_ICON_TEXTURE = new ResourceLocation("nekoui", "textures/gui/reset.png");
+	private final Screen parent;
+	private Constants.Background selectedBackground;
+	private int currentIndex;
 
-    public ConfigScreen(Screen parent) {
-        super(Component.literal("NekoUI Config"));
-        this.parent = parent;
-    }
+	public ConfigScreen(Screen parent) {
+		super(Component.literal("NekoUI Config"));
+		this.parent = parent;
+		this.selectedBackground = Config.getInstance().background;
+		this.currentIndex = selectedBackground.ordinal();
+	}
 
-    @Override
-    protected void init() {
-        this.minecraft.setScreen(new GuiConfig(this.parent));
-    }
+	@Override
+	protected void init() {
+		int screenWidth = this.width;
+		int buttonX = screenWidth - 35;
+		int buttonY = 0;
 
-    @Override
-    public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        renderBackground(graphics);
-        super.render(graphics, mouseX, mouseY, partialTicks);
-    }
+		int buttonWidth = 100;
+		int x = (this.width / 2) - (buttonWidth / 2);
 
-    @Override
-    public void renderBackground(@NotNull GuiGraphics graphics) {
-        RenderSystem.setShaderTexture(0, new ResourceLocation(selectedBackground.getFramePaths()[0]));
-        RenderSystem.setShaderColor(0.5F, 0.5F, 0.5F, 1.0F);
-        graphics.blit(new ResourceLocation(selectedBackground.getFramePaths()[0]), 0, 0, 0, 0, width, height, width, height);
-    }
+		// back button
+		this.addRenderableWidget(new IconButton(
+				5, buttonY + 4, 20, 16, BACK_ICON_TEXTURE, 20, 16, Component.empty(),
+				button -> {
+					this.minecraft.setScreen(parent);
+				}, true,  false, 0, 0));
+
+		// left background button
+		this.addRenderableWidget(new IconButton(
+				x - 40, buttonY + 60, 20, 16, LEFT_ICON_TEXTURE, 20, 16, Component.empty(),
+				button -> {
+					if (currentIndex > 0) {
+						currentIndex--;
+						selectedBackground = Constants.Background.values()[currentIndex];
+						Config.getInstance().background = selectedBackground;
+						Config.getInstance().save();
+						BackgroundBuilder.selectBackground(selectedBackground);
+					}
+				}, true,  false, 0, 0));
+
+		// right background button
+		this.addRenderableWidget(new IconButton(
+				x + 120, buttonY + 60, 20, 16, RIGHT_ICON_TEXTURE, 20, 16, Component.empty(),
+				button -> {
+					if (currentIndex < Constants.Background.values().length - 1) {
+						currentIndex++;
+						selectedBackground = Constants.Background.values()[currentIndex];
+						Config.getInstance().background = selectedBackground;
+						Config.getInstance().save();
+						BackgroundBuilder.selectBackground(selectedBackground);
+					}
+				}, true,  false, 0, 0));
+
+		// reset button
+		this.addRenderableWidget(new IconButton(
+				x + 38, buttonY + 120, 20, 25, RESET_ICON_TEXTURE, 20, 25, Component.empty(),
+				button -> {
+					selectedBackground = Constants.Background.STATIC;
+					Config.getInstance().background = selectedBackground;
+					Config.getInstance().save();
+					BackgroundBuilder.selectBackground(selectedBackground);
+				}, true,  false, 0, 0));
+	}
+
+	@Override
+	public void renderBackground(@NotNull GuiGraphics graphics) {
+		RenderSystem.setShaderTexture(0, new ResourceLocation(Constants.Background.STATIC.getFramePaths()[0]));
+		RenderSystem.setShaderColor(0.5F, 0.5F, 0.5F, 1.0F);
+		graphics.blit(new ResourceLocation(Constants.Background.STATIC.getFramePaths()[0]), 0, 0, 0, 0, width, height, width, height);
+	}
+
+	@Override
+	public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+		int screenHeight = 25;
+		int screenWidth = this.width;
+		int lineColor = 0xCC000000;
+
+		this.renderBackground(graphics);
+
+		// headline
+		graphics.fill(0, 0, screenWidth, screenHeight, lineColor);
+
+		graphics.pose().pushPose();
+		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+
+		// background selector
+		int buttonWidth = 100;
+		int buttonHeight = 55;
+		int x = (this.width / 2) - (buttonWidth / 2);
+		int y = (this.height / 2) - (buttonHeight / 2);
+		int backgroundY = 40;
+
+		graphics.blit(new ResourceLocation(selectedBackground.getFramePaths()[0]), x, backgroundY, 0 , 0, buttonWidth, buttonHeight, buttonWidth, buttonHeight);
+
+		// Border around the selector
+		int borderColor = 0xFFAAAAAA;
+		int borderWidth = (int) 1.5;
+
+		// Top border
+		graphics.fill(x - borderWidth, backgroundY - borderWidth, x + buttonWidth + borderWidth, backgroundY, borderColor);
+		// Bottom border
+		graphics.fill(x - borderWidth, backgroundY + buttonHeight, x + buttonWidth + borderWidth, backgroundY + buttonHeight + borderWidth, borderColor);
+		// Left border
+		graphics.fill(x - borderWidth, backgroundY, x, backgroundY + buttonHeight, borderColor);
+		// Right border
+		graphics.fill(x + buttonWidth, backgroundY, x + buttonWidth + borderWidth, backgroundY + buttonHeight, borderColor);
+
+		graphics.pose().popPose();
+
+		super.render(graphics, mouseX, mouseY, partialTicks);
+	}
 }

@@ -58,39 +58,39 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class ApacheLogger extends LoggingImpl {
-    private final Logger logInstance;
+	private final Logger logInstance;
 
-    public ApacheLogger(final String loggerName, final boolean debug) {
-        super(loggerName, debug);
-        this.logInstance = LogManager.getLogger(loggerName);
-    }
+	public ApacheLogger(final String loggerName, final boolean debug) {
+		super(loggerName, debug);
+		this.logInstance = LogManager.getLogger(loggerName);
+	}
 
-    public ApacheLogger(final String loggerName) {
-        this(loggerName, false);
-    }
+	public ApacheLogger(final String loggerName) {
+		this(loggerName, false);
+	}
 
-    public Logger getLogInstance() {
-        return logInstance;
-    }
+	public Logger getLogInstance() {
+		return logInstance;
+	}
 
-    @Override
-    public void error(final String logMessage, Object... logArguments) {
-        getLogInstance().error(
-                parse(logMessage, logArguments)
-        );
-    }
+	@Override
+	public void error(final String logMessage, Object... logArguments) {
+		getLogInstance().error(
+				parse(logMessage, logArguments)
+		);
+	}
 
-    @Override
-    public void warn(final String logMessage, Object... logArguments) {
-        getLogInstance().warn(
-                parse(logMessage, logArguments)
-        );
-    }
+	@Override
+	public void warn(final String logMessage, Object... logArguments) {
+		getLogInstance().warn(
+				parse(logMessage, logArguments)
+		);
+	}
 
-    @Override
-    public void info(final String logMessage, Object... logArguments) {
-        getLogInstance().info(
-                parse(logMessage, logArguments)
-        );
-    }
+	@Override
+	public void info(final String logMessage, Object... logArguments) {
+		getLogInstance().info(
+				parse(logMessage, logArguments)
+		);
+	}
 }

@@ -55,11 +55,48 @@
 package org.brokenedtz.nekoui.fabric;
 
 import org.brokenedtz.nekoui.NekoUI;
-import net.fabricmc.api.ModInitializer;
+import org.brokenedtz.nekoui.client.CustomMenuScreen;
+import org.brokenedtz.nekoui.core.Constants;
+import org.brokenedtz.nekoui.utils.OSUtils;
 
-public class NekoUIFabric implements ModInitializer {
-    @Override
-    public void onInitialize() {
-        NekoUI.init();
-    }
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+
+import org.spongepowered.asm.mixin.MixinEnvironment;
+import org.spongepowered.asm.mixin.Mixins;
+
+public class NekoUIFabric implements ClientModInitializer {
+	@Override
+	public void onInitializeClient() {
+		try {
+			if (OSUtils.JAVA_SPEC < 17.0f) {
+				throw new UnsupportedOperationException("Incompatible JVM!!! @MOD_NAME@ requires Java 17 or above to work properly!");
+			}
+
+			Constants.GAME_LOADER = "fabric";
+
+			new NekoUI(this::setupIntegrations);
+
+			Mixins.addConfiguration("nekoui.mixins.json");
+			MixinEnvironment.getDefaultEnvironment().setObfuscationContext("searge");
+
+			ScreenEvents.AFTER_INIT.register(this::onScreenOpen);
+
+		} catch (NoClassDefFoundError ex) {
+			throw new UnsupportedOperationException("Unable to initialize @MOD_NAME@! @UNILIB_NAME@ (unilib) is required to run this mod (Requires @UNILIB_MIN_VERSION@ or above)", ex);
+		}
+	}
+
+	public void setupIntegrations() {
+	}
+
+	public void onScreenOpen(Minecraft client, Screen screen, int scaledWidth, int scaledHeight) {
+		if(screen instanceof TitleScreen) {
+			client.setScreen(new CustomMenuScreen());
+		}
+	}
 }

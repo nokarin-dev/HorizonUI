@@ -54,110 +54,111 @@
  */
 package org.brokenedtz.nekoui.config;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.annotations.Expose;
 import org.brokenedtz.nekoui.core.Constants.Background;
 import org.brokenedtz.nekoui.core.Constants.Music;
 import org.brokenedtz.nekoui.core.Constants;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.annotations.Expose;
 
 import java.io.*;
 import java.util.Properties;
 
 public class Config {
-    private static final String PROPERTIES_FILE_NAME = "nekoui.properties";
-    private static final String JSON_FILE_NAME = "nekoui_config.json";
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private final Properties properties;
-    private static Config instance;
+	private static final String PROPERTIES_FILE_NAME = "nekoui.properties";
+	private static final String JSON_FILE_NAME = "nekoui_config.json";
+	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+	private final Properties properties;
+	private static Config instance;
 
-    @Expose
-    public Background background = Background.STATIC;
+	@Expose
+	public Background background = Background.STATIC;
 
-    @Expose
-    public Music music = Music.YUUKA;
+	@Expose
+	public Music music = Music.YUUKA;
 
-    private Config() {
-        properties = new Properties();
-        loadProperties();
-    }
+	private Config() {
+		properties = new Properties();
+		loadProperties();
+	}
 
-    public static Config getInstance() {
-        if (instance == null) {
-            instance = new Config();
-            instance.load();
-        }
-        return instance;
-    }
+	public static Config getInstance() {
+		if (instance == null) {
+			instance = new Config();
+			instance.load();
+		}
+		return instance;
+	}
 
-    private void loadProperties() {
-        File configDir = new File(Constants.configDir);
-        if (!configDir.exists()) {
-            configDir.mkdirs();
-        }
+	private void loadProperties() {
+		File configDir = new File(Constants.configDir);
+		if (!configDir.exists()) {
+			configDir.mkdirs();
+		}
 
-        File propertiesFile = new File(configDir, PROPERTIES_FILE_NAME);
-        if (!propertiesFile.exists()) {
-            createDefaultProperties(propertiesFile);
-        }
+		File propertiesFile = new File(configDir, PROPERTIES_FILE_NAME);
+		if (!propertiesFile.exists()) {
+			createDefaultProperties(propertiesFile);
+		}
 
-        try (FileInputStream input = new FileInputStream(propertiesFile)) {
-            properties.load(input);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+		try (FileInputStream input = new FileInputStream(propertiesFile)) {
+			properties.load(input);
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
 
-        background = Background.valueOf(properties.getProperty("background", background.name()));
-        music = Music.valueOf(properties.getProperty("music", music.name()));
-    }
+		background = Background.valueOf(properties.getProperty("background", background.name()));
+		music = Music.valueOf(properties.getProperty("music", music.name()));
+	}
 
-    private void createDefaultProperties(File configFile) {
-        try (FileOutputStream output = new FileOutputStream(configFile)) {
-            properties.setProperty("background", background.name());
-            properties.setProperty("music", music.name());
-            properties.store(output, "NekoUI Default Configuration");
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
+	private void createDefaultProperties(File configFile) {
+		try (FileOutputStream output = new FileOutputStream(configFile)) {
+			properties.setProperty("background", background.name());
+			properties.setProperty("music", music.name());
+			properties.store(output, "NekoUI Default Configuration");
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+	}
 
-    public void load() {
-        loadJsonConfig();
-        save();
-    }
+	public void load() {
+		loadJsonConfig();
+		save();
+	}
 
-    private void loadJsonConfig() {
-        File configDir = new File(Constants.configDir);
-        File jsonFile = new File(configDir, JSON_FILE_NAME);
-        if (jsonFile.exists()) {
-            try (FileReader reader = new FileReader(jsonFile)) {
-                Config config = GSON.fromJson(reader, Config.class);
-                this.background = config.background;
-                this.music = config.music;
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        }
-    }
+	private void loadJsonConfig() {
+		File configDir = new File(Constants.configDir);
+		File jsonFile = new File(configDir, JSON_FILE_NAME);
+		if (jsonFile.exists()) {
+			try (FileReader reader = new FileReader(jsonFile)) {
+				Config config = GSON.fromJson(reader, Config.class);
+				this.background = config.background;
+				this.music = config.music;
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+		}
+	}
 
-    public void save() {
-        properties.setProperty("background", background.name());
-        properties.setProperty("music", music.name());
+	public void save() {
+		properties.setProperty("background", background.name());
+		properties.setProperty("music", music.name());
 
-        File configDir = new File(Constants.configDir);
-        File propertiesFile = new File(configDir, PROPERTIES_FILE_NAME);
-        File jsonFile = new File(configDir, JSON_FILE_NAME);
+		File configDir = new File(Constants.configDir);
+		File propertiesFile = new File(configDir, PROPERTIES_FILE_NAME);
+		File jsonFile = new File(configDir, JSON_FILE_NAME);
 
-        try (FileOutputStream output = new FileOutputStream(propertiesFile)) {
-            properties.store(output, "NekoUI Configuration");
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+		try (FileOutputStream output = new FileOutputStream(propertiesFile)) {
+			properties.store(output, "NekoUI Configuration");
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
 
-        try (FileWriter writer = new FileWriter(jsonFile)) {
-            GSON.toJson(this, writer);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
+		try (FileWriter writer = new FileWriter(jsonFile)) {
+			GSON.toJson(this, writer);
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+	}
 }

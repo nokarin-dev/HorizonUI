@@ -59,49 +59,50 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
+
 import org.jetbrains.annotations.NotNull;
 
 public class ConfigWidget extends AbstractButton {
-    private final OnPress onPress;
+	private final OnPress onPress;
 
-    public ConfigWidget(int x, int y, int width, int height, Component title, OnPress onPress) {
-        super(x, y, Minecraft.getInstance().font.width(title) + 10, 20, title);
-        this.onPress = onPress;
-    }
+	public ConfigWidget(int x, int y, int width, int height, Component title, OnPress onPress) {
+		super(x, y, Minecraft.getInstance().font.width(title) + 10, 20, title);
+		this.onPress = onPress;
+	}
 
-    @Override
-    public void onPress() {
-        this.onPress.onPress(this);
-    }
+	@Override
+	public void onPress() {
+		this.onPress.onPress(this);
+	}
 
-    @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        // button
-        int color = this.isHoveredOrFocused() ? 0x801B1B1B : 0x80101010;
-        graphics.fill(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, color);
+	@Override
+	public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+		// button
+		int color = this.isHoveredOrFocused() ? 0x801B1B1B : 0x80101010;
+		graphics.fill(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, color);
 
-        // button border
-        int borderColor = 0xFFB7B7B7;
-        drawBorder(graphics, this.getX(), this.getY(), this.width, this.height, borderColor);
+		// button border
+		int borderColor = 0xFFB7B7B7;
+		drawBorder(graphics, this.getX(), this.getY(), this.width, this.height, borderColor);
 
-        // button text
-        graphics.drawString(Minecraft.getInstance().font, this.getMessage(), this.getX() + 5, this.getY() + 5, 0xFFFFFF);
-    }
+		// button text
+		graphics.drawString(Minecraft.getInstance().font, this.getMessage(), this.getX() + 5, this.getY() + 5, 0xFFFFFF);
+	}
 
-    private void drawBorder(GuiGraphics graphics, int x, int y, int width, int height, int color) {
-        graphics.fill(x, y, x + width, y + 1, color);
-        graphics.fill(x, y + height - 1, x + width, y + height, color);
-        graphics.fill(x, y, x + 1, y + height, color);
-        graphics.fill(x + width - 1, y, x + width, y + height, color);
-    }
+	private void drawBorder(GuiGraphics graphics, int x, int y, int width, int height, int color) {
+		graphics.fill(x, y, x + width, y + 1, color);
+		graphics.fill(x, y + height - 1, x + width, y + height, color);
+		graphics.fill(x, y, x + 1, y + height, color);
+		graphics.fill(x + width - 1, y, x + width, y + height, color);
+	}
 
-    @Override
-    protected void updateWidgetNarration(@NotNull NarrationElementOutput output) {
-        this.defaultButtonNarrationText(output);
-    }
+	@Override
+	protected void updateWidgetNarration(@NotNull NarrationElementOutput output) {
+		this.defaultButtonNarrationText(output);
+	}
 
-    @FunctionalInterface
-    public interface OnPress {
-        void onPress(ConfigWidget button);
-    }
+	@FunctionalInterface
+	public interface OnPress {
+		void onPress(ConfigWidget button);
+	}
 }
