@@ -122,4 +122,4 @@ run/
 !gradle-wrapper.jar
 
 # High Data Usage assets
-common/src/main/resources/assets/nekoui/background/*.png
+common/src/main/resources/assets/nekoui/background/*/*.png
