@@ -56,39 +56,56 @@ package org.brokenedtz.nekoui.core;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
 import org.brokenedtz.nekoui.logging.ApacheLogger;
-import org.brokenedtz.nekoui.logging.JavaLogger;
 import org.brokenedtz.nekoui.logging.LoggingImpl;
 import org.brokenedtz.nekoui.utils.*;
 
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.resources.ResourceLocation;
 
 import java.io.File;
 import java.util.concurrent.ThreadFactory;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import java.util.concurrent.ScheduledExecutorService;
 
 public class Constants {
 	public static final String MOD_NAME = "NekoUI";
 	public static final String VERSION_ID = "v1.0";
-	public static final String VERSION_TYPE = "alpha";
+	public static final String VERSION_TYPE = "beta";
 	public static final String MOD_ID = "nekoui";
 	public static final String APP_ID = "nekoui";
 	public static final String MCBuildVersion = Minecraft.getInstance().getLaunchedVersion();
 	public static final String MCVersion = SharedConstants.getCurrentVersion().getName();
 	public static final int MCBuildProtocol = StringUtils.getValidInteger("340").getSecond();
-	public static final String UPDATE_JSON = "https://raw.githubusercontent.com/SITCommunity/NekoUI-Download/main/update.json";
 	public static final String resourceDir = OSUtils.USER_DIR + File.separator + "resources";
 	public static final String configDir = OSUtils.USER_DIR + File.separator + "config";
 	public static final String modsDir = OSUtils.USER_DIR + File.separator + "mods";
 	public static String GAME_LOADER = null;
 	public static boolean IS_GAME_CLOSING = false;
-	public static final boolean IS_LEGACY_SOFT = StringUtils.getValidBoolean("@IS_LEGACY@").getSecond();
-	public static final LoggingImpl LOG = IS_LEGACY_SOFT ? new JavaLogger(MOD_ID) : new ApacheLogger(MOD_ID);
+	public static final LoggingImpl LOG = new ApacheLogger(MOD_ID);
 	public static Supplier<Integer> MOD_COUNT_SUPPLIER = null;
 	public static ModScreenSupplier MOD_SCREEN_SUPPLIER = null;
+
+	// main update json
+	//public static final String UPDATE_JSON = "https://raw.githubusercontent.com/SITCommunity/NekoUI-Download/main/update.json";
+
+	// test update json
+	public static final String UPDATE_JSON = "https://raw.githubusercontent.com/SITCommunity/NekoUI-Download/refs/heads/main/update-test.json";
+
+	// Assets Main Menu
+	public static final ResourceLocation PLAY_ICON_TEXTURE = new ResourceLocation("nekoui", "textures/gui/play_icon.png");
+	public static final ResourceLocation QUIT_ICON_TEXTURE = new ResourceLocation("nekoui", "textures/gui/quit_icon.png");
+	public static final ResourceLocation OPTIONS_ICON_TEXTURE = new ResourceLocation("nekoui", "textures/gui/options_icon.png");
+	public static final ResourceLocation LOGO_TEXTURE = new ResourceLocation("nekoui", "textures/gui/neko_studios.png");
+	public static final ResourceLocation MC_LOGO = new ResourceLocation("nekoui", "textures/gui/mc_ui.png");
+	public static final ResourceLocation NEKOUI_LOGO = new ResourceLocation("nekoui", "textures/gui/neko_ui.png");
+	public static final ResourceLocation INFO_LOGO = new ResourceLocation("nekoui", "textures/gui/info.png");
+
+	// Assets Config
+	public static final ResourceLocation BACK_ICON_TEXTURE = new ResourceLocation("nekoui", "textures/gui/back_icon.png");
+	public static final ResourceLocation LEFT_ICON_TEXTURE = new ResourceLocation("nekoui", "textures/gui/left.png");
+	public static final ResourceLocation RIGHT_ICON_TEXTURE = new ResourceLocation("nekoui", "textures/gui/right.png");
+	public static final ResourceLocation RESET_ICON_TEXTURE = new ResourceLocation("nekoui", "textures/gui/reset.png");
 
 	public static final TranslationUtils TRANSLATOR = new TranslationUtils(
 			MOD_ID, true
@@ -105,10 +122,6 @@ public class Constants {
 			DETECTED_MOD_COUNT = MOD_COUNT_SUPPLIER != null ? MOD_COUNT_SUPPLIER.get() : getRawModCount();
 		}
 		return DETECTED_MOD_COUNT;
-	}
-
-	public static ScheduledExecutorService getThreadPool() {
-		return FileUtils.getThreadPool(MOD_NAME);
 	}
 
 	private static int getRawModCount() {
@@ -131,10 +144,6 @@ public class Constants {
 					event, 0, 50, TimeUtils.getTimeUnitFrom("MILLISECONDS")
 			);
 		}
-	}
-
-	public static void scheduleTickEvent(final Runnable event) {
-		scheduleTickEvent(MOD_NAME, event);
 	}
 
 	public static ThreadFactory getThreadFactory() {
@@ -181,20 +190,7 @@ public class Constants {
 		}
 	}
 
-	public enum Music {
-		YUUKA(new ResourceLocation("nekoui", "sounds/music/yuuka.ogg")),
-		MIYU(new ResourceLocation("nekoui", "sounds/music/miyu.ogg")),
-		NOA(new ResourceLocation("nekoui", "sounds/music/noa.ogg")),
-		KOTAMA(new ResourceLocation("nekoui", "sounds/music/kotama.ogg"));
-
-		private final ResourceLocation soundLocation;
-
-		Music(ResourceLocation soundLocation) {
-			this.soundLocation = soundLocation;
-		}
-
-		public ResourceLocation getSoundLocation() {
-			return soundLocation;
-		}
+	public static boolean isDebugging() {
+		return Boolean.getBoolean("debug");
 	}
 }

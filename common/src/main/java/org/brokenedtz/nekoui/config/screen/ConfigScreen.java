@@ -69,10 +69,6 @@ import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
 public class ConfigScreen extends Screen {
-	private static final ResourceLocation BACK_ICON_TEXTURE = new ResourceLocation("nekoui", "textures/gui/back_icon.png");
-	private static final ResourceLocation LEFT_ICON_TEXTURE = new ResourceLocation("nekoui", "textures/gui/left.png");
-	private static final ResourceLocation RIGHT_ICON_TEXTURE = new ResourceLocation("nekoui", "textures/gui/right.png");
-	private static final ResourceLocation RESET_ICON_TEXTURE = new ResourceLocation("nekoui", "textures/gui/reset.png");
 	private final Screen parent;
 	private Constants.Background selectedBackground;
 	private int currentIndex;
@@ -86,8 +82,8 @@ public class ConfigScreen extends Screen {
 
 	@Override
 	protected void init() {
-		int screenWidth = this.width;
-		int buttonX = screenWidth - 35;
+		/// int screenWidth = this.width;
+		/// int buttonX = screenWidth - 35;
 		int buttonY = 0;
 
 		int buttonWidth = 100;
@@ -95,14 +91,14 @@ public class ConfigScreen extends Screen {
 
 		// back button
 		this.addRenderableWidget(new IconButton(
-				5, buttonY + 4, 20, 16, BACK_ICON_TEXTURE, 20, 16, Component.empty(),
+				5, buttonY + 4, 20, 16, Constants.BACK_ICON_TEXTURE, 20, 16, Component.empty(),
 				button -> {
 					this.minecraft.setScreen(parent);
 				}, true,  false, 0, 0));
 
 		// left background button
 		this.addRenderableWidget(new IconButton(
-				x - 40, buttonY + 60, 20, 16, LEFT_ICON_TEXTURE, 20, 16, Component.empty(),
+				x - 40, buttonY + 60, 20, 16, Constants.LEFT_ICON_TEXTURE, 20, 16, Component.empty(),
 				button -> {
 					if (currentIndex > 0) {
 						currentIndex--;
@@ -115,7 +111,7 @@ public class ConfigScreen extends Screen {
 
 		// right background button
 		this.addRenderableWidget(new IconButton(
-				x + 120, buttonY + 60, 20, 16, RIGHT_ICON_TEXTURE, 20, 16, Component.empty(),
+				x + 120, buttonY + 60, 20, 16, Constants.RIGHT_ICON_TEXTURE, 20, 16, Component.empty(),
 				button -> {
 					if (currentIndex < Constants.Background.values().length - 1) {
 						currentIndex++;
@@ -128,7 +124,7 @@ public class ConfigScreen extends Screen {
 
 		// reset button
 		this.addRenderableWidget(new IconButton(
-				x + 38, buttonY + 120, 20, 25, RESET_ICON_TEXTURE, 20, 25, Component.empty(),
+				x + 38, buttonY + 120, 20, 25, Constants.RESET_ICON_TEXTURE, 20, 25, Component.empty(),
 				button -> {
 					selectedBackground = Constants.Background.STATIC;
 					Config.getInstance().background = selectedBackground;
@@ -173,10 +169,13 @@ public class ConfigScreen extends Screen {
 
 		// Top border
 		graphics.fill(x - borderWidth, backgroundY - borderWidth, x + buttonWidth + borderWidth, backgroundY, borderColor);
+
 		// Bottom border
 		graphics.fill(x - borderWidth, backgroundY + buttonHeight, x + buttonWidth + borderWidth, backgroundY + buttonHeight + borderWidth, borderColor);
+
 		// Left border
 		graphics.fill(x - borderWidth, backgroundY, x, backgroundY + buttonHeight, borderColor);
+
 		// Right border
 		graphics.fill(x + buttonWidth, backgroundY, x + buttonWidth + borderWidth, backgroundY + buttonHeight, borderColor);
 

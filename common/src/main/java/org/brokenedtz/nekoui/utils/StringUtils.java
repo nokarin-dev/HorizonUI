@@ -408,17 +408,6 @@ public class StringUtils {
 		}
 	}
 
-	public static <T> void revlist(List<T> list) {
-		if (list == null || list.size() <= 1)
-			return;
-
-		T value = list.removeFirst();
-
-		revlist(list);
-
-		list.add(value);
-	}
-
 	public static Object[] getDynamicArray(final Object original) {
 		if (!(original instanceof Object[])) {
 			try {

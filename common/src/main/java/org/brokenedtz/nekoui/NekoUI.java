@@ -56,8 +56,8 @@ package org.brokenedtz.nekoui;
 
 import org.brokenedtz.nekoui.config.Config;
 import org.brokenedtz.nekoui.core.Constants;
-import org.brokenedtz.nekoui.core.rpc.DiscordUtils;
 import org.brokenedtz.nekoui.core.update.ModVersionChecker;
+import org.brokenedtz.nekoui.platfrom.Services;
 import org.brokenedtz.nekoui.utils.GameUtils;
 import org.brokenedtz.nekoui.utils.ModUtils;
 import org.brokenedtz.nekoui.utils.OSUtils;
@@ -73,7 +73,6 @@ public class NekoUI {
 	private static boolean initialized = false;
 	private static Runnable initCallback;
 
-	public static final DiscordUtils RPC = new DiscordUtils();
 	public static boolean isDataLoaded = false;
 	public static Minecraft instance;
 	public static User session;
@@ -101,15 +100,23 @@ public class NekoUI {
 	public static void init() {
 		UPDATER.checkForUpdates(() -> Constants.LOG.info("NekoUI > Update check completed."));
 
+		if (Constants.isDebugging()) {
+			Constants.LOG.setDebugMode(true);
+		};
+
 		Constants.LOG.debugWarn("NekoUI > You are running in a debugging environment, some features may not function properly!");
 		Constants.LOG.debugInfo("NekoUI > Detected OS: %1$s (Architecture: %2$s, Is 64-Bit: %3$s)", OSUtils.OS_NAME, OSUtils.OS_ARCH, OSUtils.IS_64_BIT);
+
+		if(Services.PLATFROM.isModLoaded(Constants.MOD_ID)) {
+			Constants.LOG.info("NekoUI > ");
+		}
 
 		if (initCallback != null) {
 			initCallback.run();
 		}
+
 		isDataLoaded = true;
 
-		RPC.setup();
 		Config.getInstance();
 		initialized = true;
 	}

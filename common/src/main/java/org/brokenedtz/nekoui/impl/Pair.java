@@ -61,7 +61,7 @@ public class Pair<U, V> {
 
 	private V second;
 
-	public Pair(U first, V second) {
+	public  Pair(U first, V second) {
 		put(first, second);
 	}
 
@@ -80,9 +80,8 @@ public class Pair<U, V> {
 		return first;
 	}
 
-	public U setFirst(final U first) {
+	public void setFirst(final U first) {
 		this.first = first;
-		return first;
 	}
 
 	public Pair<U, V> putFirst(final U first) {
@@ -94,20 +93,13 @@ public class Pair<U, V> {
 		return second;
 	}
 
-	public V setSecond(final V second) {
+	public void setSecond(final V second) {
 		this.second = second;
-		return second;
 	}
 
-	public Pair<U, V> putSecond(final V second) {
-		setSecond(second);
-		return this;
-	}
-
-	public Pair<U, V> put(final U first, final V second) {
+	public void put(final U first, final V second) {
 		setFirst(first);
 		setSecond(second);
-		return this;
 	}
 
 	@Override
@@ -116,13 +108,11 @@ public class Pair<U, V> {
 			return true;
 		}
 
-		if (!(obj instanceof Pair)) {
+		if (!(obj instanceof Pair<?, ?> other)) {
 			return false;
 		}
 
-		Pair<?, ?> other = (Pair<?, ?>) obj;
-
-		return Objects.equals(other.getFirst(), getFirst()) &&
+        return Objects.equals(other.getFirst(), getFirst()) &&
 				Objects.equals(other.getSecond(), getSecond());
 	}
 

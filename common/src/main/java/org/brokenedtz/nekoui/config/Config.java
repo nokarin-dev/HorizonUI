@@ -55,7 +55,6 @@
 package org.brokenedtz.nekoui.config;
 
 import org.brokenedtz.nekoui.core.Constants.Background;
-import org.brokenedtz.nekoui.core.Constants.Music;
 import org.brokenedtz.nekoui.core.Constants;
 
 import com.google.gson.Gson;
@@ -74,9 +73,6 @@ public class Config {
 
 	@Expose
 	public Background background = Background.STATIC;
-
-	@Expose
-	public Music music = Music.YUUKA;
 
 	private Config() {
 		properties = new Properties();
@@ -109,13 +105,11 @@ public class Config {
 		}
 
 		background = Background.valueOf(properties.getProperty("background", background.name()));
-		music = Music.valueOf(properties.getProperty("music", music.name()));
 	}
 
 	private void createDefaultProperties(File configFile) {
 		try (FileOutputStream output = new FileOutputStream(configFile)) {
 			properties.setProperty("background", background.name());
-			properties.setProperty("music", music.name());
 			properties.store(output, "NekoUI Default Configuration");
 		} catch (IOException e) {
 			e.printStackTrace();
@@ -134,7 +128,6 @@ public class Config {
 			try (FileReader reader = new FileReader(jsonFile)) {
 				Config config = GSON.fromJson(reader, Config.class);
 				this.background = config.background;
-				this.music = config.music;
 			} catch (IOException e) {
 				e.printStackTrace();
 			}
@@ -143,7 +136,6 @@ public class Config {
 
 	public void save() {
 		properties.setProperty("background", background.name());
-		properties.setProperty("music", music.name());
 
 		File configDir = new File(Constants.configDir);
 		File propertiesFile = new File(configDir, PROPERTIES_FILE_NAME);

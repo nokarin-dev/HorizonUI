@@ -1,47 +1,17 @@
-import java.nio.charset.Charset
-
-def widenerFile = new File("$rootDir/fabric/src/main/resources/${mod_id}.accesswidener")
-
-unimined.minecraft {
-	defaultRemapJar = false
-	fabric {
-		if (widenerFile.exists()) {
-			accessWidener(widenerFile)
-		}
-		loader(fabric_loader_version)
-	}
+plugins {
+    id 'com.github.johnrengelman.shadow' version '8.1.1'
 }
 
-configurations {
-	shade
-
-	shadeOnly
-
-	runtime
+architectury {
+    common enabled_platforms.split(",")
 }
 
 dependencies {
-	modImplementation "net.lenni0451:Reflect:${reflect_version}"
-	modImplementation "com.kohlschutter.junixsocket:junixsocket-common:${junix_vesion}"
-	modImplementation "io.github.CDAGaming:starscript:${starscript_version}"
-}
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
 
-tasks.jar {
-	from(sourceSets.main.output)
-}
+    modImplementation "net.lenni0451:Reflect:${reflect_version}"
+    modImplementation "com.kohlschutter.junixsocket:junixsocket-common:${junix_vesion}"
 
-tasks.shadowJar {
-	configurations = [project.configurations.getByName('shade'), project.configurations.getByName('shadeOnly')]
-	archiveClassifier.set('dev-shadow')
+    modImplementation "io.github.CDAGaming:starscript:${starscript_version}"
+    modImplementation "io.github.CDAGaming:DiscordIPC:${ipc_version}"
 }
-
-tasks.processResources {
-	filesMatching("assets/${mod_id}/lang/**") {
-		var text = file.getText(Charset.defaultCharset() as String)
-		if (text.isEmpty() || text == "{}") {
-			exclude()
-		}
-	}
-}
-
-processResources.outputs.upToDateWhen { false }

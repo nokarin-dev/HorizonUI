@@ -12,9 +12,6 @@
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/forge/NekoUI.forge.iml" filepath="$PROJECT_DIR$/.idea/modules/forge/NekoUI.forge.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/forge/NekoUI.forge.main.iml" filepath="$PROJECT_DIR$/.idea/modules/forge/NekoUI.forge.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/forge/NekoUI.forge.test.iml" filepath="$PROJECT_DIR$/.idea/modules/forge/NekoUI.forge.test.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/quilt/NekoUI.quilt.iml" filepath="$PROJECT_DIR$/.idea/modules/quilt/NekoUI.quilt.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/quilt/NekoUI.quilt.main.iml" filepath="$PROJECT_DIR$/.idea/modules/quilt/NekoUI.quilt.main.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/quilt/NekoUI.quilt.test.iml" filepath="$PROJECT_DIR$/.idea/modules/quilt/NekoUI.quilt.test.iml" />
     </modules>
   </component>
 </project>

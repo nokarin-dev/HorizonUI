@@ -1,61 +1,33 @@
-import com.diffplug.gradle.spotless.SpotlessExtension
-import com.hypherionmc.modpublisher.plugin.ModPublisherGradleExtension
-import xyz.wagyourtail.unimined.api.UniminedExtension
-
 plugins {
-    id 'com.gradleup.shadow' version '8.3.0'
-    id 'xyz.wagyourtail.jvmdowngrader' version '1.1.2'
+    id 'dev.architectury.loom' version '1.7-SNAPSHOT' apply false
+    id 'architectury-plugin' version '3.4-SNAPSHOT'
     id 'com.diffplug.spotless' version '6.25.0' apply false
-    id 'xyz.wagyourtail.unimined' version '1.3.9' apply false
-    id 'com.hypherionmc.modutils.modpublisher' version '2.1.6' apply false
 }
 
-def mcVersionExt = display_version ?: minecraft_version
-def versionLabelExt = version_label.equalsIgnoreCase('release') ? '' : version_label
+architectury {
+    minecraft = minecraft_version
+}
 
-def versionInfoExt = versionLabelExt ? "-${versionLabelExt}" : ''
-def baseVersionExt = (version_id + versionInfoExt.replaceAll('\\s', '.')).toLowerCase()
+wrapper {
+    gradleVersion = '8.9'
+    distributionUrl = distributionUrl.replace("bin", "all")
+}
 
-def protocolExt = minecraft_protocol.toInteger()
-def classPathExt = "${rootProject.group}".replace('.', '/') + "/${mod_id}"
-def versionFormatExt = "${baseVersionExt}+${mcVersionExt}"
-def fileFormatExt = "${mod_name}-${versionFormatExt}"
-def displayFormatExt = versionFormatExt.replaceAll('\\s', '').toLowerCase()
+allprojects {
+    apply plugin: 'com.diffplug.spotless'
 
-def uploadVersions = [minecraft_version]
-additional_mc_versions?.split(',')?.each {
-    if (it) {
-        uploadVersions.add(it)
-    }
+    version = "${version_id}-${version_label}"
+    group = maven_group
 }
 
 subprojects {
     apply plugin: 'java'
-    apply plugin: 'com.gradleup.shadow'
-    apply plugin: 'com.diffplug.spotless'
-    apply plugin: 'xyz.wagyourtail.unimined'
-    apply plugin: 'xyz.wagyourtail.jvmdowngrader'
+    apply plugin: 'dev.architectury.loom'
+    apply plugin: 'architectury-plugin'
+    apply plugin: 'maven-publish'
 
-    version = "${version_id}-${version_label}"
-    group = maven_group
-
-    def isLoaderSource = path != ":common"
-    def protocol = protocolExt
-    def classPath = classPathExt
-    def displayFormat = displayFormatExt
-    def versionLabel = versionLabelExt
-    def mcVersionLabel = mcVersionExt
-    def fileFormat = fileFormatExt
-
-    def displayLoaderName = name.substring(0, 1).toUpperCase(Locale.getDefault()) + name.substring(1).toLowerCase(Locale.getDefault())
-
-    def sourceVersion = project.hasProperty('source_java_version') ? JavaVersion.toVersion(project.property('source_java_version')) : null
-    def sourceVersionInt = sourceVersion ? Integer.parseInt(sourceVersion.majorVersion) : null
-
-    def sourceSets = extensions.getByType(SourceSetContainer)
-
-    if (isLoaderSource) {
-        apply plugin: 'com.hypherionmc.modutils.modpublisher'
+    loom {
+        silentMojangMappingsLicense()
     }
 
     repositories {
@@ -115,118 +87,27 @@ subprojects {
     }
 
     dependencies {
+        minecraft "com.mojang:minecraft:${minecraft_version}"
+        mappings loom.officialMojangMappings()
+
         compileOnly('com.google.code.findbugs:jsr305:3.0.2')
         compileOnly('com.github.spotbugs:spotbugs-annotations:4.7.3')
     }
 
-    extensions.getByType(UniminedExtension).useGlobalCache = true
-
-    extensions.getByType(UniminedExtension).minecraft(sourceSets.getByName('main'), true) {
-        version(minecraft_version)
-
-        mappings {
-            mojmap()
-            devNamespace "mojmap"
-        }
-
-        minecraftRemapper.config {
-            ignoreFieldDesc(true)
-            ignoreConflicts(true)
-        }
-    }
-
-    extensions.getByType(BasePluginExtension).setArchivesName(mod_name)
-
     extensions.getByType(JavaPluginExtension).tap {
         toolchain {
-            languageVersion.set(JavaLanguageVersion.of(sourceVersionInt))
+            languageVersion = JavaLanguageVersion.of(17)
         }
+
         withSourcesJar()
+
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     tasks.withType(JavaCompile).configureEach {
         it.options.encoding = 'UTF-8'
-
-        it.options.release = 21
-    }
-
-    tasks.withType(GenerateModuleMetadata).configureEach {
-        enabled = false
-    }
-
-    def relocatePath = "${mod_id}.external"
-
-    tasks.shadowJar {
-        exclude("**/LICENSE*")
-        exclude("**/Log4J*")
-        exclude("META-INF/NOTICE*")
-        exclude("META-INF/versions/**")
-        exclude("lib/*BSD*/**")
-        exclude("lib/*Sun*/**")
-        exclude("lib/*Window*/**")
-        exclude("lib/aarch64-Linux*/**")
-        exclude("lib/ppc*/**")
-        exclude("lib/risc*/**")
-        exclude("lib/s390x*/**")
-        exclude("lib/arm*/**")
-        exclude("META-INF/native-image/com.kohlschutter.junixsocket/junixsocket-native-*BSD*/**")
-        exclude("META-INF/native-image/com.kohlschutter.junixsocket/junixsocket-native-*Sun*/**")
-        exclude("META-INF/native-image/com.kohlschutter.junixsocket/junixsocket-native-*Window*/**")
-        exclude("META-INF/native-image/com.kohlschutter.junixsocket/junixsocket-native-aarch64-Linux*/**")
-        exclude("META-INF/native-image/com.kohlschutter.junixsocket/junixsocket-native-ppc*/**")
-        exclude("META-INF/native-image/com.kohlschutter.junixsocket/junixsocket-native-risc*/**")
-        exclude("META-INF/native-image/com.kohlschutter.junixsocket/junixsocket-native-s390x*/**")
-        exclude("META-INF/native-image/com.kohlschutter.junixsocket/junixsocket-native-arm*/**")
-
-        relocate('net.lenni0451', "${relocatePath}.net.lenni0451")
-        relocate('com.jagrosh', "${relocatePath}.com.jagrosh")
-        relocate('org.meteordev', "${relocatePath}.org.meteordev")
-
-        if (protocol < 755) {
-            relocate('org.slf4j', "${relocatePath}.org.slf4j")
-            relocate('org.apache.logging.slf4j', "${relocatePath}.org.apache.logging.slf4j")
-        }
-    }
-
-    gradle.projectsEvaluated {
-        tasks.withType(Javadoc).configureEach {
-            it.options.encoding = 'UTF-8'
-
-            exclude("${classPath}/**/config/**")
-        }
-    }
-
-    if (isLoaderSource) {
-        def targetFile = "build/libs/${fileFormat}-${name}.jar"
-        def uploadLoaders = [name]
-        def additionalLoaders = "additional_${name}_loaders"
-        if (additionalLoaders) {
-            additionalLoaders.split(',').each { v ->
-                if (v) {
-                    uploadLoaders.add(v)
-                }
-            }
-        }
-
-        extensions.getByType(ModPublisherGradleExtension).tap {
-            apiKeys {
-                curseforge(System.getenv('CF_APIKEY'))
-                modrinth(System.getenv('MODRINTH_TOKEN'))
-            }
-
-            debug = false
-            curseID = '999428'
-            modrinthID = 'EZpbRipP'
-            nightbloomID = mod_id
-            versionType = deployment_type.toLowerCase()
-            changelog = file("${rootDir}/Changes.md").text
-            projectVersion = "$displayFormat-$name"
-            displayName = "[$displayLoaderName $mcVersionLabel] ${mod_name} v${version_id}${versionLabel ? "$versionLabel" : ''}"
-            gameVersions = uploadVersions
-            loaders = uploadLoaders
-            curseEnvironment = 'client'
-            artifact = targetFile
-        }
+        it.options.release = 17
     }
 
     tasks.named('jar', Jar) {
@@ -246,7 +127,7 @@ subprojects {
         }
     }
 
-    extensions.getByType(SpotlessExtension).tap {
+    spotless {
         format 'misc', {
             target '*.gradle', '.gitattributes', '.gitignore'
 
@@ -262,31 +143,5 @@ subprojects {
             indentWithTabs()
             endWithNewline()
         }
-    }
-
-    if (project.name !== 'common') {
-        tasks.register('delDevJar') {
-            doLast {
-                def tree = fileTree('build/libs')
-                tree.include '**/*-dev-shadow.jar'
-                tree.include '**/*-dev.jar'
-                tree.include '**/*-all.jar'
-                tree.include '**/*-slim.jar'
-                tree.each { it.delete() }
-            }
-        }
-        build.finalizedBy delDevJar
-
-        tasks.register('copyAllArtifacts', Copy) {
-            from "$buildDir/libs"
-            into "$rootDir/artifacts"
-            include("*.jar")
-        }
-
-        build.finalizedBy(copyAllArtifacts)
-    }
-
-    clean {
-        delete "$rootDir/artifacts"
     }
 }

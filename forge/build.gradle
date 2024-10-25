@@ -1,86 +1,75 @@
-import xyz.wagyourtail.unimined.api.minecraft.task.RemapJarTask
+plugins {
+    id 'com.github.johnrengelman.shadow' version '8.1.1'
+}
 
-def widenerFile = new File("$rootDir/forge/src/main/resources/META-INF/accesstransformer.cfg")
+loom {
+    forge {
+        mixinConfig "nekoui.mixins.json"
+    }
+}
 
-unimined.minecraft {
-	minecraftForge {
-		if (widenerFile.exists()) {
-			accessTransformer(widenerFile)
-		}
-		loader(forge_version)
-		mixinConfig("${mod_id}.mixins.json")
-	}
+architectury {
+    platformSetupLoomIde()
+    forge()
 }
 
 configurations {
-	common
+    common {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    developmentForge.extendsFrom common
 
-	shadowCommon
-
-	compileClasspath.extendsFrom common
-	runtimeClasspath.extendsFrom common
+    shadowBundle {
+        canBeResolved = true
+        canBeConsumed = false
+    }
 }
 
 dependencies {
-	common(project(path: ':common')) { transitive = false }
-	common(project(path: ':common', configuration: 'shade'))
-	common(project(path: ':common', configuration: 'runtime'))
-	shadowCommon(project(path: ':common', configuration: 'shadeOnly'))
-	shadowCommon(project(path: ':common')) { transitive = false }
+    forge "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+
+    common(project(path: ':common', configuration: 'namedElements')) { transitive false }
+    shadowBundle project(path: ':common', configuration: 'transformProductionForge')
 }
 
 def resourceTargets = [
-		'META-INF/mods.toml',
-		'META-INF/neoforge.mods.toml',
-		'pack.mcmeta'
+        'META-INF/mods.toml',
+        'META-INF/neoforge.mods.toml',
+        'pack.mcmeta'
 ]
 
 def replaceProperties = [
-		'mod_id': project.property('mod_id'),
-		'mod_name': project.property('mod_name'),
-		'version': "${project.property('version_id')}-${project.property('version_label')}",
-		'mc_version': project.property('minecraft_version'),
-		'forge_id': name,
-		'fml_version_range': project.property('fml_version_range'),
-		'game_version_range': project.property('forge_game_version_range'),
-		'loader_version_range': project.property('forge_loader_version_range'),
+        'mod_id': project.property('mod_id'),
+        'mod_name': project.property('mod_name'),
+        'version': "${project.property('version_id')}-${project.property('version_label')}",
+        'mc_version': project.property('minecraft_version'),
+        'forge_id': name,
+        'fml_version_range': project.property('fml_version_range'),
+        'game_version_range': project.property('forge_game_version_range'),
+        'loader_version_range': project.property('forge_loader_version_range'),
 ]
 
 tasks.processResources {
-	inputs.properties replaceProperties
+    inputs.properties replaceProperties
 
-	filesMatching(resourceTargets) {
-		expand replaceProperties
-	}
+    filesMatching(resourceTargets) {
+        expand replaceProperties
+    }
 }
 
-tasks.shadowJar {
-	mustRunAfter(project(":common").tasks.shadowJar)
-	dependsOn(project(":common").tasks.shadowJar)
-	from(zipTree(project(":common").tasks.shadowJar.archiveFile.get().asFile))
-	configurations = List.of(project.configurations.shadowCommon)
-	archiveClassifier.set('dev-shadow')
+shadowJar {
+    mustRunAfter(project(":common").tasks.shadowJar)
+    dependsOn(project(":common").tasks.shadowJar)
+    from(zipTree(project(":common").tasks.shadowJar.archiveFile.get().asFile))
+    configurations = [project.configurations.shadowBundle]
+    archiveClassifier = 'dev-shadow'
 }
 
-tasks.named('remapJar', RemapJarTask) {
-	inputFile.set(shadowJar.archiveFile)
-	dependsOn shadowJar
-	archiveClassifier.set(project.name)
+remapJar {
+    inputFile.set shadowJar.archiveFile
+    dependsOn shadowJar
+    archiveClassifier.set project.name
 }
-
-tasks.jar {
-	archiveClassifier.set('dev')
-}
-
-tasks.sourcesJar {
-	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-	def commonSources = project(':common').tasks.sourcesJar
-	dependsOn commonSources
-	from commonSources.archiveFile.map { zipTree(it) }
-}
-
-//tasks.withType(JavaCompile).configureEach {
-//	source(project(":common").sourceSets.main.allSource)
-//}
-
-compileTestJava.enabled = false

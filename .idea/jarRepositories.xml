@@ -17,49 +17,9 @@
       <option name="url" value="https://repo.maven.apache.org/maven2/" />
     </remote-repository>
     <remote-repository>
-      <option name="id" value="maven5" />
-      <option name="name" value="maven5" />
-      <option name="url" value="https://dvs1.progwml6.com/files/maven/" />
-    </remote-repository>
-    <remote-repository>
-      <option name="id" value="maven7" />
-      <option name="name" value="maven7" />
-      <option name="url" value="https://www.jitpack.io" />
-    </remote-repository>
-    <remote-repository>
-      <option name="id" value="maven6" />
-      <option name="name" value="maven6" />
-      <option name="url" value="https://raw.githubusercontent.com/Zelaux/MindustryRepo/master/repository" />
-    </remote-repository>
-    <remote-repository>
-      <option name="id" value="maven4" />
-      <option name="name" value="maven4" />
-      <option name="url" value="https://modmaven.dev" />
-    </remote-repository>
-    <remote-repository>
-      <option name="id" value="maven3" />
-      <option name="name" value="maven3" />
-      <option name="url" value="https://maven.shedaniel.me/" />
-    </remote-repository>
-    <remote-repository>
-      <option name="id" value="maven2" />
-      <option name="name" value="maven2" />
-      <option name="url" value="https://www.cursemaven.com" />
-    </remote-repository>
-    <remote-repository>
       <option name="id" value="maven" />
       <option name="name" value="maven" />
       <option name="url" value="https://maven.architectury.dev/" />
-    </remote-repository>
-    <remote-repository>
-      <option name="id" value="LoomLocalMinecraft" />
-      <option name="name" value="LoomLocalMinecraft" />
-      <option name="url" value="file:$PROJECT_DIR$/.gradle/loom-cache/minecraftMaven/" />
-    </remote-repository>
-    <remote-repository>
-      <option name="id" value="Forge" />
-      <option name="name" value="Forge" />
-      <option name="url" value="https://maven.minecraftforge.net/" />
     </remote-repository>
     <remote-repository>
       <option name="id" value="LoomLocalRemappedMods" />
@@ -67,9 +27,14 @@
       <option name="url" value="file:$PROJECT_DIR$/.gradle/loom-cache/remapped_mods/" />
     </remote-repository>
     <remote-repository>
-      <option name="id" value="Mojang" />
-      <option name="name" value="Mojang" />
-      <option name="url" value="https://libraries.minecraft.net/" />
+      <option name="id" value="LoomGlobalMinecraft" />
+      <option name="name" value="LoomGlobalMinecraft" />
+      <option name="url" value="file:$USER_HOME$/.gradle/caches/fabric-loom/minecraftMaven/" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="LoomLocalMinecraft" />
+      <option name="name" value="LoomLocalMinecraft" />
+      <option name="url" value="file:$PROJECT_DIR$/.gradle/loom-cache/minecraftMaven/" />
     </remote-repository>
     <remote-repository>
       <option name="id" value="LoomTransformedForgeDependencies" />
@@ -82,24 +47,74 @@
       <option name="url" value="https://maven.fabricmc.net/" />
     </remote-repository>
     <remote-repository>
-      <option name="id" value="LoomGlobalMinecraft" />
-      <option name="name" value="LoomGlobalMinecraft" />
-      <option name="url" value="file:$USER_HOME$/.gradle/caches/fabric-loom/minecraftMaven/" />
+      <option name="id" value="Mojang" />
+      <option name="name" value="Mojang" />
+      <option name="url" value="https://libraries.minecraft.net/" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="Forge" />
+      <option name="name" value="Forge" />
+      <option name="url" value="https://maven.minecraftforge.net/" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="MavenLocal" />
+      <option name="name" value="MavenLocal" />
+      <option name="url" value="file:$MAVEN_REPOSITORY$/" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="maven2" />
+      <option name="name" value="maven2" />
+      <option name="url" value="https://www.cursemaven.com" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="maven3" />
+      <option name="name" value="maven3" />
+      <option name="url" value="https://modmaven.dev" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="maven4" />
+      <option name="name" value="maven4" />
+      <option name="url" value="https://www.jitpack.io" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="maven5" />
+      <option name="name" value="maven5" />
+      <option name="url" value="https://maven.wagyourtail.xyz/releases" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="maven6" />
+      <option name="name" value="maven6" />
+      <option name="url" value="https://maven.wagyourtail.xyz/snapshots" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="maven7" />
+      <option name="name" value="maven7" />
+      <option name="url" value="https://maven.lenni0451.net/releases" />
     </remote-repository>
     <remote-repository>
       <option name="id" value="maven8" />
       <option name="name" value="maven8" />
-      <option name="url" value="https://cursemaven.com" />
+      <option name="url" value="https://maven.meteordev.org/releases" />
     </remote-repository>
     <remote-repository>
       <option name="id" value="maven9" />
       <option name="name" value="maven9" />
-      <option name="url" value="https://api.modrinth.com/maven" />
+      <option name="url" value="https://maven.firstdark.dev/releases" />
     </remote-repository>
     <remote-repository>
-      <option name="id" value="forge" />
-      <option name="name" value="forge" />
-      <option name="url" value="https://maven.minecraftforge.net" />
+      <option name="id" value="maven10" />
+      <option name="name" value="maven10" />
+      <option name="url" value="https://maven.firstdark.dev/snapshots" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="maven11" />
+      <option name="name" value="maven11" />
+      <option name="url" value="https://mcentral.firstdark.dev/releases" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="maven12" />
+      <option name="name" value="maven12" />
+      <option name="url" value="https://api.modrinth.com/maven" />
     </remote-repository>
     <remote-repository>
       <option name="id" value="NeoForged" />
@@ -110,76 +125,6 @@
       <option name="id" value="Legacy Fabric" />
       <option name="name" value="Legacy Fabric" />
       <option name="url" value="https://maven.legacyfabric.net/" />
-    </remote-repository>
-    <remote-repository>
-      <option name="id" value="MavenLocal" />
-      <option name="name" value="MavenLocal" />
-      <option name="url" value="file:$MAVEN_REPOSITORY$" />
-    </remote-repository>
-    <remote-repository>
-      <option name="id" value="MavenLocal" />
-      <option name="name" value="MavenLocal" />
-      <option name="url" value="file:$MAVEN_REPOSITORY$/" />
-    </remote-repository>
-    <remote-repository>
-      <option name="id" value="maven8" />
-      <option name="name" value="maven8" />
-      <option name="url" value="https://maven.lenni0451.net/releases" />
-    </remote-repository>
-    <remote-repository>
-      <option name="id" value="maven9" />
-      <option name="name" value="maven9" />
-      <option name="url" value="https://maven.meteordev.org/releases" />
-    </remote-repository>
-    <remote-repository>
-      <option name="id" value="Quilt" />
-      <option name="name" value="Quilt" />
-      <option name="url" value="https://maven.quiltmc.org/repository/release" />
-    </remote-repository>
-    <remote-repository>
-      <option name="id" value="maven6" />
-      <option name="name" value="maven6" />
-      <option name="url" value="https://maven.wagyourtail.xyz/releases" />
-    </remote-repository>
-    <remote-repository>
-      <option name="id" value="maven7" />
-      <option name="name" value="maven7" />
-      <option name="url" value="https://maven.wagyourtail.xyz/snapshots" />
-    </remote-repository>
-    <remote-repository>
-      <option name="id" value="maven10" />
-      <option name="name" value="maven10" />
-      <option name="url" value="https://maven.firstdark.dev/release" />
-    </remote-repository>
-    <remote-repository>
-      <option name="id" value="maven11" />
-      <option name="name" value="maven11" />
-      <option name="url" value="https://maven.firstdark.dev/snapshots" />
-    </remote-repository>
-    <remote-repository>
-      <option name="id" value="maven9" />
-      <option name="name" value="maven9" />
-      <option name="url" value="https://maven.firstdark.dev/releases" />
-    </remote-repository>
-    <remote-repository>
-      <option name="id" value="maven11" />
-      <option name="name" value="maven11" />
-      <option name="url" value="https://mcentral.firstdark.dev/releases" />
-    </remote-repository>
-    <remote-repository>
-      <option name="id" value="fabric" />
-      <option name="name" value="fabric" />
-      <option name="url" value="https://maven.fabricmc.net" />
-    </remote-repository>
-    <remote-repository>
-      <option name="id" value="WagYourTail (Releases)" />
-      <option name="name" value="WagYourTail (Releases)" />
-      <option name="url" value="https://maven.wagyourtail.xyz/releases/" />
-    </remote-repository>
-    <remote-repository>
-      <option name="id" value="WagYourTail (Snapshots)" />
-      <option name="name" value="WagYourTail (Snapshots)" />
-      <option name="url" value="https://maven.wagyourtail.xyz/snapshots/" />
     </remote-repository>
   </component>
 </project>

@@ -77,14 +77,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Objects;
 
 public class CustomMenuScreen extends Screen {
-	private static final ResourceLocation PLAY_ICON_TEXTURE = new ResourceLocation("nekoui", "textures/gui/play_icon.png");
-	private static final ResourceLocation QUIT_ICON_TEXTURE = new ResourceLocation("nekoui", "textures/gui/quit_icon.png");
-	private static final ResourceLocation OPTIONS_ICON_TEXTURE = new ResourceLocation("nekoui", "textures/gui/options_icon.png");
-	private static final ResourceLocation LOGO_TEXTURE = new ResourceLocation("nekoui", "textures/gui/neko_studios.png");
-	private static final ResourceLocation MC_LOGO = new ResourceLocation("nekoui", "textures/gui/mc_ui.png");
-	private static final ResourceLocation NEKOUI_LOGO = new ResourceLocation("nekoui", "textures/gui/neko_ui.png");
-	private static final ResourceLocation INFO_LOGO = new ResourceLocation("nekoui", "textures/gui/info.png");
-
 	public CustomMenuScreen() {
 		super(Component.literal("Game Menu"));
 	}
@@ -111,7 +103,7 @@ public class CustomMenuScreen extends Screen {
 
 		// quit button
 		this.addRenderableWidget(new IconButton(
-				buttonX, buttonY + 2, 16, 16, QUIT_ICON_TEXTURE, 16, 16, Component.empty(),
+				buttonX, buttonY + 2, 16, 16, Constants.QUIT_ICON_TEXTURE, 16, 16, Component.empty(),
 				button -> {
 					this.minecraft.stop();
 					Constants.IS_GAME_CLOSING = true;
@@ -119,7 +111,7 @@ public class CustomMenuScreen extends Screen {
 
 		// options button
 		this.addRenderableWidget(new IconButton(
-				buttonX - 40, buttonY + 2, 16, 16, OPTIONS_ICON_TEXTURE, 16, 16, Component.empty(),
+				buttonX - 40, buttonY + 2, 16, 16, Constants.OPTIONS_ICON_TEXTURE, 16, 16, Component.empty(),
 				button -> {
 					this.minecraft.setScreen(new OptionsScreen(this, this.minecraft.options));
 				}, false, false, 0, 0));
@@ -155,7 +147,7 @@ public class CustomMenuScreen extends Screen {
 
 		// play button
 		this.addRenderableWidget(new IconButton(
-				buttonPosition + 5, y - 25, 130, 50, PLAY_ICON_TEXTURE, 130, 50, playText,
+				buttonPosition + 5, y - 25, 130, 50, Constants.PLAY_ICON_TEXTURE, 130, 50, playText,
 				button -> {
 					//this.minecraft.setScreen(new PlayScreen(this));
 				}, false, true, 10, 2));
@@ -196,7 +188,7 @@ public class CustomMenuScreen extends Screen {
 		graphics.fill(lineX - 175, lineY - 20, lineX - 85, lineY + 10, lineColor);
 
 		// nekoui studio
-		graphics.blit(LOGO_TEXTURE, logoX, logoY, 0, 0, 62, 32, 62, 32);
+		graphics.blit(Constants.LOGO_TEXTURE, logoX, logoY, 0, 0, 62, 32, 62, 32);
 
 		graphics.pose().pushPose();
 		graphics.pose().scale(0.8F, 0.8F, 0.8F);
@@ -217,16 +209,17 @@ public class CustomMenuScreen extends Screen {
 		graphics.drawCenteredString(minecraft.font, minecraftC1, adjustedLineX - 9, adjustedLineY1, color);
 		graphics.drawCenteredString(minecraft.font, nekoUIC, adjustedLineX1, adjustedLineY, color);
 		graphics.drawCenteredString(minecraft.font, nekoUIC1, adjustedLineX1 - 6, adjustedLineY1, color);
-		graphics.blit(MC_LOGO, adjustedLineX - 80, adjustedLineY - 2, 0, 0, 28, 28, 28, 28);
-		graphics.blit(NEKOUI_LOGO, adjustedLineX1 - 75, adjustedLineY - 10, 0, 0, 46, 46, 46, 46);
+		graphics.blit(Constants.MC_LOGO, adjustedLineX - 80, adjustedLineY - 2, 0, 0, 28, 28, 28, 28);
+		graphics.blit(Constants.NEKOUI_LOGO, adjustedLineX1 - 75, adjustedLineY - 10, 0, 0, 46, 46, 46, 46);
 
 		// update
 		String update = "NekoUI Update Available";
 		String version = targetVersion.toUpperCase();
 		if(currentState == ModVersionChecker.UpdateState.OUTDATED) {
-			graphics.drawCenteredString(minecraft.font, update, adjustedLineX - 16, adjustedLineY - 52, color);
-			graphics.drawCenteredString(minecraft.font, version, adjustedLineX - 53, adjustedLineY - 34, color);
-			graphics.blit(INFO_LOGO, adjustedLineX - 120, adjustedLineY -55, 0, 0, 32, 32, 32, 32);
+			int padding = 18;
+			graphics.drawCenteredString(minecraft.font, update, adjustedLineX - padding, adjustedLineY - 52, color);
+			graphics.drawCenteredString(minecraft.font, version, adjustedLineX - padding * 3, adjustedLineY - 34, color);
+			graphics.blit(Constants.INFO_LOGO, adjustedLineX - 120, adjustedLineY -55, 0, 0, 32, 32, 32, 32);
 		}
 
 		graphics.pose().popPose();

@@ -108,84 +108,43 @@ public class ModVersionChecker {
 
 			if (StringUtils.isNullOrEmpty(updateUrl)) return;
 			Constants.LOG.info(
-					"NekoUI > Starting version check for \"%1$s\" (MC %2$s) at \"%3$s\"",
+					"NekoUI > Starting version check for \"%s\" (MC %s) at \"%s\"",
 					modID, currentGameVersion, updateUrl
 			);
 
 			final String data = UrlUtils.getURLText(updateUrl, "UTF-8");
+			Constants.LOG.debugInfo("NekoUI > Received update data:\n%s", data);
 
-			Constants.LOG.debugInfo("NekoUI > Received update data:\\n%1$s", data);
+			@SuppressWarnings("unchecked")
+			final Map<String, Object> json = FileUtils.getJsonData(data, Map.class);
 
-			@SuppressWarnings("unchecked") final Map<String, Object> json = FileUtils.getJsonData(data, Map.class);
-			@SuppressWarnings("unchecked") final Map<String, String> promos = (Map<String, String>) json.get("promos");
+			@SuppressWarnings("unchecked")
+			final Map<String, String> promos = (Map<String, String>) json.get("promos");
 			downloadUrl = (String) json.get("homepage");
 
 			targetRecommendedVersion = promos.get(currentGameVersion + "-recommended");
 			targetLatestVersion = promos.get(currentGameVersion + "-latest");
 			targetAlphaVersion = promos.get(currentGameVersion + "-alpha");
 
-			final VersionComparator cmp = new VersionComparator();
-			final boolean hasRecommended = !StringUtils.isNullOrEmpty(targetRecommendedVersion);
-			final boolean hasLatest = !StringUtils.isNullOrEmpty(targetLatestVersion);
-			final boolean hasAlpha = !StringUtils.isNullOrEmpty(targetAlphaVersion);
+			VersionComparator comparator = new VersionComparator();
+			boolean hasRecommended = !StringUtils.isNullOrEmpty(targetRecommendedVersion);
+			boolean hasLatest = !StringUtils.isNullOrEmpty(targetLatestVersion);
+			boolean hasAlpha = !StringUtils.isNullOrEmpty(targetAlphaVersion);
 
 			if (hasRecommended) {
-				final int diff = cmp.compare(targetRecommendedVersion, currentVersion);
-
-				if (diff == 0)
-					currentState = UpdateState.UP_TO_DATE;
-				else if (diff < 0) {
-					currentState = UpdateState.AHEAD;
-					if (hasLatest && cmp.compare(currentVersion, targetLatestVersion) < 0) {
-						currentState = UpdateState.OUTDATED;
-						targetVersion = targetLatestVersion;
-					}
-				} else {
-					currentState = UpdateState.OUTDATED;
-					targetVersion = targetRecommendedVersion;
-				}
+				handleUpdateState(comparator, targetRecommendedVersion, targetLatestVersion, hasLatest);
 			} else if (hasLatest) {
-				if (cmp.compare(currentVersion, targetLatestVersion) < 0)
-					currentState = UpdateState.BETA_OUTDATED;
-				else
-					currentState = UpdateState.BETA;
-				targetVersion = targetLatestVersion;
+				handleBetaState(comparator, targetLatestVersion);
 			} else if (hasAlpha) {
-				if (cmp.compare(currentVersion, targetAlphaVersion) < 0)
-					currentState = UpdateState.ALPHA_OUTDATED;
-				else
-					currentState = UpdateState.ALPHA;
-				targetVersion = targetAlphaVersion;
-			} else
-				currentState = UpdateState.BETA;
-
-			if(currentState == UpdateState.OUTDATED) {
-				Constants.LOG.warn(
-						"NekoUI > Current version: \"%1$s\" Is \"%2$s\" | Latest version: \"%3$s\"",
-						currentVersion, currentState.getDisplayName(), targetVersion
-				);
+				handleAlphaState(comparator, targetAlphaVersion);
 			} else {
-				Constants.LOG.info(
-						"NekoUI > Current version: \"%1$s\" Is \"%2$s\" ",
-						currentVersion, currentState.getDisplayName()
-				);
+				currentState = UpdateState.BETA;
 			}
 
-			changelogData.clear();
-			@SuppressWarnings("unchecked") final Map<String, String> tmp = (Map<String, String>) json.get(currentGameVersion);
-			if (tmp != null) {
-				final List<String> ordered = StringUtils.newArrayList();
-				for (String key : tmp.keySet()) {
-					if (cmp.compare(key, currentVersion) > 0 && (StringUtils.isNullOrEmpty(targetVersion) || cmp.compare(key, targetVersion) < 1)) {
-						ordered.add(key);
-					}
-				}
-				Collections.sort(ordered);
+			logUpdateStatus();
 
-				for (String ver : ordered) {
-					changelogData.put(ver, tmp.get(ver));
-				}
-			}
+			loadChangelog(json, comparator);
+
 		} catch (Throwable ex) {
 			Constants.LOG.error("NekoUI > Failed to check for updates, enable debug mode to see errors...");
 			Constants.LOG.debugError(ex);
@@ -193,6 +152,76 @@ public class ModVersionChecker {
 		} finally {
 			if (callback != null) {
 				callback.run();
+			}
+		}
+	}
+
+	private void handleUpdateState(VersionComparator comparator, String targetRecommendedVersion, String targetLatestVersion, boolean hasLatest) {
+		int diff = comparator.compare(targetRecommendedVersion, currentVersion);
+
+		if (diff == 0) {
+			currentState = UpdateState.UP_TO_DATE;
+		} else if (diff < 0) {
+			currentState = UpdateState.AHEAD;
+			if (hasLatest && comparator.compare(currentVersion, targetLatestVersion) < 0) {
+				currentState = UpdateState.OUTDATED;
+				targetVersion = targetLatestVersion;
+			}
+		} else {
+			currentState = UpdateState.OUTDATED;
+			targetVersion = targetRecommendedVersion;
+		}
+	}
+
+	private void handleBetaState(VersionComparator comparator, String targetLatestVersion) {
+		if (comparator.compare(currentVersion, targetLatestVersion) < 0) {
+			currentState = UpdateState.BETA_OUTDATED;
+		} else {
+			currentState = UpdateState.BETA;
+		}
+		targetVersion = targetLatestVersion;
+	}
+
+	private void handleAlphaState(VersionComparator comparator, String targetAlphaVersion) {
+		if (comparator.compare(currentVersion, targetAlphaVersion) < 0) {
+			currentState = UpdateState.ALPHA_OUTDATED;
+		} else {
+			currentState = UpdateState.ALPHA;
+		}
+		targetVersion = targetAlphaVersion;
+	}
+
+	private void logUpdateStatus() {
+		if (currentState == UpdateState.OUTDATED) {
+			Constants.LOG.warn(
+					"NekoUI > Current version: \"%s\" is \"%s\" | Latest version: \"%s\"",
+					currentVersion, currentState.getDisplayName(), targetVersion
+			);
+		} else {
+			Constants.LOG.info(
+					"NekoUI > Current version: \"%s\" is \"%s\"",
+					currentVersion, currentState.getDisplayName()
+			);
+		}
+	}
+
+	private void loadChangelog(Map<String, Object> json, VersionComparator comparator) {
+		changelogData.clear();
+
+		@SuppressWarnings("unchecked")
+		Map<String, String> versionData = (Map<String, String>) json.get(currentGameVersion);
+
+		if (versionData != null) {
+			List<String> ordered = StringUtils.newArrayList();
+			for (String version : versionData.keySet()) {
+				if (comparator.compare(version, currentVersion) > 0 && (StringUtils.isNullOrEmpty(targetVersion) || comparator.compare(version, targetVersion) <= 0)) {
+					ordered.add(version);
+				}
+			}
+			Collections.sort(ordered);
+
+			for (String version : ordered) {
+				changelogData.put(version, versionData.get(version));
 			}
 		}
 	}

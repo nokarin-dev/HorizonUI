@@ -137,7 +137,7 @@ public abstract class LoggingImpl {
 
 	public void debugWarn(final String logMessage, Object... logArguments) {
 		if (isDebugMode()) {
-			warn("[DEBUG] " + logMessage, logArguments);
+			warn("[ NEKOUI ] - [DEBUG] " + logMessage, logArguments);
 		}
 	}
 
@@ -151,7 +151,7 @@ public abstract class LoggingImpl {
 
 	public void debugError(final String logMessage, Object... logArguments) {
 		if (isDebugMode()) {
-			error("[DEBUG] " + logMessage, logArguments);
+			error("[ NEKOUI ] - [DEBUG] " + logMessage, logArguments);
 		}
 	}
 
