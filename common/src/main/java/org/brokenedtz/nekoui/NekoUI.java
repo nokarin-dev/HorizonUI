@@ -54,9 +54,9 @@
  */
 package org.brokenedtz.nekoui;
 
-import org.brokenedtz.nekoui.config.Config;
-import org.brokenedtz.nekoui.core.Constants;
-import org.brokenedtz.nekoui.core.update.ModVersionChecker;
+import org.brokenedtz.nekoui.client.config.Config;
+import org.brokenedtz.nekoui.client.core.Constants;
+import org.brokenedtz.nekoui.client.core.update.ModVersionChecker;
 import org.brokenedtz.nekoui.platfrom.Services;
 import org.brokenedtz.nekoui.utils.GameUtils;
 import org.brokenedtz.nekoui.utils.ModUtils;
@@ -98,18 +98,18 @@ public class NekoUI {
 	}
 
 	public static void init() {
+		if(Services.PLATFORM.isOnClient()) {
+			Constants.LOG.info("NekoUI > Loaded v%1$s in client-side on %2$s!", Constants.VERSION_ID, Constants.MOD_ID);
+		}
+
 		UPDATER.checkForUpdates(() -> Constants.LOG.info("NekoUI > Update check completed."));
 
 		if (Constants.isDebugging()) {
 			Constants.LOG.setDebugMode(true);
-		};
+		}
 
 		Constants.LOG.debugWarn("NekoUI > You are running in a debugging environment, some features may not function properly!");
 		Constants.LOG.debugInfo("NekoUI > Detected OS: %1$s (Architecture: %2$s, Is 64-Bit: %3$s)", OSUtils.OS_NAME, OSUtils.OS_ARCH, OSUtils.IS_64_BIT);
-
-		if(Services.PLATFROM.isModLoaded(Constants.MOD_ID)) {
-			Constants.LOG.info("NekoUI > ");
-		}
 
 		if (initCallback != null) {
 			initCallback.run();

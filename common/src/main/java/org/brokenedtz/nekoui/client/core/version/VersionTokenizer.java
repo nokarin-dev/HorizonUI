@@ -52,71 +52,60 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.brokenedtz.nekoui.core.version;
+package org.brokenedtz.nekoui.client.core.version;
 
-import java.io.Serializable;
-import java.util.Comparator;
+public class VersionTokenizer {
+	private final String versionString;
+	private final int length;
+	private int position;
+	private int number;
+	private String suffix;
 
-public class VersionComparator implements Comparator<Object>, Serializable {
-	@Override
-	public int compare(Object o1, Object o2) {
-		String version1 = (String) o1;
-		String version2 = (String) o2;
+	public VersionTokenizer(String versionString) {
+		if (versionString == null)
+			throw new IllegalArgumentException("versionString is null");
 
-		VersionTokenizer tokenizer1 = new VersionTokenizer(version1);
-		VersionTokenizer tokenizer2 = new VersionTokenizer(version2);
+		this.versionString = versionString;
+		length = versionString.length();
+	}
 
-		int number1, number2;
-		String suffix1, suffix2;
+	public int getNumber() {
+		return number;
+	}
 
-		while (tokenizer1.next()) {
-			if (!tokenizer2.next()) {
-				do {
-					number1 = tokenizer1.getNumber();
-					suffix1 = tokenizer1.getSuffix();
-					if (number1 != 0 || !suffix1.isEmpty()) {
-						return 1;
-					}
-				}
-				while (tokenizer1.next());
+	public String getSuffix() {
+		return suffix;
+	}
 
-				return 0;
-			}
+	public boolean next() {
+		number = 0;
+		suffix = "";
+		boolean hasValue = false;
 
-			number1 = tokenizer1.getNumber();
-			suffix1 = tokenizer1.getSuffix();
-			number2 = tokenizer2.getNumber();
-			suffix2 = tokenizer2.getSuffix();
+		if (position >= length)
+			return false;
 
-			if (number1 < number2) {
-				return -1;
-			}
-			if (number1 > number2) {
-				return 1;
-			}
+		hasValue = true;
 
-			boolean empty1 = suffix1.isEmpty();
-			boolean empty2 = suffix2.isEmpty();
-
-			if (empty1 && empty2) continue;
-			if (empty1) return 1;
-			if (empty2) return -1;
-
-			int result = suffix1.compareTo(suffix2);
-			if (result != 0) return result;
-
+		while (position < length) {
+			char c = versionString.charAt(position);
+			if (c < '0' || c > '9') break;
+			number = number * 10 + (c - '0');
+			position++;
 		}
-		if (tokenizer2.next()) {
-			do {
-				number2 = tokenizer2.getNumber();
-				suffix2 = tokenizer2.getSuffix();
-				if (number2 != 0 || !suffix2.isEmpty()) {
-					return -1;
-				}
-			}
-			while (tokenizer2.next());
-			return 0;
+
+		int suffixStart = position;
+
+		while (position < length) {
+			char c = versionString.charAt(position);
+			if (c == '.') break;
+			position++;
 		}
-		return 0;
+
+		suffix = versionString.substring(suffixStart, position);
+
+		if (position < length) position++;
+
+		return true;
 	}
 }

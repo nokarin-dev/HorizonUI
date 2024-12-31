@@ -54,9 +54,8 @@
  */
 package org.brokenedtz.nekoui.forge;
 
-import org.brokenedtz.nekoui.client.CustomMenuScreen;
-import org.brokenedtz.nekoui.config.screen.ConfigScreen;
-import org.brokenedtz.nekoui.core.Constants;
+import org.brokenedtz.nekoui.client.config.screen.ConfigScreen;
+import org.brokenedtz.nekoui.client.core.Constants;
 import org.brokenedtz.nekoui.forge.mods.ModScreenSupplier;
 import org.brokenedtz.nekoui.utils.MappingUtils;
 import org.brokenedtz.nekoui.utils.OSUtils;
@@ -87,7 +86,7 @@ import org.spongepowered.asm.mixin.Mixins;
 public class NekoUIForge {
 	public NekoUIForge() {
 		if (OSUtils.JAVA_SPEC < 17.0f) {
-			throw new UnsupportedOperationException("Incompatible JVM!!! " + Constants.MOD_NAME + " requires Java 17 or above to work properly!");
+			throw new UnsupportedOperationException(String.format("NekoUI > Incompatible JVM!!! %1$s requires Java 17 or above to work properly!", Constants.MOD_NAME));
 		}
 
 		try {
@@ -99,9 +98,9 @@ public class NekoUIForge {
 			ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class, () ->
 					new ConfigScreenHandler.ConfigScreenFactory((client, parent) ->
 							new ConfigScreen(parent)));
-			Constants.LOG.info("NekoUI > " + Constants.VERSION_ID + "-" + Constants.VERSION_TYPE +  ", Successfully resgiter GUI Config");
+			Constants.LOG.info("NekoUI > %1$s-%2$s, Successfully resgiter GUI Config", Constants.VERSION_ID, Constants.VERSION_TYPE);
 		} catch (Throwable ex) {
-			Constants.LOG.error("NekoUI > " + Constants.VERSION_ID + "-" + Constants.VERSION_TYPE +  ", Failed while register GUI Config", ex);
+			Constants.LOG.error("NekoUI > %1$s-%2$s, Failed while register GUI Config", Constants.VERSION_ID, Constants.VERSION_TYPE, ex);
 		}
 
 		if (FMLEnvironment.dist.isClient()) {
@@ -118,7 +117,7 @@ public class NekoUIForge {
 
 			MinecraftForge.EVENT_BUS.addListener(this::onScreenOpen);
 		} else {
-			Constants.LOG.info("NekoUI > " + Constants.VERSION_ID + "-" + Constants.VERSION_TYPE + ", Disabling, as it is client side only.");
+			Constants.LOG.info("NekoUI > %1$s-%2$s, Disabling, as it is client side only.", Constants.VERSION_ID, Constants.VERSION_TYPE);
 		}
 	}
 
@@ -128,7 +127,7 @@ public class NekoUIForge {
 	@SubscribeEvent
 	public void onScreenOpen(ScreenEvent.@NotNull Opening event) {
 		if (event.getScreen() instanceof TitleScreen) {
-			event.setNewScreen(new CustomMenuScreen());
+			event.setNewScreen(new org.brokenedtz.nekoui.client.screen.TitleScreen());
 		}
 	}
 }

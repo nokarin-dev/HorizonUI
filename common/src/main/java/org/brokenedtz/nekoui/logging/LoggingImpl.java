@@ -123,7 +123,7 @@ public abstract class LoggingImpl {
 
 	public void debugInfo(final String logMessage, Object... logArguments) {
 		if (isDebugMode()) {
-			info("[DEBUG] " + logMessage, logArguments);
+			info("[  NEKOUI ] - [DEBUG] " + logMessage, logArguments);
 		}
 	}
 

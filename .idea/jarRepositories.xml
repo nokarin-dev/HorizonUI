@@ -126,5 +126,20 @@
       <option name="name" value="Legacy Fabric" />
       <option name="url" value="https://maven.legacyfabric.net/" />
     </remote-repository>
+    <remote-repository>
+      <option name="id" value="Quilt" />
+      <option name="name" value="Quilt" />
+      <option name="url" value="https://maven.quiltmc.org/repository/release/" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="maven7" />
+      <option name="name" value="maven7" />
+      <option name="url" value="https://maven.quiltmc.org/repository/snapshot/" />
+    </remote-repository>
+    <remote-repository>
+      <option name="id" value="ModernUI" />
+      <option name="name" value="ModernUI" />
+      <option name="url" value="https://maven.izzel.io/releases/" />
+    </remote-repository>
   </component>
 </project>

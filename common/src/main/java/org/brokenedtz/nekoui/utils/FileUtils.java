@@ -55,7 +55,7 @@
 package org.brokenedtz.nekoui.utils;
 
 import com.google.gson.GsonBuilder;
-import org.brokenedtz.nekoui.core.Constants;
+import org.brokenedtz.nekoui.client.core.Constants;
 import org.brokenedtz.nekoui.impl.Pair;
 
 import java.io.*;

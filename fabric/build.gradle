@@ -1,73 +1,81 @@
 plugins {
-    id 'com.github.johnrengelman.shadow' version '8.1.1'
+	id 'com.github.johnrengelman.shadow' version '8.1.1'
 }
 
 architectury {
-    platformSetupLoomIde()
-    fabric()
+	platformSetupLoomIde()
+	fabric()
 }
 
 configurations {
-    common {
-        canBeResolved = true
-        canBeConsumed = false
-    }
-    compileClasspath.extendsFrom common
-    runtimeClasspath.extendsFrom common
-    developmentFabric.extendsFrom common
+	common
+	shadowCommon
 
-    shadowBundle {
-        canBeResolved = true
-        canBeConsumed = false
-    }
+	compileClasspath.extendsFrom common
+	runtimeClasspath.extendsFrom common
+	developmentFabric.extendsFrom common
 }
 
 dependencies {
-    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+	modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
-    modImplementation(fabricApi.module('fabric-resource-loader-v0', fabric_api_version))
-    include(fabricApi.module('fabric-resource-loader-v0', fabric_api_version))
+	modImplementation(fabricApi.module('fabric-resource-loader-v0', fabric_api_version))
+	modImplementation(fabricApi.module('fabric-screen-api-v1', fabric_api_version))
 
-    modImplementation "io.github.CDAGaming:starscript:${starscript_version}"
-    modImplementation(fabricApi.module('fabric-screen-api-v1', fabric_api_version))
+	modImplementation "dev.architectury:architectury-fabric:${architectury_version}"
 
-    common(project(path: ':common', configuration: 'namedElements')) { transitive false }
-    shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
+	common(project(path: ':common', configuration: 'namedElements')) { transitive false }
+	shadowCommon(project(path: ':common', configuration: 'transformProductionFabric')) { transitive false }
 }
 
 def resourceTargets = [
-        'fabric.mod.json',
-        'pack.mcmeta'
+		'fabric.mod.json'
 ]
 
 def replaceProperties = [
-        'mod_id': project.property('mod_id'),
-        'mod_name': project.property('mod_name'),
-        'version': "${project.property('version_id')}-${project.property('version_label')}",
-        'mc_version': project.property('minecraft_version'),
-        'game_version_range': project.property('fabric_game_version_range'),
-        'loader_version_range': project.property('fabric_loader_version_range'),
+		'mod_id': project.property('mod_id'),
+		'mod_name': project.property('mod_name'),
+		'version': "${project.property('version_id')}-${project.property('version_label')}",
+		'mc_version': project.property('minecraft_version'),
+		'game_version_range': project.property('fabric_game_version_range'),
+		'loader_version_range': project.property('fabric_loader_version_range'),
 ]
 
 processResources {
-    inputs.properties replaceProperties
+	inputs.properties replaceProperties
 
-    filesMatching(resourceTargets) {
-        expand replaceProperties
-    }
+	filesMatching(resourceTargets) {
+		expand replaceProperties
+	}
 }
 
 shadowJar {
-    mustRunAfter(project(":common").tasks.shadowJar)
-    dependsOn(project(":common").tasks.shadowJar)
-    from(zipTree(project(":common").tasks.shadowJar.archiveFile.get().asFile))
-    configurations = [project.configurations.shadowBundle]
-    archiveClassifier = 'dev-shadow'
+	configurations = [project.configurations.shadowCommon]
+	archiveClassifier = 'dev-shadow'
 }
 
 remapJar {
-    inputFile.set shadowJar.archiveFile
-    dependsOn shadowJar
-    archiveClassifier.set project.name
+	injectAccessWidener = true
+	inputFile.set shadowJar.archiveFile
+	dependsOn shadowJar
+	archiveClassifier.set null
+}
+
+sourcesJar {
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+	def commonSources = project(':common').tasks.sourcesJar
+	dependsOn commonSources
+	from commonSources.archiveFile.map { zipTree(it) }
+}
+
+components.java {
+	withVariantsFromConfiguration(project.configurations.shadowRuntimeElements) {
+		skip()
+	}
+}
+
+jar {
+	archiveClassifier.set 'dev'
 }

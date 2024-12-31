@@ -12,6 +12,18 @@
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/forge/NekoUI.forge.iml" filepath="$PROJECT_DIR$/.idea/modules/forge/NekoUI.forge.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/forge/NekoUI.forge.main.iml" filepath="$PROJECT_DIR$/.idea/modules/forge/NekoUI.forge.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/forge/NekoUI.forge.test.iml" filepath="$PROJECT_DIR$/.idea/modules/forge/NekoUI.forge.test.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/quilt/NekoUI.quilt.iml" filepath="$PROJECT_DIR$/.idea/modules/quilt/NekoUI.quilt.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/quilt/NekoUI.quilt.main.iml" filepath="$PROJECT_DIR$/.idea/modules/quilt/NekoUI.quilt.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/quilt/NekoUI.quilt.test.iml" filepath="$PROJECT_DIR$/.idea/modules/quilt/NekoUI.quilt.test.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/common/org.brokenedtz.NekoUI.common.iml" filepath="$PROJECT_DIR$/.idea/modules/common/org.brokenedtz.NekoUI.common.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/common/org.brokenedtz.NekoUI.common.main.iml" filepath="$PROJECT_DIR$/.idea/modules/common/org.brokenedtz.NekoUI.common.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/common/org.brokenedtz.NekoUI.common.test.iml" filepath="$PROJECT_DIR$/.idea/modules/common/org.brokenedtz.NekoUI.common.test.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/fabric/org.brokenedtz.NekoUI.fabric.main.iml" filepath="$PROJECT_DIR$/.idea/modules/fabric/org.brokenedtz.NekoUI.fabric.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/fabric/org.brokenedtz.NekoUI.fabric.test.iml" filepath="$PROJECT_DIR$/.idea/modules/fabric/org.brokenedtz.NekoUI.fabric.test.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/forge/org.brokenedtz.NekoUI.forge.main.iml" filepath="$PROJECT_DIR$/.idea/modules/forge/org.brokenedtz.NekoUI.forge.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/forge/org.brokenedtz.NekoUI.forge.test.iml" filepath="$PROJECT_DIR$/.idea/modules/forge/org.brokenedtz.NekoUI.forge.test.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/quilt/org.brokenedtz.NekoUI.quilt.main.iml" filepath="$PROJECT_DIR$/.idea/modules/quilt/org.brokenedtz.NekoUI.quilt.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/quilt/org.brokenedtz.NekoUI.quilt.test.iml" filepath="$PROJECT_DIR$/.idea/modules/quilt/org.brokenedtz.NekoUI.quilt.test.iml" />
     </modules>
   </component>
 </project>

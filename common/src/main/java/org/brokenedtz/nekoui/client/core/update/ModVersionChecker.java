@@ -52,10 +52,10 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.brokenedtz.nekoui.core.update;
+package org.brokenedtz.nekoui.client.core.update;
 
-import org.brokenedtz.nekoui.core.Constants;
-import org.brokenedtz.nekoui.core.version.VersionComparator;
+import org.brokenedtz.nekoui.client.core.Constants;
+import org.brokenedtz.nekoui.client.core.version.VersionComparator;
 import org.brokenedtz.nekoui.utils.FileUtils;
 import org.brokenedtz.nekoui.utils.StringUtils;
 import org.brokenedtz.nekoui.utils.UrlUtils;
@@ -69,13 +69,14 @@ public class ModVersionChecker {
 	private final String updateUrl;
 	private final String currentVersion;
 	private final String currentGameVersion;
-	private String downloadUrl;
 	private String targetLatestVersion;
 	private String targetRecommendedVersion;
 	private String targetAlphaVersion;
 	private final Map<String, String> changelogData = StringUtils.newLinkedHashMap();
+
 	public static UpdateState currentState = UpdateState.PENDING;
 	public static String targetVersion;
+	public String downloadUrl;
 
 	public ModVersionChecker(final String modID, final String updateUrl, final String currentVersion, final String versionLabel, final String currentGameVersion) {
 		this.modID = modID;

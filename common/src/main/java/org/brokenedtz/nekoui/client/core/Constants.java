@@ -52,7 +52,7 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.brokenedtz.nekoui.core;
+package org.brokenedtz.nekoui.client.core;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;

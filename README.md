@@ -8,6 +8,7 @@
 [![CurseForge](https://img.shields.io/curseforge/dt/999428)](https://www.curseforge.com/minecraft/mc-mods/neko-ui)
 [![Visitor](https://api.visitorbadge.io/api/visitors?path=https%3A%2F%2Fgithub.com%2FSITCommunity%2Fnekoui-download&countColor=%2337d67a&style=flat)](https://github.com/SITCommunity/NekoUI-Download)
 [![Github Star](https://img.shields.io/github/stars/SITCommunity/nekoui-download)](https://github.com/SITCommunity/NekoUI-Download)
+[![Crowdin](https://badges.crowdin.net/nekoui/localized.svg)](https://crowdin.com/project/nekoui)
 
 > [!NOTE]
 > this project is unaffiliated with developer of Blue Archive game: Nexon, NAT GAMES and Yostar.
@@ -15,7 +16,7 @@
 > [!TIP]
 > For Others Translated Readme Check On [Here](https://github.com/SITCommunity/NekoUI-Download/tree/main/assets/readme)
 
-NekoUI Introduces Custom User Interface (CUI), Blue Archive Background and Music in Minecraft: Java Edition
+NekoUI: Java Edition Introduces Custom User Interface (CUI), Blue Archive Background in Minecraft: Java Edition
 
 # Assets List
 ### Background List
@@ -38,13 +39,14 @@ NekoUI Introduces Custom User Interface (CUI), Blue Archive Background and Music
 > - CurseForge: [NekoUI-CurseForge]
 > - Modrinth: [NekoUI-Modrinth]
 >
-> or you can download it from NekoUI Official Github Release:
+> or you can download it from Other NekoUI Official Platfroms:
 > - Github: [Github Release]
+> - Website: [Website]
 
 ### How To Use The Mods
 > Copy the mod jar file into ".minecraft/mods" Folders.
 >
-> Note: If you using unofficial/modified Minecraft Launcher such as MultiMC, PrimsLauncher, etc. You can import/download it from The Launcher you have.
+> Note: If you're using unofficial/modified Minecraft Launcher such as MultiMC, PrimsLauncher, etc. You can import/download it from The Launcher you have.
 
 # Credits
 
@@ -57,11 +59,12 @@ NekoUI Introduces Custom User Interface (CUI), Blue Archive Background and Music
 
 ```
 This Project under All Rights Reserved
-> Copyright (c) 2024 Han's Community.
 > © NekoUI 2024 All Rights Reserved.
-> © 2019 - 2024 CyraTeam. All Rights Reserved.
+> © 2019 - 2024 SIT Community. All Rights Reserved.
+> Copyright (c) 2024 Han's Community.
 ```
 
 [NekoUI-CurseForge]: https://www.curseforge.com/minecraft/mc-mods/neko-ui
 [NekoUI-Modrinth]: https://modrinth.com/mod/nekoui
 [Github Release]: https://github.com/CyraTeam/NekoUI-Download/releases
+[Website]: https://cyrateam.xyz/project/nekoui/download

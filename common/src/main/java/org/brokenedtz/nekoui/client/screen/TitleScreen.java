@@ -52,35 +52,27 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.brokenedtz.nekoui.client.gui.button;
+package org.brokenedtz.nekoui.client.screen;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.client.Minecraft;
-
+import org.brokenedtz.nekoui.client.background.BackgroundBuilder;
 import org.jetbrains.annotations.NotNull;
 
-public class ButtonBuilder extends Button {
-	public ButtonBuilder(int x, int y, int width, int height, Component message, OnPress onPress) {
-		super(x, y, width, height, message, onPress, DEFAULT_NARRATION);
-	}
+public class TitleScreen extends Screen {
+    public TitleScreen() {
+        super(Component.literal("Title Screen"));
+    }
 
-	@Override
-	public void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-		Minecraft minecraft = Minecraft.getInstance();
-		RenderSystem.enableBlend();
-		RenderSystem.defaultBlendFunc();
+    @Override
+    public void renderBackground(@NotNull GuiGraphics graphics) {
+        BackgroundBuilder.renderBackground(graphics, this.width, this.height);
+    }
 
-		int color = 0xFFAAAAAA;
-		String message = this.getMessage().getString();
-		int x = this.getX();
-		int y = this.getY();
-		int width = this.width;
-		int height = this.height;
-
-		graphics.drawCenteredString(minecraft.font, message, x + width / 2, y + (height - 8) / 2, color);
-	}
+    @Override
+    public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        this.renderBackground(graphics);
+        super.render(graphics, mouseX, mouseY, delta);
+    }
 }

@@ -54,8 +54,8 @@
  */
 package org.brokenedtz.nekoui.client.background;
 
-import org.brokenedtz.nekoui.config.Config;
-import org.brokenedtz.nekoui.core.Constants.Background;
+import org.brokenedtz.nekoui.client.config.Config;
+import org.brokenedtz.nekoui.client.core.Constants.Background;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 

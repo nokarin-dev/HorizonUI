@@ -52,14 +52,20 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.brokenedtz.nekoui.utils;
+package org.brokenedtz.nekoui.client.screen.play;
 
-import java.io.File;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
-public class IPCUtils {
-	public static boolean isDiscordRunning() {
-		String discordIPCPath = System.getProperty("user.home") + "/.config/discord/0/ipc-0";
-		File ipcFile = new File(discordIPCPath);
-		return ipcFile.exists();
+public class PlayScreen extends Screen {
+	protected final Screen lastScreen;
+
+	public PlayScreen(Screen screen) {
+		super(Component.literal("Play"));
+		this.lastScreen = screen;
+	}
+
+	public void onClose() {
+		this.minecraft.setScreen(this.lastScreen);
 	}
 }

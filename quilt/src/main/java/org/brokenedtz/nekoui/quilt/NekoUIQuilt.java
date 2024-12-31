@@ -52,20 +52,49 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.brokenedtz.nekoui.client.screen;
+package org.brokenedtz.nekoui.quilt;
 
+import org.brokenedtz.nekoui.NekoUI;
+import org.brokenedtz.nekoui.client.core.Constants;
+import org.brokenedtz.nekoui.utils.OSUtils;
+
+import org.quiltmc.loader.api.ModContainer;
+import org.quiltmc.qsl.base.api.entrypoint.client.ClientModInitializer;
+
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.gui.screens.TitleScreen;
 
-public class PlayScreen extends Screen {
-	protected final Screen lastScreen;
+import org.quiltmc.qsl.screen.api.client.ScreenEvents;
+import org.spongepowered.asm.mixin.MixinEnvironment;
+import org.spongepowered.asm.mixin.Mixins;
 
-	public PlayScreen(Screen screen) {
-		super(Component.literal("Play"));
-		this.lastScreen = screen;
+public class NekoUIQuilt implements ClientModInitializer {
+	@Override
+	public void onInitializeClient(ModContainer mod) {
+		try {
+			if (OSUtils.JAVA_SPEC < 17.0f) {
+				throw new UnsupportedOperationException(String.format("NekoUI > Incompatible JVM!!! %1$s requires Java 17 or above to work properly!", Constants.MOD_ID));
+			}
+
+			Constants.GAME_LOADER = "quilt";
+
+			new NekoUI(this::setupIntegrations);
+
+			Mixins.addConfiguration("nekoui.mixins.json");
+			MixinEnvironment.getDefaultEnvironment().setObfuscationContext("searge");
+
+			ScreenEvents.AFTER_INIT.register(this::onScreenOpen);
+		} catch (Throwable ignored) {
+		}
 	}
 
-	public void onClose() {
-		this.minecraft.setScreen(this.lastScreen);
+	public void setupIntegrations() {
+	}
+
+	private void onScreenOpen(Screen screen, Minecraft client, boolean b) {
+		if(screen instanceof TitleScreen) {
+			client.setScreen(new org.brokenedtz.nekoui.client.screen.TitleScreen());
+		}
 	}
 }

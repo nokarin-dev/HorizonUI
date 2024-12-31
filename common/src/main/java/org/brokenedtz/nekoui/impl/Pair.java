@@ -69,8 +69,7 @@ public class Pair<U, V> {
 		this(other.getFirst(), other.getSecond());
 	}
 
-	public Pair() {
-	}
+	public Pair() { }
 
 	public Pair<U, V> copy() {
 		return new Pair<>(this);
@@ -112,7 +111,7 @@ public class Pair<U, V> {
 			return false;
 		}
 
-        return Objects.equals(other.getFirst(), getFirst()) &&
+		return Objects.equals(other.getFirst(), getFirst()) &&
 				Objects.equals(other.getSecond(), getSecond());
 	}
 

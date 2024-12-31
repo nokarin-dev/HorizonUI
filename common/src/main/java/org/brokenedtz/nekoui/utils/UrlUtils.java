@@ -54,7 +54,7 @@
  */
 package org.brokenedtz.nekoui.utils;
 
-import org.brokenedtz.nekoui.core.Constants;
+import org.brokenedtz.nekoui.client.core.Constants;
 
 import java.io.BufferedReader;
 import java.io.IOException;

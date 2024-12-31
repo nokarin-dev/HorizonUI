@@ -55,8 +55,7 @@
 package org.brokenedtz.nekoui.fabric;
 
 import org.brokenedtz.nekoui.NekoUI;
-import org.brokenedtz.nekoui.client.CustomMenuScreen;
-import org.brokenedtz.nekoui.core.Constants;
+import org.brokenedtz.nekoui.client.core.Constants;
 import org.brokenedtz.nekoui.utils.OSUtils;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -74,7 +73,7 @@ public class NekoUIFabric implements ClientModInitializer {
 	public void onInitializeClient() {
 		try {
 			if (OSUtils.JAVA_SPEC < 17.0f) {
-				throw new UnsupportedOperationException("Incompatible JVM!!! @MOD_NAME@ requires Java 17 or above to work properly!");
+				throw new UnsupportedOperationException(String.format("NekoUI > Incompatible JVM!!! %1$s requires Java 17 or above to work properly!", Constants.MOD_ID));
 			}
 
 			Constants.GAME_LOADER = "fabric";
@@ -85,9 +84,6 @@ public class NekoUIFabric implements ClientModInitializer {
 			MixinEnvironment.getDefaultEnvironment().setObfuscationContext("searge");
 
 			ScreenEvents.AFTER_INIT.register(this::onScreenOpen);
-
-
-
 		} catch (Throwable ignored) {
 		}
 	}
@@ -97,7 +93,7 @@ public class NekoUIFabric implements ClientModInitializer {
 
 	public void onScreenOpen(Minecraft client, Screen screen, int scaledWidth, int scaledHeight) {
 		if(screen instanceof TitleScreen) {
-			client.setScreen(new CustomMenuScreen());
+			client.setScreen(new org.brokenedtz.nekoui.client.screen.TitleScreen());
 		}
 	}
 }

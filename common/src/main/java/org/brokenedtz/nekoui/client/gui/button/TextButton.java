@@ -52,105 +52,35 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.brokenedtz.nekoui.config;
+package org.brokenedtz.nekoui.client.gui.button;
 
-import org.brokenedtz.nekoui.core.Constants.Background;
-import org.brokenedtz.nekoui.core.Constants;
+import com.mojang.blaze3d.systems.RenderSystem;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.annotations.Expose;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.client.Minecraft;
 
-import java.io.*;
-import java.util.Properties;
+import org.jetbrains.annotations.NotNull;
 
-public class Config {
-	private static final String PROPERTIES_FILE_NAME = "nekoui.properties";
-	private static final String JSON_FILE_NAME = "nekoui_config.json";
-	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	private final Properties properties;
-	private static Config instance;
-
-	@Expose
-	public Background background = Background.STATIC;
-
-	private Config() {
-		properties = new Properties();
-		loadProperties();
+public class TextButton extends Button {
+	public TextButton(int x, int y, int width, int height, Component message, OnPress onPress) {
+		super(x, y, width, height, message, onPress, DEFAULT_NARRATION);
 	}
 
-	public static Config getInstance() {
-		if (instance == null) {
-			instance = new Config();
-			instance.load();
-		}
-		return instance;
-	}
+	@Override
+	public void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+		Minecraft minecraft = Minecraft.getInstance();
+		RenderSystem.enableBlend();
+		RenderSystem.defaultBlendFunc();
 
-	private void loadProperties() {
-		File configDir = new File(Constants.configDir);
-		if (!configDir.exists()) {
-			configDir.mkdirs();
-		}
+		int color = 0xFFAAAAAA;
+		String message = this.getMessage().getString();
+		int x = this.getX();
+		int y = this.getY();
+		int width = this.width;
+		int height = this.height;
 
-		File propertiesFile = new File(configDir, PROPERTIES_FILE_NAME);
-		if (!propertiesFile.exists()) {
-			createDefaultProperties(propertiesFile);
-		}
-
-		try (FileInputStream input = new FileInputStream(propertiesFile)) {
-			properties.load(input);
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
-
-		background = Background.valueOf(properties.getProperty("background", background.name()));
-	}
-
-	private void createDefaultProperties(File configFile) {
-		try (FileOutputStream output = new FileOutputStream(configFile)) {
-			properties.setProperty("background", background.name());
-			properties.store(output, "NekoUI Default Configuration");
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
-	}
-
-	public void load() {
-		loadJsonConfig();
-		save();
-	}
-
-	private void loadJsonConfig() {
-		File configDir = new File(Constants.configDir);
-		File jsonFile = new File(configDir, JSON_FILE_NAME);
-		if (jsonFile.exists()) {
-			try (FileReader reader = new FileReader(jsonFile)) {
-				Config config = GSON.fromJson(reader, Config.class);
-				this.background = config.background;
-			} catch (IOException e) {
-				e.printStackTrace();
-			}
-		}
-	}
-
-	public void save() {
-		properties.setProperty("background", background.name());
-
-		File configDir = new File(Constants.configDir);
-		File propertiesFile = new File(configDir, PROPERTIES_FILE_NAME);
-		File jsonFile = new File(configDir, JSON_FILE_NAME);
-
-		try (FileOutputStream output = new FileOutputStream(propertiesFile)) {
-			properties.store(output, "NekoUI Configuration");
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
-
-		try (FileWriter writer = new FileWriter(jsonFile)) {
-			GSON.toJson(this, writer);
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
+		graphics.drawCenteredString(minecraft.font, message, x + width / 2, y + (height - 8) / 2, color);
 	}
 }

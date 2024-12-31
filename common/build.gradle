@@ -1,17 +1,19 @@
 plugins {
-    id 'com.github.johnrengelman.shadow' version '8.1.1'
+	id 'com.github.johnrengelman.shadow' version '8.1.1'
 }
 
 architectury {
-    common enabled_platforms.split(",")
+	common enabled_platforms.split(",")
 }
 
 dependencies {
-    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+	modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
 
-    modImplementation "net.lenni0451:Reflect:${reflect_version}"
-    modImplementation "com.kohlschutter.junixsocket:junixsocket-common:${junix_vesion}"
+	modImplementation "net.lenni0451:Reflect:${reflect_version}"
+	modImplementation "com.kohlschutter.junixsocket:junixsocket-common:${junix_vesion}"
 
-    modImplementation "io.github.CDAGaming:starscript:${starscript_version}"
-    modImplementation "io.github.CDAGaming:DiscordIPC:${ipc_version}"
+	modImplementation "icyllis.modernui:ModernUI-Core:${modernui_version}"
+	modImplementation "icyllis.modernui:ModernUI-Markdown:${modernui_version}"
+
+	implementation "dev.architectury:architectury:${architectury_version}"
 }
