@@ -120,6 +120,3 @@ run/
 
 # Avoid ignoring Gradle wrapper jar file (.jar files are usually ignored)
 !gradle-wrapper.jar
-
-# High Data Usage assets
-common/src/main/resources/assets/nekoui/background/*/*.png

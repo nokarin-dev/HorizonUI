@@ -1,41 +1,28 @@
 {
   "schemaVersion": 1,
-
-  "name": "${mod_name}",
-  "description": "Creating a Custom User Interface (UI), Blue Archive Background And Sounds In Minecraft Java Edition",
   "id": "${mod_id}",
   "version": "${version}",
-
+  "name": "NekoUI",
+  "description": "NekoUI: Java Edition Introduces Custom User Interface (CUI), Blue Archive Background in Minecraft: Java Edition",
   "authors": [
-    "brokenedtz"
+    "nokarin"
   ],
-
-  "contributors": [
-    "All Developers Of Han's Community"
-  ],
-
   "contact": {
     "homepage": "https://modrinth.com/mod/nekoui",
-    "issues": "https://github.com/CyraTeam/NekoUI-Download/issues"
+    "sources": "https://github.strivo.xyz/NekoUI-Download",
+    "issues": "https://github.strivo.xyz/NekoUI-Download/issues"
   },
-
-  "license": "All Rights Reserved",
-  "icon": "icon.png",
-
-  "environment": "client",
+  "license": "All-Rights-Reserved",
+  "icon": "${mod_id}.png",
+  "environment": "*",
   "entrypoints": {
     "client": [
-      "org.brokenedtz.nekoui.fabric.NekoUIFabric"
+      "org.nokarin.nekoui.fabric.NekoUIFabric"
     ]
   },
-
-  "mixins": [
-    "nekoui.mixins.json"
-  ],
-
   "depends": {
-    "fabricloader": "${loader_version_range}",
-    "minecraft": "${game_version_range}",
-    "java": ">=17"
+    "fabricloader": ">=${loader_version_range}",
+    "minecraft": ">=1.21 <1.21.2",
+    "java": ">=21"
   }
 }

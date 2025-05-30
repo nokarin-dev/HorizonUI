@@ -1,19 +1,39 @@
 plugins {
-	id 'com.github.johnrengelman.shadow' version '8.1.1'
+    id 'com.github.johnrengelman.shadow'
 }
 
 architectury {
-	common enabled_platforms.split(",")
+    common rootProject.enabled_platforms.split(',')
+}
+
+configurations {
+    shadowCommon
 }
 
 dependencies {
-	modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "net.fabricmc:fabric-loader:$project.fabric_loader_version"
 
-	modImplementation "net.lenni0451:Reflect:${reflect_version}"
-	modImplementation "com.kohlschutter.junixsocket:junixsocket-common:${junix_vesion}"
+    implementation "net.lenni0451:Reflect:$project.reflect_version"
+    implementation "com.kohlschutter.junixsocket:junixsocket-common:$project.junix_vesion"
+    implementation 'com.moandjiezana.toml:toml4j:0.7.2'
 
-	modImplementation "icyllis.modernui:ModernUI-Core:${modernui_version}"
-	modImplementation "icyllis.modernui:ModernUI-Markdown:${modernui_version}"
+    implementation "io.github.CDAGaming:DiscordIPC:$project.discord_ipc"
+}
 
-	implementation "dev.architectury:architectury:${architectury_version}"
+sourcesJar {
+    archiveClassifier = "sources"
+    from sourceSets.main.allSource
+}
+
+shadowJar {
+    configurations = [project.configurations.shadowCommon]
+    archiveClassifier = 'dev-shadow'
+}
+
+remapJar {
+    inputFile.set shadowJar.archiveFile
+    dependsOn shadowJar
+    archiveClassifier.set project.name
+
+    from rootProject.file("LICENSE.md")
 }

@@ -1,4 +1,4 @@
-![NekoUI](https://github.com/SITCommunity/NekoUI-Download/blob/main/assets/nekoui.png)
+![NekoUI](https://github.com/sitcommunity/nekoui-download/blob/main/assets/nekoui.png)
 
 [![License](https://img.shields.io/badge/License-ARR-green)](https://github.com/SITCommunity/NekoUI-Download/blob/main/LICENSE)
 [![Issues](https://img.shields.io/github/issues/SITCommunity/nekoui-download)](https://github.com/SITCommunity/NekoUI-Download/issues)
@@ -31,7 +31,6 @@ NekoUI: Java Edition Introduces Custom User Interface (CUI), Blue Archive Backgr
 ```
 
 # Preview On Menu Screen
-
 <img width="500px" height="auto" src="https://github.com/user-attachments/assets/67d0efac-3194-488c-9273-9e47d14f9d55" alt="nekoui">
 
 # Installation
@@ -48,23 +47,30 @@ NekoUI: Java Edition Introduces Custom User Interface (CUI), Blue Archive Backgr
 >
 > Note: If you're using unofficial/modified Minecraft Launcher such as MultiMC, PrimsLauncher, etc. You can import/download it from The Launcher you have.
 
-# Credits
 
+# Version List
+- [![1.21.1](https://img.shields.io/badge/1.21.1-progress-purple)](https://modrinth.com/mod/nekoui/versions?g=1.21.1)
+- [![1.20.4](https://img.shields.io/badge/1.20.4-unknown-red)](https://modrinth.com/mod/nekoui/versions?g=1.20.4)
+- [![1.20.3](https://img.shields.io/badge/1.20.3-unknown-red)](https://modrinth.com/mod/nekoui/versions?g=1.20.3)
+- [![1.20.2](https://img.shields.io/badge/1.20.2-unknown-red)](https://modrinth.com/mod/nekoui/versions?g=1.20.2)
+- [![1.20.1](https://img.shields.io/badge/1.20.1-alpha-orange)](https://modrinth.com/mod/nekoui/versions?g=1.20.1)
+- [![1.20](https://img.shields.io/badge/1.20-unknown-red)](https://modrinth.com/mod/nekoui/versions?g=1.20)
+
+# Credits
 > All Staff & Contributor on NekoUI Java Edition / Han's Community
-> - brokenedtz (Mods Developers)
+> - nokarin (Mods Developers)
 > - Han's (Original Creators)
 > - AetherLumine (Contributor)
 
 # License
-
 ```
 This Project under All Rights Reserved
 > © NekoUI 2024 All Rights Reserved.
-> © 2019 - 2024 SIT Community. All Rights Reserved.
+> © 2019 - 2024 Strivo. All Rights Reserved.
 > Copyright (c) 2024 Han's Community.
 ```
 
 [NekoUI-CurseForge]: https://www.curseforge.com/minecraft/mc-mods/neko-ui
 [NekoUI-Modrinth]: https://modrinth.com/mod/nekoui
-[Github Release]: https://github.com/CyraTeam/NekoUI-Download/releases
-[Website]: https://cyrateam.xyz/project/nekoui/download
+[Github Release]: https://discord.strivo.xyz/nekooui-download/releases
+[Website]: https://cyrateam.xyz/project/nekoui/download?platfrom=java

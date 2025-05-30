@@ -1,0 +1,104 @@
+plugins {
+    id 'com.github.johnrengelman.shadow'
+}
+
+configurations {
+    shadowCommon
+    dev
+}
+
+artifacts {
+    dev(jar)
+}
+
+architectury {
+    platformSetupLoomIde()
+    neoForge()
+}
+
+configurations {
+    common
+    shadowCommon
+
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    developmentNeoForge.extendsFrom common
+}
+
+dependencies {
+    neoForge "net.neoforged:neoforge:$project.neoforge_version"
+
+    forgeRuntimeLibrary(implementation(include("net.lenni0451:Reflect:$project.reflect_version")))
+    forgeRuntimeLibrary(implementation(include("com.kohlschutter.junixsocket:junixsocket-common:$project.junix_vesion")))
+    forgeRuntimeLibrary(implementation(include("io.github.CDAGaming:DiscordIPC:$project.discord_ipc")))
+    forgeRuntimeLibrary(implementation(include('com.moandjiezana.toml:toml4j:0.7.2')))
+
+    forgeRuntimeLibrary(implementation(include("com.kohlschutter.junixsocket:junixsocket-common:2.10.1")))
+    forgeRuntimeLibrary(implementation(include("com.kohlschutter.junixsocket:junixsocket-native-common:2.10.1")))
+    forgeRuntimeLibrary(implementation(include("com.kohlschutter.junixsocket:junixsocket-native:2.10.1")))
+
+    common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
+    shadowCommon(project(path: ':common', configuration: 'transformProductionNeoForge')) { transitive = false }
+}
+
+def replaceProperties = [
+        'mod_id': project.property('mod_id'),
+        'mod_name': project.property('mod_name'),
+        'version': "${project.property('version_id')}-${project.property('version_label')}+mc${project.property('minecraft_version')}",
+        'mc_version': project.property('minecraft_version'),
+        'forge_id': name,
+        'fml_version_range': project.property('neofml_version_range'),
+        'game_version_range': project.property('neoforge_game_version_range'),
+        'loader_version_range': project.property('neoforge_loader_version_range'),
+]
+
+processResources {
+    inputs.properties replaceProperties
+
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand replaceProperties
+    }
+}
+
+shadowJar {
+    exclude "fabric.mod.json"
+    configurations = [project.configurations.shadowCommon]
+    archiveClassifier = 'dev-shadow'
+}
+
+remapJar {
+    inputFile.set shadowJar.archiveFile
+    dependsOn shadowJar
+    archiveClassifier = project.name
+
+    from rootProject.file("LICENSE.md")
+}
+
+unifiedPublishing {
+    project {
+        displayName.set "nekoui-v${project.version_id}-${version_label}+mc${project.minecraft_version}"
+        version = project.version
+        releaseType.set project.version_label
+        List<String> mcVersions = project.minecraft_supported_version.split(",")
+        gameVersions.set mcVersions
+        gameLoaders = ["neoforge"]
+
+        mainPublication tasks.remapJar
+
+        if (project.hasProperty("CURSE_API_KEY") || System.getenv("CURSE_API_KEY") != null) {
+            curseforge {
+                token = project.hasProperty("CURSE_API_KEY") ? project.property("CURSE_API_KEY") : System.getenv("CURSE_API_KEY")
+                id = project.curseforge_id
+                gameVersions.addAll "Java 21"
+            }
+        }
+
+        if (project.hasProperty("MODRINTH_TOKEN") || System.getenv("MODRINTH_TOKEN") != null) {
+            modrinth {
+                token = project.hasProperty("MODRINTH_TOKEN") ? project.property("MODRINTH_TOKEN") : System.getenv("MODRINTH_TOKEN")
+                id = project.modrinth_id
+                version = "$project.version_id-$project.version_label+mc$project.minecraft_version"
+            }
+        }
+    }
+}
