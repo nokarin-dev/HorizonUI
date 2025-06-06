@@ -59,7 +59,6 @@
  */
 package org.nokarin.nekoui.utils;
 
-import com.google.gson.GsonBuilder;
 import org.nokarin.nekoui.core.Constants;
 import org.nokarin.nekoui.impl.Pair;
 
@@ -73,6 +72,8 @@ import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ThreadFactory;
+
+import com.google.gson.GsonBuilder;
 
 public class FileUtils {
 	private static final GsonBuilder GSON_BUILDER = new GsonBuilder();

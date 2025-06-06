@@ -63,10 +63,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
+
 import org.jetbrains.annotations.NotNull;
 
 public class TextButton extends Button {
-    final Minecraft client = Minecraft.getInstance();
     private final TextAlign alignment;
 
     public TextButton(int x, int y, int width, int height, Component message, OnPress onPress, TextAlign align) {

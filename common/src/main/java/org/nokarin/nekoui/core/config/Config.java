@@ -59,7 +59,7 @@
  */
 package org.nokarin.nekoui.core.config;
 
-import org.nokarin.nekoui.core.Constants.Background;
+import org.nokarin.nekoui.core.background.BackgroundBuilder;
 import org.nokarin.nekoui.core.Constants;
 
 import com.moandjiezana.toml.Toml;
@@ -76,7 +76,7 @@ public class Config {
 	private static Config instance;
 
 	@Expose
-	public Background background = Background.STATIC;
+	public String background = "default";
 
 	@Expose
 	public boolean agreedToTerms = false;
@@ -107,8 +107,7 @@ public class Config {
 		try {
 			Toml toml = new Toml().read(configFile);
 
-			String bg = toml.getString("background", background.name());
-			background = Background.valueOf(bg);
+			this.background = toml.getString("background", background);
 
 			this.agreedToTerms = toml.getBoolean("agreedToTerms", false);
 		} catch (Throwable e) {
@@ -142,7 +141,7 @@ public class Config {
 
 	private void saveToFile(File file) throws IOException {
 		Map<String, Object> data = new HashMap<>();
-		data.put("background", background.name());
+		data.put("background", background);
 		data.put("agreedToTerms", agreedToTerms);
 
 		TomlWriter writer = new TomlWriter();
@@ -156,5 +155,11 @@ public class Config {
 	public static void setAgreed() {
 		getInstance().agreedToTerms = true;
 		getInstance().save();
+	}
+
+	public static void setBackground(String bg) {
+		getInstance().background = bg;
+		getInstance().save();
+		BackgroundBuilder.selectBackground(bg);
 	}
 }

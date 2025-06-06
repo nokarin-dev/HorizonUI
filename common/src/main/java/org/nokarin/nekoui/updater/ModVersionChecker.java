@@ -64,8 +64,6 @@ import org.nokarin.nekoui.utils.FileUtils;
 import org.nokarin.nekoui.utils.StringUtils;
 import org.nokarin.nekoui.utils.UrlUtils;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 
 public class ModVersionChecker {
@@ -75,8 +73,6 @@ public class ModVersionChecker {
     private final String currentGameVersion;
     private String targetLatestVersion;
     private String targetRecommendedVersion;
-    private String targetAlphaVersion;
-    private final Map<String, String> changelogData = StringUtils.newLinkedHashMap();
 
     public static UpdateState currentState = UpdateState.PENDING;
     public static String targetVersion;
@@ -86,17 +82,15 @@ public class ModVersionChecker {
         this.modID = modID;
         this.updateUrl = updateUrl;
         this.currentGameVersion = currentGameVersion;
-        this.currentVersion = currentVersion + "-" + versionLabel;
+        this.currentVersion = currentVersion + "-" + versionLabel + "+mc" + currentGameVersion;
     }
 
     public void flushData() {
         currentState = UpdateState.PENDING;
         targetRecommendedVersion = "";
         targetLatestVersion = "";
-        targetAlphaVersion = "";
         targetVersion = "";
         downloadUrl = "";
-        changelogData.clear();
     }
 
     public void checkForUpdates(final Runnable callback) {
@@ -125,30 +119,22 @@ public class ModVersionChecker {
 
             targetRecommendedVersion = promos.get(currentGameVersion + "-recommended");
             targetLatestVersion = promos.get(currentGameVersion + "-latest");
-            targetAlphaVersion = promos.get(currentGameVersion + "-alpha");
 
             VersionComparator comparator = new VersionComparator();
             boolean hasRecommended = !StringUtils.isNullOrEmpty(targetRecommendedVersion);
             boolean hasLatest = !StringUtils.isNullOrEmpty(targetLatestVersion);
-            boolean hasAlpha = !StringUtils.isNullOrEmpty(targetAlphaVersion);
 
             if (hasRecommended) {
                 handleUpdateState(comparator, targetRecommendedVersion, targetLatestVersion, hasLatest);
             } else if (hasLatest) {
                 handleBetaState(comparator, targetLatestVersion);
-            } else if (hasAlpha) {
-                handleAlphaState(comparator, targetAlphaVersion);
             } else {
                 currentState = UpdateState.BETA;
             }
 
             logUpdateStatus();
-
-            loadChangelog(json, comparator);
-
         } catch (Throwable ex) {
-            Constants.LOG.error("NekoUI > Failed to check for updates, enable debug mode to see errors...");
-            Constants.LOG.debugError(ex);
+            Constants.LOG.error("NekoUI > Failed to check for updates", ex);
             currentState = UpdateState.FAILED;
         } finally {
             if (callback != null) {
@@ -183,15 +169,6 @@ public class ModVersionChecker {
         targetVersion = targetLatestVersion;
     }
 
-    private void handleAlphaState(VersionComparator comparator, String targetAlphaVersion) {
-        if (comparator.compare(currentVersion, targetAlphaVersion) < 0) {
-            currentState = UpdateState.ALPHA_OUTDATED;
-        } else {
-            currentState = UpdateState.ALPHA;
-        }
-        targetVersion = targetAlphaVersion;
-    }
-
     private void logUpdateStatus() {
         if (currentState == UpdateState.OUTDATED) {
             Constants.LOG.warn(
@@ -206,34 +183,11 @@ public class ModVersionChecker {
         }
     }
 
-    private void loadChangelog(Map<String, Object> json, VersionComparator comparator) {
-        changelogData.clear();
-
-        @SuppressWarnings("unchecked")
-        Map<String, String> versionData = (Map<String, String>) json.get(currentGameVersion);
-
-        if (versionData != null) {
-            List<String> ordered = StringUtils.newArrayList();
-            for (String version : versionData.keySet()) {
-                if (comparator.compare(version, currentVersion) > 0 && (StringUtils.isNullOrEmpty(targetVersion) || comparator.compare(version, targetVersion) <= 0)) {
-                    ordered.add(version);
-                }
-            }
-            Collections.sort(ordered);
-
-            for (String version : ordered) {
-                changelogData.put(version, versionData.get(version));
-            }
-        }
-    }
-
     public enum UpdateState {
         FAILED,
         UP_TO_DATE("Latest"),
         AHEAD,
         OUTDATED,
-        ALPHA_OUTDATED("Alpha (Outdated)"),
-        ALPHA,
         BETA_OUTDATED("Beta (Outdated)"),
         BETA,
         PENDING;

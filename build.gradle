@@ -60,7 +60,7 @@ subprojects {
     }
 
     base {
-        archivesName = "$project.mod_name-$project.version-$project.version_label+mc$project.minecraft_version-$project.name"
+        archivesName = "$project.mod_name-$project.version-${project.version_label}2+mc$project.minecraft_version-$project.name"
     }
 
     repositories {

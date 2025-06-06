@@ -60,19 +60,18 @@
 package org.nokarin.nekoui.core.rpc;
 
 import static org.nokarin.nekoui.core.Constants.CLIENT_ID;
-
-import com.jagrosh.discordipc.entities.ActivityType;
 import org.nokarin.nekoui.impl.DiscordStatus;
+import org.nokarin.nekoui.utils.GameUtils;
 import org.nokarin.nekoui.core.Constants;
 
 import com.jagrosh.discordipc.IPCClient;
 import com.jagrosh.discordipc.IPCListener;
 import com.jagrosh.discordipc.entities.User;
+import com.jagrosh.discordipc.entities.ActivityType;
 import com.jagrosh.discordipc.entities.DiscordBuild;
 import com.jagrosh.discordipc.entities.RichPresence;
 import com.jagrosh.discordipc.entities.pipe.PipeStatus;
 import com.jagrosh.discordipc.exceptions.NoDiscordClientException;
-import org.nokarin.nekoui.utils.GameUtils;
 
 public class DiscordRpc {
     public IPCClient rpc;
@@ -96,7 +95,7 @@ public class DiscordRpc {
             STATUS = DiscordStatus.Closed;
         } catch (Exception e) {
             Constants.LOG.error("NekoUI > Failed to connect to Discord RPC.");
-            Constants.LOG.printStackTrace(e, "Messages:", "Please enable verbose mode to view more details.");
+            Constants.LOG.printStackTrace(e, "RPC:", "Please enable verbose mode to view more details.");
             STATUS = DiscordStatus.Closed;
         }
     }

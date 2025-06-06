@@ -62,6 +62,7 @@ package org.nokarin.nekoui.core.ui.widget;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+
 import org.jetbrains.annotations.NotNull;
 
 public class AnimatedWidget extends AbstractWidget {

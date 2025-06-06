@@ -1,76 +1,74 @@
 ![NekoUI](https://github.com/sitcommunity/nekoui-download/blob/main/assets/nekoui.png)
 
-[![License](https://img.shields.io/badge/License-ARR-green)](https://github.com/SITCommunity/NekoUI-Download/blob/main/LICENSE)
-[![Issues](https://img.shields.io/github/issues/SITCommunity/nekoui-download)](https://github.com/SITCommunity/NekoUI-Download/issues)
-[![Release](https://img.shields.io/github/v/release/SITCommunity/nekoui-download)](https://github.com/SITCommunity/NekoUI-Download/releases)
-[![Github](https://img.shields.io/github/downloads/SITCommunity/nekoui-download/total)](https://github.com/SITCommunity/NekoUI-Download/releases)
-[![Modrinth](https://img.shields.io/modrinth/dt/EZpbRipP)](https://modrinth.com/mod/nekoui)
-[![CurseForge](https://img.shields.io/curseforge/dt/999428)](https://www.curseforge.com/minecraft/mc-mods/neko-ui)
-[![Visitor](https://api.visitorbadge.io/api/visitors?path=https%3A%2F%2Fgithub.com%2FSITCommunity%2Fnekoui-download&countColor=%2337d67a&style=flat)](https://github.com/SITCommunity/NekoUI-Download)
-[![Github Star](https://img.shields.io/github/stars/SITCommunity/nekoui-download)](https://github.com/SITCommunity/NekoUI-Download)
-[![Crowdin](https://badges.crowdin.net/nekoui/localized.svg)](https://crowdin.com/project/nekoui)
+<div align="center">
 
+[![Github](https://img.shields.io/github/downloads/strivo-dev/nekoui-download/total?logo=github&labelColor=grat&color=black)](https://github.strivo.xyz/nekoui-download/releases)
+[![Modrinth](https://img.shields.io/badge/dynamic/json?color=158000&label=downloads&prefix=+%20&query=downloads&url=https://api.modrinth.com/v2/project/EZpbRipP&logo=modrinth)](https://modrinth.com/mod/nekoui)
+[![CurseForge](https://cf.way2muchnoise.eu/full_999428_downloads.svg)](https://www.curseforge.com/minecraft/mc-mods/neko-ui)
+[![Enviroment](https://img.shields.io/badge/Enviroment-Client-purple)](https://modrinth.com/mod/nekoui)
+
+[![License](https://img.shields.io/badge/License-ARR-green)](https://github.strivo.xyz/nekoui-download/blob/main/LICENSE)
+[![Issues](https://img.shields.io/github/issues/SITCommunity/nekoui-download)](https://github.strivo.xyz/nekoui-download/issues)
+[![Release](https://img.shields.io/github/v/release/SITCommunity/nekoui-download)](https://github.strivo.xyz/nekoui-download/releases)
+[![Crowdin](https://badges.crowdin.net/nekoui/localized.svg)](https://crowdin.com/project/nekoui)
+[![Github Star](https://img.shields.io/github/stars/SITCommunity/nekoui-download)](https://github.strivo.xyz/nekoui-download)
+
+</div>
+
+NekoUI: Java Edition brings a customized user interface (CUI), and also Blue Archive background to Minecraft: Java Edition.
+****
 > [!NOTE]
-> this project is unaffiliated with developer of Blue Archive game: Nexon, NAT GAMES and Yostar.
+> This project is not affiliated with Nexon, NAT GAMES, or Yostar — the official developers of the Blue Archive game.
 
 > [!TIP]
-> For Others Translated Readme Check On [Here](https://github.com/SITCommunity/NekoUI-Download/tree/main/assets/readme)
-
-NekoUI: Java Edition Introduces Custom User Interface (CUI), Blue Archive Background in Minecraft: Java Edition
-
-# Assets List
-### Background List
-```
-- static
-- kotama
-- mika
-- mina
-- miyu
-- noa
-- reisa
-```
-
-# Preview On Menu Screen
-<img width="500px" height="auto" src="https://github.com/user-attachments/assets/67d0efac-3194-488c-9273-9e47d14f9d55" alt="nekoui">
-
+> Looking for translated README files? You can find them [here](https://github.strivo.xyz/nekoui-download/tree/main/assets/readme)
+****
 # Installation
-> First download the mod jar file from verified platfroms, also you can download it from their client:
-> - CurseForge: [NekoUI-CurseForge]
-> - Modrinth: [NekoUI-Modrinth]
->
-> or you can download it from Other NekoUI Official Platfroms:
-> - Github: [Github Release]
-> - Website: [Website]
+To get started, download the mod .jar file from one of the trusted platforms or official sources below.
 
-### How To Use The Mods
-> Copy the mod jar file into ".minecraft/mods" Folders.
->
-> Note: If you're using unofficial/modified Minecraft Launcher such as MultiMC, PrimsLauncher, etc. You can import/download it from The Launcher you have.
+### Trusted Platfroms
+> - [CurseForge]
+> - [Modrinth]
 
+### Official Sources
+> - [Github Release]
+> - [Website]
+****
+# How To Use
+> 1. Place the downloaded .jar file into your Minecraft mods folder:
+> 2. On Windows: C:\Users\<YourName>\AppData\Roaming\.minecraft\mods
+> 3. On Linux/macOS: ~/.minecraft/mods
+> 4. Make sure you’re running a compatible mod loader (Forge or Fabric).
+> 5. Launch the game, and NekoUI should be active!
 
-# Version List
-- [![1.21.1](https://img.shields.io/badge/1.21.1-progress-purple)](https://modrinth.com/mod/nekoui/versions?g=1.21.1)
-- [![1.20.4](https://img.shields.io/badge/1.20.4-unknown-red)](https://modrinth.com/mod/nekoui/versions?g=1.20.4)
-- [![1.20.3](https://img.shields.io/badge/1.20.3-unknown-red)](https://modrinth.com/mod/nekoui/versions?g=1.20.3)
-- [![1.20.2](https://img.shields.io/badge/1.20.2-unknown-red)](https://modrinth.com/mod/nekoui/versions?g=1.20.2)
-- [![1.20.1](https://img.shields.io/badge/1.20.1-alpha-orange)](https://modrinth.com/mod/nekoui/versions?g=1.20.1)
-- [![1.20](https://img.shields.io/badge/1.20-unknown-red)](https://modrinth.com/mod/nekoui/versions?g=1.20)
-
+### Using a custom launcher?
+> If you're using MultiMC, Prism Launcher, GDLauncher, or any custom launcher, simply add the mod to the instance's mods folder, or import it using the launcher’s built-in mod manager.
+****
+# Supported Versions
+| Minecraft Version | Status   | NekoUI Version    |
+|-------------------|----------|-------------------|
+| 1.21.1            | beta     | 1.0-beta+mc1.21.1 |
+| 1.21              | beta     | 1.0-beta+mc1.21.1 |
+| 1.20.1            | alpha    | 1.0-alpha         |
+****
 # Credits
-> All Staff & Contributor on NekoUI Java Edition / Han's Community
-> - nokarin (Mods Developers)
-> - Han's (Original Creators)
-> - AetherLumine (Contributor)
-
+> Huge thanks to everyone involved in making NekoUI possible:
+> - nokarin (Mods Developers, Code QC, UI Designer)
+> - Han's (Original Creator, Translator, UI Designer)
+> - AetherLumine (Translator)
+> - howtoscriptinpython (Translator for russian & ukraine)
+****
 # License
 ```
 This Project under All Rights Reserved
-> © NekoUI 2024 All Rights Reserved.
-> © 2019 - 2024 Strivo. All Rights Reserved.
-> Copyright (c) 2024 Han's Community.
+> © 2025 Han's Projects.
+> © NekoUI: Java Edition 2025 - All Rights Reserved.
+> © 2019-2025 Strivo Development - All Rights Reserved.
 ```
 
-[NekoUI-CurseForge]: https://www.curseforge.com/minecraft/mc-mods/neko-ui
-[NekoUI-Modrinth]: https://modrinth.com/mod/nekoui
-[Github Release]: https://discord.strivo.xyz/nekooui-download/releases
-[Website]: https://cyrateam.xyz/project/nekoui/download?platfrom=java
+**Check our roadmap and plans on [here](https://trello.com/b/mJA0DTKD)**
+
+[CurseForge]: https://www.curseforge.com/minecraft/mc-mods/neko-ui
+[Modrinth]: https://modrinth.com/mod/nekoui
+[Github Release]: https://github.strivo.xyz/nekoui-download/releases
+[Website]: https://strivo.xyz/project/nekoui/download

@@ -59,26 +59,28 @@
  */
 package org.nokarin.nekoui.core.ui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.Util;
-import net.minecraft.client.gui.screens.ConfirmLinkScreen;
-import net.minecraft.resources.ResourceLocation;
-import org.nokarin.nekoui.core.Constants;
+import org.nokarin.nekoui.core.background.Background;
+import org.nokarin.nekoui.core.background.BackgroundBuilder;
 import org.nokarin.nekoui.core.config.Config;
 import org.nokarin.nekoui.core.ui.button.TextButton;
 import org.nokarin.nekoui.core.ui.layout.ColumnLayout;
 import org.nokarin.nekoui.core.ui.layout.UIAnchor;
 import org.nokarin.nekoui.core.ui.widget.AnimatedWidget;
 
+import net.minecraft.Util;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import org.jetbrains.annotations.NotNull;
 
 public class AgreementPopupScreen extends Screen {
     private final Screen parent;
+    private static Background cachedBackground;
 
     public AgreementPopupScreen(Screen parent) {
         super(Component.literal("User Agreement"));
@@ -103,9 +105,12 @@ public class AgreementPopupScreen extends Screen {
 
     @Override
     public void renderBackground(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        RenderSystem.setShaderTexture(0, ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, Constants.Background.STATIC.getFramePaths()[0]));
+        ResourceLocation[] frames = BackgroundBuilder.getBackground().getFramePaths();
+        if (frames.length == 0) return;
+
+        RenderSystem.setShaderTexture(0, frames[0]);
         RenderSystem.setShaderColor(0.5F, 0.5F, 0.5F, 1.0F);
-        graphics.blit(ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, Constants.Background.STATIC.getFramePaths()[0]), 0, 0, 0, 0, width, height, width, height);
+        graphics.blit(frames[0], 0, 0, 0, 0, width, height, width, height);
 
         graphics.fillGradient(0, 0, width, height, 0xAA000000, 0xAA000000);
     }

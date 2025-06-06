@@ -65,7 +65,6 @@ import org.nokarin.nekoui.utils.*;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.gui.screens.Screen;
 
 import java.io.File;
@@ -77,8 +76,8 @@ public class Constants {
     // Mod Information
     public static final String MOD_NAME = "NekoUI";
     public static final String VERSION_ID = "v1.0";
-    public static final String VERSION_TYPE = "beta";
-    public static final String SUPPORT_MINECRAFT_VERSION = "1.21";
+    public static final String VERSION_TYPE = "beta2";
+    public static final String SUPPORT_MINECRAFT_VERSION = "1.21.1";
     public static final String MOD_ID = "nekoui";
     public static final String APP_ID = "nekoui";
     public static final String configDir = OSUtils.USER_DIR + File.separator + "config";
@@ -101,9 +100,6 @@ public class Constants {
 
     // Update URL
     public static final String UPDATE_JSON = "https://raw.githubusercontent.com/SITCommunity/NekoUI-Download/main/update.json";
-
-    // Test Update URL
-    // public static final String UPDATE_JSON = "https://raw.githubusercontent.com/SITCommunity/NekoUI-Download/refs/heads/main/update-test.json";
 
     public static final TranslationUtils TRANSLATOR = new TranslationUtils(
             MOD_ID, true
@@ -158,40 +154,6 @@ public class Constants {
 
     public static String getDefaultLanguage() {
         return DEFAULT_LANGUAGE;
-    }
-
-    public enum Background {
-        STATIC(createFramePaths("background/static/static", 1), false),
-        KOTAMA(createFramePaths("background/kotama/kotama", 68), true),
-        MIKA(createFramePaths("background/mika/mika", 98), true),
-        MINA(createFramePaths("background/mina/mina", 68), true),
-        MIYU(createFramePaths("background/miyu/miyu", 68), true),
-        NOA(createFramePaths("background/noa/noa", 66), true),
-        REISA(createFramePaths("background/reisa/reisa", 146), true);
-
-        private final String[] framePaths;
-        private final boolean external;
-
-        Background(String[] framePaths, boolean external) {
-            this.framePaths = framePaths;
-            this.external = external;
-        }
-
-        public String[] getFramePaths() {
-            return framePaths;
-        }
-
-        public boolean isExternal() {
-            return external;
-        }
-
-        private static String[] createFramePaths(String basePath, int frameCount) {
-            String[] paths = new String[frameCount];
-            for (int i = 1; i <= frameCount; i++) {
-                paths[i - 1] = basePath + i + ".png";
-            }
-            return paths;
-        }
     }
 
     public static boolean isDebugging() {

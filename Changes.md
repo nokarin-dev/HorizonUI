@@ -1,33 +1,50 @@
-# NekoUI Changes
+# NekoUI Changelog
 
-## Released Versions
+## Stable Release Versions
 ### --
 
 ## Beta Release Versions
-### v1.0-beta (--/--/2024)
-- [ UI ] Redesign Config UI
-- [ UI ] Redesign Menu Screen UI
-- [ UI ] Added Custom Play Screen
-- [ UPDATE ] Added Update Reminder & Updater
-- [ MUSIC ] Added BGM Blue Archive Character
-- [ BACKGROUND ] Background Didnt Load Same At Config
-- [ FONT ] Font Already Included In Mods On BETA Versions
-- [ RPC ] Added Discord Rich Presence
-- [ JAVA ] Required `Java 17` > `Java 21`
-- [ LOADER ] Currently NekoUI Already Support Quilt In Beta Version
-- [ OTHER ] NekoUI Not Using Architectury Again As Mod Implementation
-- [ OTHER ] Improvement
+### NekoUI 1.0-beta2+mc1.21.1 (05/06/2025)
+[ UI ]
+- Refreshed the Title Screen with a cleaner look
+- New custom design for the Config Screen
+
+[ CONFIG ]
+- Fixed an issue where the config screen didn't render correctly on NeoForge
 
 [ BACKGROUND ]
-```diff
-+ Reisa
-+ Mina
-+ Mika
-- Yuuka
-```
+- [ HANDLER ] Added support for animated backgrounds
+- [ CUSTOMIZABLE ] You can now use your own animated background!
+- [ OPTIMIZE ] Improved performance when rendering backgrounds
+- [ NOTE ] Animated backgrounds work via Resource Packs. You can download the official pack [here](https://github.com/strivo-dev/NekoUI-Resources/releases/tag/1.0)
+
+[ TRANSLATION ]
+- Added support for the Indonesian language
+
+[ DEPRECATED ]
+- Updated and fixed deprecated code
+
+### NekoUI 1.0-beta+mc1.21 (29/05/2025)
+[ UI ]
+- Customized Title Screen
+- Animated Widget
+
+[ MOD ]
+- [ NOTIFICATION ] Added Update Reminder & Updater
+- [ RPC ] Added Discord Rich Presence
+- [ LOADER ] Supported fabric & neoforged loaders
+- [ VERSION ] Supported Minecraft Version 1.21
+- [ CONFIG ] Fix config didn't saving correctly
+- [ CONFLICT ] Fix implementation conflict
+
+[ BACKGROUND ]
+- [ NOTE ] On this beta version only available static background
+
+[ OTHER ]
+- Improved Code Quality
 
 ## Alpha Release Versions
-### v1.0-beta (31/7/2024)
+### NEkoUI v1.0-beta (31/7/2024)
 - [ BACKGROUND ] Added Blue Archive Background (yuuka, noa, miyu, kotama)
 - [ CONFIG ] Switch Background On Mods Config
 - [ CONFIG ] Mods Config

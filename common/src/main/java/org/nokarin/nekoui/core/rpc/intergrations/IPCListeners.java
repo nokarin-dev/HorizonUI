@@ -60,7 +60,6 @@
 package org.nokarin.nekoui.core.rpc.intergrations;
 
 import static org.nokarin.nekoui.core.Constants.CLIENT_ID;
-
 import org.nokarin.nekoui.NekoUI;
 import org.nokarin.nekoui.impl.DiscordStatus;
 import org.nokarin.nekoui.core.Constants;

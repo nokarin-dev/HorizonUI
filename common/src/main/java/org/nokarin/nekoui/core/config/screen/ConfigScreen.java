@@ -59,60 +59,270 @@
  */
 package org.nokarin.nekoui.core.config.screen;
 
-import net.minecraft.client.Minecraft;
 import org.nokarin.nekoui.core.Constants;
+import org.nokarin.nekoui.core.config.Config;
+import org.nokarin.nekoui.core.ui.button.ImageButton;
+import org.nokarin.nekoui.core.ui.button.TextButton;
+import org.nokarin.nekoui.core.ui.widget.AnimatedWidget;
+import org.nokarin.nekoui.core.background.Background;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import org.jetbrains.annotations.NotNull;
-import org.nokarin.nekoui.core.ui.button.ImageButton;
-import org.nokarin.nekoui.core.ui.layout.UIAnchor;
-import org.nokarin.nekoui.core.ui.widget.AnimatedWidget;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ConfigScreen extends Screen {
+	private static final Minecraft client = Minecraft.getInstance();
 	private final Screen parent;
+	private int selectedBackgroundIndex = 0;
+	private List<String> animatedBackgrounds;
+	private static final int BUTTON_WIDTH = 200;
+	private static final int BUTTON_HEIGHT = 20;
+	private static final int PADDING = 10;
+	private static final float PREVIEW_WIDTH_RATIO = 0.4f;
+	private static final float PREVIEW_HEIGHT_RATIO = 0.4f;
+	private static final float SIDE_PREVIEW_SCALE = 0.7f;
+	private static final float CAROUSEL_RADIUS = 400f;
+	private static final float ROTATION_SPEED = 0.3f;
+	private float currentRotation = 0f;
+	private float targetRotation = 0f;
+	private final long startTime;
 
 	ResourceLocation BACK_ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/back_icon.png");
+	ResourceLocation NEXT_ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/next_icon.png");
+	ResourceLocation PREV_ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/prev_icon.png");
 
 	public ConfigScreen(Screen parent) {
-		super(Component.literal("Config Screen"));
+		super(Component.literal("Background Settings"));
 		this.parent = parent;
+		this.startTime = System.currentTimeMillis();
 	}
 
 	@Override
 	protected void init() {
-		final Minecraft client = Minecraft.getInstance();
-		int size = 16;
+		animatedBackgrounds = getAvailableAnimatedBackgrounds();
+		if (!animatedBackgrounds.contains("default")) {
+			animatedBackgrounds.addFirst("default");
+		}
 
-		int backX = UIAnchor.TOP_LEFT.resolveX(this.width, size);
-		int backY = UIAnchor.TOP_LEFT.resolveY(this.height, size);
-		this.addRenderableWidget(new AnimatedWidget(new ImageButton(backX, backY, size, size, BACK_ICON_TEXTURE, button -> {
-			client.setScreen(parent);
-		}, Component.translatable("nekoui.config.back")), AnimatedWidget.Direction.LEFT));
+		// Back button
+		int backSize = Math.min(16, height / 20);
+		this.addRenderableWidget(new AnimatedWidget(new ImageButton(PADDING, PADDING, backSize, backSize,
+				BACK_ICON_TEXTURE, button -> client.setScreen(parent),
+				Component.translatable("nekoui.config.back")), AnimatedWidget.Direction.LEFT));
+
+		// Calculate preview dimensions for navigation button positioning
+		int previewWidth = (int)(width * PREVIEW_WIDTH_RATIO);
+		int previewHeight = (int)(height * PREVIEW_HEIGHT_RATIO);
+		int centerX = this.width / 2;
+		int centerY = this.height / 2;
+
+		// Navigation buttons
+		int navButtonSize = Math.min(16, width / 15);
+
+		// Previous butto
+		this.addRenderableWidget(new AnimatedWidget(new ImageButton(
+				centerX - previewWidth/2 - navButtonSize - PADDING * 2,
+				centerY - navButtonSize/2,
+				navButtonSize, navButtonSize,
+				PREV_ICON_TEXTURE,
+				button -> switchBackground(-1),
+				Component.translatable("nekoui.config.prev")), AnimatedWidget.Direction.LEFT));
+
+		// Next button
+		this.addRenderableWidget(new AnimatedWidget(new ImageButton(
+				centerX + previewWidth/2 + PADDING * 2,
+				centerY - navButtonSize/2,
+				navButtonSize, navButtonSize,
+				NEXT_ICON_TEXTURE,
+				button -> switchBackground(1),
+				Component.translatable("nekoui.config.next")), AnimatedWidget.Direction.RIGHT));
+
+		// Apply button
+		int responsiveButtonWidth = Math.min(BUTTON_WIDTH, width - PADDING * 4);
+		this.addRenderableWidget(new TextButton(
+				width/2 - responsiveButtonWidth/2,
+				height - BUTTON_HEIGHT - PADDING * 2,
+				responsiveButtonWidth,
+				BUTTON_HEIGHT,
+				Component.translatable("nekoui.config.background.apply"),
+				button -> {
+					String selected = animatedBackgrounds.get(selectedBackgroundIndex);
+					Config.setBackground(selected);
+					Config.getInstance().save();
+					client.setScreen(parent);
+				},
+				TextButton.TextAlign.CENTER
+		));
+
+		// Initialize selected index based on current config
+		String currentBg = Config.getInstance().background;
+		selectedBackgroundIndex = Math.max(0, animatedBackgrounds.indexOf(currentBg));
+		targetRotation = selectedBackgroundIndex * (360f / Math.max(1, animatedBackgrounds.size()));
+		currentRotation = targetRotation;
+	}
+
+	private void switchBackground(int delta) {
+		if (animatedBackgrounds.isEmpty()) return;
+		selectedBackgroundIndex = (selectedBackgroundIndex + delta + animatedBackgrounds.size()) % animatedBackgrounds.size();
+		targetRotation = selectedBackgroundIndex * (360f / animatedBackgrounds.size());
+	}
+
+	private List<String> getAvailableAnimatedBackgrounds() {
+		List<String> validBackgrounds = new ArrayList<>();
+		String[] backgrounds = Background.getAvailableBackgrounds();
+
+		for (String name : backgrounds) {
+			ResourceLocation[] frames = Background.loadAnimatedFramePaths(name);
+			if (frames != null && frames.length > 0) {
+				validBackgrounds.add(name);
+			}
+		}
+
+		return validBackgrounds;
+	}
+
+	@Override
+	public boolean mouseClicked(double mouseX, double mouseY, int button) {
+		// Handle preview clicking
+		int centerX = this.width / 2;
+		int centerY = this.height / 2;
+
+		if (!animatedBackgrounds.isEmpty()) {
+			float angleStep = 360f / animatedBackgrounds.size();
+
+			for (int i = 0; i < animatedBackgrounds.size(); i++) {
+				float angle = (float) Math.toRadians(i * angleStep - currentRotation);
+				float x = centerX + (float) Math.sin(angle) * CAROUSEL_RADIUS;
+				float z = (float) Math.cos(angle) * CAROUSEL_RADIUS;
+				float scale = 0.5f + 0.5f * (z + CAROUSEL_RADIUS) / (2 * CAROUSEL_RADIUS);
+
+				if (z > 0) {
+					int previewWidth = (int)(width * PREVIEW_WIDTH_RATIO * scale);
+					int previewHeight = (int)(height * PREVIEW_HEIGHT_RATIO * scale);
+					int previewX = (int)x - previewWidth/2;
+					int previewY = centerY - previewHeight/2;
+
+					if (mouseX >= previewX && mouseX <= previewX + previewWidth &&
+							mouseY >= previewY && mouseY <= previewY + previewHeight) {
+						selectedBackgroundIndex = i;
+						targetRotation = i * angleStep;
+						return true;
+					}
+				}
+			}
+		}
+
+		return super.mouseClicked(mouseX, mouseY, button);
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+
+		// Smooth rotation animation
+		float rotationDiff = targetRotation - currentRotation;
+		if (Math.abs(rotationDiff) > 0.01f) {
+			currentRotation += rotationDiff * 0.15f;
+		}
 	}
 
 	@Override
 	public void renderBackground(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-		RenderSystem.setShaderTexture(0, ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, Constants.Background.STATIC.getFramePaths()[0]));
-		RenderSystem.setShaderColor(0.5F, 0.5F, 0.5F, 1.0F);
-		graphics.blit(ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, Constants.Background.STATIC.getFramePaths()[0]), 0, 0, 0, 0, width, height, width, height);
+		// Render dark overlay with gradient
+		graphics.fillGradient(0, 0, width, height, 0xDD000000, 0xEE000000);
 
-		graphics.fillGradient(0, 0, width, height, 0xAA000000, 0xAA000000);
+		if (animatedBackgrounds.isEmpty()) return;
+
+		int centerX = this.width / 2;
+		int centerY = this.height / 2;
+		float angleStep = 360f / animatedBackgrounds.size();
+
+		// Sort previews by Z for proper rendering order
+		List<PreviewItem> previewItems = new ArrayList<>();
+
+		for (int i = 0; i < animatedBackgrounds.size(); i++) {
+			float angle = (float) Math.toRadians(i * angleStep - currentRotation);
+			float x = centerX + (float) Math.sin(angle) * CAROUSEL_RADIUS;
+			float z = (float) Math.cos(angle) * CAROUSEL_RADIUS;
+
+			previewItems.add(new PreviewItem(i, x, z));
+		}
+
+		// Sort by Z (depth) for proper rendering
+		previewItems.sort((a, b) -> Float.compare(a.z, b.z));
+
+		// Render previews
+		for (PreviewItem item : previewItems) {
+			float scale = 0.5f + 0.5f * (item.z + CAROUSEL_RADIUS) / (2 * CAROUSEL_RADIUS);
+			int previewWidth = (int)(width * PREVIEW_WIDTH_RATIO * scale);
+			int previewHeight = (int)(height * PREVIEW_HEIGHT_RATIO * scale);
+			int previewX = (int)item.x - previewWidth/2;
+			int previewY = centerY - previewHeight/2;
+
+			// Draw preview frame
+			if (item.z > 0) {
+				String currentBg = animatedBackgrounds.get(item.index);
+				ResourceLocation[] frames = Background.loadAnimatedFramePaths(currentBg);
+
+				if (frames != null && frames.length > 0) {
+					// Calculate alpha based on Z position
+					float alpha = (item.z + CAROUSEL_RADIUS) / (2 * CAROUSEL_RADIUS);
+
+					// Draw border with animation
+					float time = (System.currentTimeMillis() - startTime) / 1000.0f;
+					int borderColor = 0xFF000000 | ((int)(Math.sin(time * 2) * 32 + 223) << 16)
+							| ((int)(Math.sin(time * 2 + 2) * 32 + 223) << 8)
+							| (int)(Math.sin(time * 2 + 4) * 32 + 223);
+
+					graphics.fill(previewX - 2, previewY - 2,
+							previewX + previewWidth + 2, previewY + previewHeight + 2,
+							borderColor);
+
+					// Draw preview background
+					graphics.fill(previewX, previewY,
+							previewX + previewWidth, previewY + previewHeight,
+							0xFF2C2C2C);
+
+					// Draw background preview
+					int frameIndex = (int)((System.currentTimeMillis() / 50) % frames.length);
+					ResourceLocation previewTexture = frames[frameIndex];
+					RenderSystem.setShaderTexture(0, previewTexture);
+					RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
+					graphics.blit(previewTexture, previewX, previewY, 0, 0,
+							previewWidth, previewHeight, previewWidth, previewHeight);
+					RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+
+					// Draw name if it's the selected preview
+					if (item.index == selectedBackgroundIndex) {
+                        int nameWidth = font.width(currentBg.toUpperCase());
+						graphics.drawString(font, currentBg.toUpperCase(),
+								previewX + (previewWidth - nameWidth) / 2,
+								previewY + previewHeight + 10,
+								0xFFFFFF);
+					}
+				}
+			}
+		}
+
+		// Draw title
+		String title = Component.translatable("nekoui.config.title").getString();
+		int titleWidth = font.width(title);
+		graphics.drawString(font, title, (width - titleWidth) / 2, PADDING * 2, 0xFFFFFF);
 	}
 
 	@Override
 	public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-		Minecraft client = Minecraft.getInstance();
-
 		this.renderBackground(graphics, mouseX, mouseY, partialTicks);
-
-		graphics.drawCenteredString(client.font, "COMING SOON ON STABLE VERSION", this.width / 2, this.height / 2, 0xFFFFFF);
-
 		super.render(graphics, mouseX, mouseY, partialTicks);
 	}
+
+	private record PreviewItem(int index, float x, float z) { }
 }

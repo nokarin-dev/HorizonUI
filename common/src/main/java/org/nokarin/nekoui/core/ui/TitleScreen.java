@@ -64,12 +64,11 @@ import org.nokarin.nekoui.core.background.BackgroundBuilder;
 import org.nokarin.nekoui.core.config.Config;
 import org.nokarin.nekoui.core.config.screen.ConfigScreen;
 import org.nokarin.nekoui.core.ui.button.ImageButton;
-import org.nokarin.nekoui.core.ui.button.TextButton;
+import org.nokarin.nekoui.core.ui.button.TextIconButton;
 import org.nokarin.nekoui.core.ui.layout.ColumnLayout;
 import org.nokarin.nekoui.core.ui.layout.UIAnchor;
 import org.nokarin.nekoui.core.ui.widget.AnimatedWidget;
-
-import com.mojang.realmsclient.RealmsMainScreen;
+import org.nokarin.nekoui.core.ui.widget.VersionInfoWidget;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
@@ -81,14 +80,20 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import org.jetbrains.annotations.NotNull;
+import com.mojang.realmsclient.RealmsMainScreen;
 
 import java.util.Objects;
 
 public class TitleScreen extends Screen {
     private long startTime = -1;
 
+    ResourceLocation VERSION_INFO_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/version_info.png");
+    ResourceLocation SINGLEPLAYER_ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/sword_icon.png");
+    ResourceLocation MULTIPLAYER_ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/signal_icon.png");
+    ResourceLocation OPTIONS_ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/settings_icon.png");
+    ResourceLocation REALMS_ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/realms_icon.png");
     ResourceLocation EXIT_ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/exit_icon.png");
-    ResourceLocation SETTINGS_ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/settings_icon.png");
+    ResourceLocation MODS_ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/cube_icon.png");
 
     public TitleScreen() {
         super(Component.literal("Title Screen"));
@@ -99,28 +104,40 @@ public class TitleScreen extends Screen {
         final Minecraft client = Minecraft.getInstance();
 
         if (!Config.hasAgreed()) {
-            this.minecraft.setScreen(new AgreementPopupScreen(this));
+            client.setScreen(new AgreementPopupScreen(this));
             return;
         }
 
-        ColumnLayout menuLayout = new ColumnLayout(UIAnchor.CENTER_LEFT, 6);
+        ColumnLayout menuLayout = new ColumnLayout(UIAnchor.CENTER_LEFT, 4);
+
+        menuLayout.add(new VersionInfoWidget(0, 0, 120, 50, VERSION_INFO_TEXTURE, 0.8f));
 
         // Text Button
-        menuLayout.add(new TextButton(0, 0, 120, 20, Component.translatable("nekoui.menu.singleplayer"), button -> {
+        menuLayout.add(new TextIconButton(0, 0, 120, 45, Component.translatable("nekoui.menu.play"), button -> {
             client.setScreen(new SelectWorldScreen(this));
-        }, TextButton.TextAlign.LEFT));
+        }, TextIconButton.TextAlign.LEFT, SINGLEPLAYER_ICON_TEXTURE, 1.8f, 35));
 
-        menuLayout.add(new TextButton(0, 0, 120, 20, Component.translatable("nekoui.menu.multiplayer"), button -> {
+        menuLayout.add(new TextIconButton(0, 0, 120, 20, Component.translatable("nekoui.menu.multiplayer"), button -> {
             client.setScreen(new JoinMultiplayerScreen(this));
-        }, TextButton.TextAlign.LEFT));
+        }, TextIconButton.TextAlign.LEFT, MULTIPLAYER_ICON_TEXTURE, 1f, 12));
 
-        menuLayout.add(new TextButton(0, 0, 120, 20, Component.translatable("nekoui.menu.options"), button -> {
+        menuLayout.add(new TextIconButton(0, 0, 120, 20, Component.translatable("nekoui.menu.options"), button -> {
             client.setScreen(new OptionsScreen(this, client.options));
-        }, TextButton.TextAlign.LEFT));
+        }, TextIconButton.TextAlign.LEFT, OPTIONS_ICON_TEXTURE, 1f, 12));
 
-        menuLayout.add(new TextButton(0, 0, 120, 20, Component.translatable("nekoui.menu.realms"), button -> {
+        menuLayout.add(new TextIconButton(0, 0, 120, 20, Component.translatable("nekoui.menu.realms"), button -> {
             client.setScreen(new RealmsMainScreen(this));
-        }, TextButton.TextAlign.LEFT));
+        }, TextIconButton.TextAlign.LEFT, REALMS_ICON_TEXTURE, 1f, 12));
+
+        menuLayout.add(new TextIconButton(0, 0, 120, 20, Component.translatable("nekoui.menu.mods"), button -> {
+            if(Objects.equals(Constants.GAME_LOADER, "fabric")) {
+                client.setScreen(new ConfigScreen(this));
+            } else {
+                if (Constants.MOD_SCREEN_SUPPLIER != null) {
+                    client.setScreen(Constants.MOD_SCREEN_SUPPLIER.getModListScreen(this));
+                }
+            }
+        }, TextIconButton.TextAlign.LEFT, MODS_ICON_TEXTURE, 1f, 12));
 
         for (var widget : menuLayout.build(this.width, this.height)) {
             AnimatedWidget animated = new AnimatedWidget(widget, AnimatedWidget.Direction.LEFT);
@@ -135,18 +152,6 @@ public class TitleScreen extends Screen {
             client.stop();
         }, Component.translatable("nekoui.menu.close")), AnimatedWidget.Direction.RIGHT));
 
-        int settingsX = UIAnchor.TOP_RIGHT.resolveX(this.width, size);
-        int settingsY = UIAnchor.TOP_RIGHT.resolveY(this.height, size);
-        this.addRenderableWidget(new AnimatedWidget(new ImageButton(settingsX - 25, settingsY, size, size, SETTINGS_ICON_TEXTURE, button -> {
-            if(Objects.equals(Constants.GAME_LOADER, "forge")) {
-                if (Constants.MOD_SCREEN_SUPPLIER != null) {
-                    client.setScreen(Constants.MOD_SCREEN_SUPPLIER.getModListScreen(this));
-                }
-            } else {
-                client.setScreen(new ConfigScreen(this));
-            }
-        }, Component.translatable("nekoui.menu.mods")), AnimatedWidget.Direction.TOP));
-
         if (minecraft != null && minecraft.level != null && !minecraft.getDebugOverlay().showDebugScreen()) {
             minecraft.getDebugOverlay().toggleOverlay();
         }
@@ -155,6 +160,17 @@ public class TitleScreen extends Screen {
     @Override
     public void renderBackground(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         BackgroundBuilder.renderBackground(graphics, this.width, this.height);
+
+        int gradientWidth = this.width / 3;
+        int height = this.height;
+
+        for (int x = 0; x < gradientWidth; x++) {
+            float progress = x / (float) gradientWidth;
+            int alpha = (int) ((1.0f - progress) * 200);
+            int color = (alpha << 24);
+
+            graphics.fill(x, 0, x + 1, height, color);
+        }
     }
 
     @Override
@@ -176,12 +192,11 @@ public class TitleScreen extends Screen {
         // Minecraft Version
         int mcVersionX = UIAnchor.BOTTOM_LEFT.resolveX(this.width, 10);
         int mcVersionY = UIAnchor.BOTTOM_LEFT.resolveY(this.height, 10);
-        graphics.drawString(client.font, "Minecraft " + Constants.MCVersion, mcVersionX, mcVersionY, whiteWithAlpha);
-
-        // NekoUI Versiona
-        int nekouiVersionX = UIAnchor.BOTTOM_RIGHT.resolveX(this.width, 130);
-        int nekouiVersionY = UIAnchor.BOTTOM_RIGHT.resolveY(this.height, 10);
-        graphics.drawString(client.font, "NekoUI " + Constants.VERSION_ID + "-" + Constants.VERSION_TYPE + "+mc" + Constants.MCVersion, nekouiVersionX, nekouiVersionY, whiteWithAlpha);
+        float scale = 0.75f;
+        graphics.pose().pushPose();
+        graphics.pose().scale(scale, scale, 1.0f);
+        graphics.drawString(client.font, "Minecraft " + Constants.MCVersion + " © Mojang AB", (int)(mcVersionX / scale), (int)(mcVersionY / scale), whiteWithAlpha);
+        graphics.pose().popPose();
 
         super.render(graphics, mouseX, mouseY, delta);
     }

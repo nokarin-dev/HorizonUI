@@ -60,32 +60,45 @@
 package org.nokarin.nekoui.core.background;
 
 import org.nokarin.nekoui.core.config.Config;
-import org.nokarin.nekoui.core.Constants.Background;
-
-import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.gui.GuiGraphics;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.TimerTask;
 import java.util.Timer;
 
 public class BackgroundBuilder extends TitleScreen {
-	public static Background selectedBackground = Config.getInstance().background;
+	public static String selectedBackground = Config.getInstance().background;
 	private static int currentFrame = 0;
 	private static final long FRAME_DURATION = 1000 / 20;
+	private static Background cachedBackground;
 
 	static {
+		selectBackground(selectedBackground);
 		startFrameTimer();
 	}
 
-	public static void selectBackground(@NotNull Background background) {
+	public static void selectBackground(@NotNull String background) {
 		selectedBackground = background;
 		currentFrame = 0;
+		cachedBackground = loadBackground(background);
 	}
+
+	private static Background loadBackground(String name) {
+		ResourceLocation[] frames = Background.loadAnimatedFramePaths(name);
+		if (frames != null && frames.length > 0) {
+			return new Background.AnimatedBackground(name, frames);
+		}
+		return new Background.DefaultBackground();
+	}
+
+	public static Background getBackground() {
+		return cachedBackground;
+    }
 
 	private static void startFrameTimer() {
 		Timer timer = new Timer();
@@ -98,7 +111,9 @@ public class BackgroundBuilder extends TitleScreen {
 	}
 
 	private static void updateFrame() {
-		currentFrame = (currentFrame + 1) % selectedBackground.getFramePaths().length;
+		if (cachedBackground != null && cachedBackground.isAnimated()) {
+			currentFrame = (currentFrame + 1) % cachedBackground.getFramePaths().length;
+		}
 	}
 
 	@Override
@@ -108,8 +123,13 @@ public class BackgroundBuilder extends TitleScreen {
 	}
 
 	public static void renderBackground(@NotNull GuiGraphics graphics, int width, int height) {
-		RenderSystem.setShaderTexture(0, ResourceLocation.fromNamespaceAndPath("nekoui", selectedBackground.getFramePaths()[currentFrame]));
+		if (cachedBackground == null) return;
+		ResourceLocation[] frames = cachedBackground.getFramePaths();
+		if (frames.length == 0) return;
+
+		// Render background image
+		RenderSystem.setShaderTexture(0, frames[currentFrame]);
 		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-		graphics.blit(ResourceLocation.fromNamespaceAndPath("nekoui", selectedBackground.getFramePaths()[currentFrame]), 0, 0, 0, 0, width, height, width, height);
+		graphics.blit(frames[currentFrame], 0, 0, 0, 0, width, height, width, height);
 	}
 }

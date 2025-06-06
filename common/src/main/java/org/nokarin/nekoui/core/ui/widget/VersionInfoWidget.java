@@ -57,56 +57,64 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.nokarin.nekoui.core.background.download;
+package org.nokarin.nekoui.core.ui.widget;
 
 import org.nokarin.nekoui.core.Constants;
 
-import java.io.BufferedInputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.util.HashMap;
-import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
-public class BackgroundDownloader {
-    private static final String BASE_URL = "https://raw.githubusercontent.com/SITCommunity/NekoUI-Assets/main/background/";
-    private static final File BACKGROUND_DIR = new File(System.getProperty("user.home") + "/.minecraft/nekoui/backgrounds/");
-    private static final Map<String, File> downloadedFiles = new HashMap<>();
+import org.jetbrains.annotations.NotNull;
 
-    public static File downloadBackground(String fileName) throws IOException {
-        if (!BACKGROUND_DIR.exists()) {
-            BACKGROUND_DIR.mkdirs();
-        }
+public class VersionInfoWidget extends AbstractWidget {
+    private final ResourceLocation texture;
+    private final float scale;
 
-        File file = new File(BACKGROUND_DIR, fileName);
-        if (file.exists()) {
-            downloadedFiles.put(fileName, file);
-            return file;
-        }
-
-        URL url = new URL(BASE_URL + fileName);
-        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-        connection.setRequestMethod("GET");
-
-        try (BufferedInputStream in = new BufferedInputStream(connection.getInputStream());
-             FileOutputStream out = new FileOutputStream(file)) {
-            byte[] buffer = new byte[1024];
-            int bytesRead;
-            while ((bytesRead = in.read(buffer, 0, 1024)) != -1) {
-                out.write(buffer, 0, bytesRead);
-            }
-        } catch (IOException e) {
-            Constants.LOG.error("Failed to download background: " + e.getMessage());
-            throw e;
-        }
-
-        downloadedFiles.put(fileName, file);
-        return file;
+    public VersionInfoWidget(int x, int y, int width, int height, ResourceLocation texture, float scale) {
+        super(x, y, width, height, Component.empty());
+        this.texture = texture;
+        this.scale = scale;
     }
 
-    public static File getFile(String fileName) {
-        return downloadedFiles.get(fileName);
+    @Override
+    public void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        Minecraft mc = Minecraft.getInstance();
+
+        // Draw texture
+        graphics.blit(texture, this.getX(), this.getY(), 0, 0, this.getWidth(), this.getHeight(), this.getWidth(), this.getHeight());
+
+        // Draw text on top (centered)
+        graphics.pose().pushPose();
+        graphics.pose().translate(this.getX(), this.getY(), 0);
+        graphics.pose().scale(scale, scale, 1.0f);
+
+        String nekouiT = "NekoUI: Java Edition";
+        String versionT = Constants.VERSION_ID + "-" + Constants.VERSION_TYPE + "+mc" + Constants.MCVersion;
+
+        int nekouiX = (int) ((this.getWidth() / 2.0f - mc.font.width(nekouiT) / 2.0f) / scale);
+        int nekouiY = (int) ((this.getHeight() / 2.0f - mc.font.lineHeight / 2.0f) / scale);
+
+        int versionX = (int) ((this.getWidth() / 2.0f - mc.font.width(versionT) / 2.0f) / scale);
+        int versionY = (int) ((this.getHeight() / 2.0f - mc.font.lineHeight / 2.0f) / scale);
+
+        graphics.drawString(mc.font, nekouiT, nekouiX - 8, nekouiY + 2, 0xFFFFFF);
+        graphics.drawString(mc.font, versionT, versionX - 7, versionY + 16, 0xFFFFFF);
+        graphics.pose().popPose();
     }
+
+    @Override
+    protected void updateWidgetNarration(@NotNull NarrationElementOutput narrationElementOutput) { }
+
+    @Override
+    public boolean mouseClicked(double d, double e, int i) {
+        return false;
+    }
+
+    @Override
+    public void playDownSound(@NotNull SoundManager soundManager) { }
 }
