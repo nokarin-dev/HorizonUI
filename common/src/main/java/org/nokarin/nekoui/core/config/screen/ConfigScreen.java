@@ -91,9 +91,7 @@ public class ConfigScreen extends Screen {
 	private static final int PADDING = 10;
 	private static final float PREVIEW_WIDTH_RATIO = 0.4f;
 	private static final float PREVIEW_HEIGHT_RATIO = 0.4f;
-	private static final float SIDE_PREVIEW_SCALE = 0.7f;
 	private static final float CAROUSEL_RADIUS = 400f;
-	private static final float ROTATION_SPEED = 0.3f;
 	private float currentRotation = 0f;
 	private float targetRotation = 0f;
 	private final long startTime;
@@ -123,7 +121,6 @@ public class ConfigScreen extends Screen {
 
 		// Calculate preview dimensions for navigation button positioning
 		int previewWidth = (int)(width * PREVIEW_WIDTH_RATIO);
-		int previewHeight = (int)(height * PREVIEW_HEIGHT_RATIO);
 		int centerX = this.width / 2;
 		int centerY = this.height / 2;
 

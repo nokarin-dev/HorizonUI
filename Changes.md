@@ -1,7 +1,7 @@
 # NekoUI Changelog
 
 ## Stable Release Versions
-### NekoUI 1.0-release+mc1.21.1 (--/--/2025)
+### NekoUI 1.0-release+mc1.21.1 (20/06/2025)
 [ UI ]
 - Widgets (including image buttons and text buttons) now animate out with a directional slide + fade-out effect when Clean Mode is enabled, and fade back in when toggled off.
 - Added a new button in the title screen that toggles Clean Mode, a minimal UI state that hides all main buttons and shows only the animated background.
@@ -73,9 +73,6 @@
 - [ CUSTOMIZABLE ] You can now use your own animated background!
 - [ OPTIMIZE ] Improved performance when rendering backgrounds
 - [ NOTE ] Animated backgrounds work via Resource Packs. You can download the official pack [here](https://github.com/strivo-dev/NekoUI-Resources/releases/tag/1.0)
-
-[ TRANSLATION ]
-- Added support for the Indonesian language
 
 [ DEPRECATED ]
 - Updated and fixed deprecated code

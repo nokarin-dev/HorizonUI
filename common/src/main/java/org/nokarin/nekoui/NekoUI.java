@@ -93,7 +93,7 @@ public final class NekoUI {
             Constants.UPDATE_JSON,
             Constants.VERSION_ID,
             Constants.VERSION_TYPE,
-            Constants.MCVersion
+            Constants.SUPPORT_MINECRAFT_VERSION
     );
 
     public NekoUI(final Runnable callback) {

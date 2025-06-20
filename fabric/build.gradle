@@ -89,8 +89,12 @@ unifiedPublishing {
 
         relations {
             depends {
-                curseforge = "fabric-api, modmenu"
-                modrinth = "fabric-api, modmenu"
+                curseforge = "fabric-api"
+                modrinth = "fabric-api"
+            }
+            depends {
+                curseforge = "modmenu"
+                modrinth = "modmenu"
             }
         }
 
