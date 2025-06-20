@@ -29,13 +29,20 @@ dependencies {
     neoForge "net.neoforged:neoforge:$project.neoforge_version"
 
     forgeRuntimeLibrary(implementation(include("net.lenni0451:Reflect:$project.reflect_version")))
-    forgeRuntimeLibrary(implementation(include("com.kohlschutter.junixsocket:junixsocket-common:$project.junix_vesion")))
-    forgeRuntimeLibrary(implementation(include("io.github.CDAGaming:DiscordIPC:$project.discord_ipc")))
-    forgeRuntimeLibrary(implementation(include('com.moandjiezana.toml:toml4j:0.7.2')))
+    forgeRuntimeLibrary(implementation(include("com.kohlschutter.junixsocket:junixsocket-common:$project.junixsocket_version")))
+    forgeRuntimeLibrary(implementation(include("com.kohlschutter.junixsocket:junixsocket-native-common:$project.junixsocket_version")))
+    forgeRuntimeLibrary(implementation(include("com.moandjiezana.toml:toml4j:$project.toml_version")))
 
-    forgeRuntimeLibrary(implementation(include("com.kohlschutter.junixsocket:junixsocket-common:2.10.1")))
-    forgeRuntimeLibrary(implementation(include("com.kohlschutter.junixsocket:junixsocket-native-common:2.10.1")))
-    forgeRuntimeLibrary(implementation(include("com.kohlschutter.junixsocket:junixsocket-native:2.10.1")))
+    // ImageIO Implementation
+    forgeRuntimeLibrary(implementation(include("com.twelvemonkeys.common:common-image:$project.imageio_version")))
+    forgeRuntimeLibrary(implementation(include("com.twelvemonkeys.common:common-io:$project.imageio_version")))
+    forgeRuntimeLibrary(implementation(include("com.twelvemonkeys.common:common-lang:$project.imageio_version")))
+    forgeRuntimeLibrary(implementation(include("com.twelvemonkeys.imageio:imageio-core:$project.imageio_version")))
+    forgeRuntimeLibrary(implementation(include("com.twelvemonkeys.imageio:imageio-metadata:$project.imageio_version")))
+    forgeRuntimeLibrary(implementation(include("com.twelvemonkeys.imageio:imageio-jpeg:$project.imageio_version")))
+
+    // DiscordRPC Implementation
+    forgeRuntimeLibrary(implementation(include("io.github.CDAGaming:DiscordIPC:$project.discord_ipc")))
 
     common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
     shadowCommon(project(path: ':common', configuration: 'transformProductionNeoForge')) { transitive = false }
@@ -44,7 +51,7 @@ dependencies {
 def replaceProperties = [
         'mod_id': project.property('mod_id'),
         'mod_name': project.property('mod_name'),
-        'version': "${project.property('version_id')}-${project.property('version_label')}2+mc${project.property('minecraft_version')}",
+        'version': "${project.property('version_id')}-${project.property('version_label')}+mc${project.property('minecraft_version')}",
         'mc_version': project.property('minecraft_version'),
         'forge_id': name,
         'fml_version_range': project.property('neofml_version_range'),
@@ -69,14 +76,14 @@ shadowJar {
 remapJar {
     inputFile.set shadowJar.archiveFile
     dependsOn shadowJar
-    archiveClassifier = project.name
-
-    from rootProject.file("LICENSE.md")
+    archiveClassifier = ""
+    archiveVersion = ""
+    from rootProject.file("LICENSE")
 }
 
 unifiedPublishing {
     project {
-        displayName.set "nekoui-v${project.version_id}-${version_label}2+mc${project.minecraft_version}"
+        displayName.set "nekoui-v${project.version_id}-${version_label}+mc${project.minecraft_version}"
         version = project.version
         releaseType.set project.version_label
         List<String> mcVersions = project.minecraft_supported_version.split(",")
@@ -97,7 +104,7 @@ unifiedPublishing {
             modrinth {
                 token = project.hasProperty("MODRINTH_TOKEN") ? project.property("MODRINTH_TOKEN") : System.getenv("MODRINTH_TOKEN")
                 id = project.modrinth_id
-                version = "$project.version_id-${project.version_label}2+mc$project.minecraft_version"
+                version = "$project.version_id-${project.version_label}+mc$project.minecraft_version"
             }
         }
     }

@@ -23,4 +23,4 @@ include 'fabric'
 include 'neoforge'
 include 'forge'
 
-rootProject.name = 'NekoUI'
+rootProject.name = 'nekoui'

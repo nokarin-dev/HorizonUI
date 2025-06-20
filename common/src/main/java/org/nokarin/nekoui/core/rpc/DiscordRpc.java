@@ -9,6 +9,7 @@
  *    - "Author" refers to nokarin.
  *    - "Project" refers to the NekoUI project, including all associated source code, assets, and documentation.
  *    - "You" or "Your" refers to any individual or legal entity exercising permissions granted by this license.
+ *    - "Background Assets" refers to visual background files (static or animated) used by the Project, whether bundled or provided separately via external resource packs.
  * <p>
  * 2. Grant of License:
  *    The Author grants You a personal, non-transferable, non-exclusive, revocable, limited license to use the Project strictly in accordance with the terms of this Agreement. You may use the Project for personal, non-commercial purposes only.
@@ -16,7 +17,7 @@
  * 3. Restrictions:
  *    You are explicitly restricted from all of the following:
  *    a. Selling, leasing, renting, licensing, sublicensing, distributing, or otherwise commercializing the Project or any derivative works thereof;
- *    b. Modifying, merging, adapting, translating, making derivative works of, or reverse engineering the Project;
+ *    b. Modifying, merging, adapting, translating, making derivative works of, or reverse engineering the Project, excluding Background Assets;
  *    c. Removing, altering, or obscuring any proprietary notices (including copyright or trademark notices) of the Author;
  *    d. Using the Project in any manner that could damage, disable, overburden, or impair the Project or interfere with any other party's use and enjoyment of the Project;
  *    e. Storing, archiving, or keeping copies of the Project, in part or in whole, beyond personal, non-commercial use as outlined above;
@@ -25,14 +26,14 @@
  * 4. Non-Commercial Use:
  *    The Project is provided for non-commercial use only. You are not allowed to use the Project, or any part thereof, for any commercial purpose or for any financial gain, except as permitted in Section 13.
  * <p>
- * 5. No Affiliation:
- *    The Project is not affiliated, associated, authorized, endorsed by, or in any way officially connected with Nexon, NAT GAMES, Yostar, or any of their subsidiaries or affiliates. The names Nexon, NAT GAMES, Yostar, as well as related names, marks, emblems, and images, are registered trademarks of their respective owners.
+ * 5. No Affiliation Disclaimer:
+ *    The Project is an independent creation and is not affiliated with, endorsed by, or associated with any third-party game, company, or brand. Any external assets (including custom backgrounds) created or used by users are the sole responsibility of their respective creators.
  * <p>
  * 6. Ownership:
  *    The Author retains all rights, title, and interest in and to the Project, including all intellectual property rights therein. This Agreement does not convey to You any rights of ownership in or related to the Project, but only a limited right of use as expressly set forth herein.
  * <p>
  * 7. Termination:
- *    This Agreement is effective until terminated. Your rights under this Agreement will terminate automatically without notice from the Author if You fail to comply with any term(s) of this Agreement. Upon termination, You must cease all use of the Project and destroy all copies, full or partial, of the Project.
+ *    This License remains in effect as long as You follow all terms stated herein. If You violate any part of this License — including but not limited to modifying or redistributing the Project without permission — Your right to use the Project will be considered terminated. You must then immediately stop using the Project and delete all copies in your possession. Continued use or public distribution of the Project after your rights have been terminated will be considered a violation of copyright law and may result in reporting or legal action. The Author reserves the right to take appropriate action if the License is violated.
  * <p>
  * 8. Disclaimer of Warranties:
  *    The Project is provided "AS IS" and "AS AVAILABLE" without warranty of any kind, either express or implied, including but not limited to the implied warranties of merchantability, fitness for a particular purpose, or non-infringement. The Author does not warrant that the Project will meet Your requirements, operate without interruption, or be free of errors.
@@ -59,7 +60,6 @@
  */
 package org.nokarin.nekoui.core.rpc;
 
-import static org.nokarin.nekoui.core.Constants.CLIENT_ID;
 import org.nokarin.nekoui.impl.DiscordStatus;
 import org.nokarin.nekoui.utils.GameUtils;
 import org.nokarin.nekoui.core.Constants;
@@ -73,6 +73,9 @@ import com.jagrosh.discordipc.entities.RichPresence;
 import com.jagrosh.discordipc.entities.pipe.PipeStatus;
 import com.jagrosh.discordipc.exceptions.NoDiscordClientException;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ServerData;
+
 public class DiscordRpc {
     public IPCClient rpc;
     public RichPresence currentPresence;
@@ -80,43 +83,172 @@ public class DiscordRpc {
     public String CURRENT_TITLE = "";
     public User CURRENT_USER;
 
+    // Cache for current game state to avoid unnecessary updates
+    private boolean wasInWorld = false;
+    private boolean wasMultiplayer = false;
+    private String lastServerIP = null;
+    private String lastGameState = "";
+    private long lastPresenceUpdate = 0;
+    private String lastDimensionKey = null;
+    private static final long PRESENCE_UPDATE_COOLDOWN = 1000;
+    private final long startTimestamp = System.currentTimeMillis() / 1000L;
+
     public void init(IPCListener listener) {
         try {
-            rpc = new IPCClient(Long.parseLong(CLIENT_ID));
+            rpc = new IPCClient(Long.parseLong(Constants.CLIENT_ID));
             rpc.setListener(listener);
             rpc.connect(DiscordBuild.ANY);
 
             STATUS = DiscordStatus.Connected;
-            Constants.LOG.info("NekoUI > Discord RPC connected.");
+            Constants.LOG.info(Constants.TRANSLATOR.translate("nekoui.rpc.connect"));
 
-            setupPresence("Playing on Minecraft " + Constants.MCVersion, "NekoUI " + Constants.VERSION_ID + "-" + Constants.VERSION_TYPE + "+mc" + Constants.SUPPORT_MINECRAFT_VERSION);
+            updatePresence();
         } catch (NoDiscordClientException ex) {
-            Constants.LOG.error("NekoUI > No Discord client detected.");
+            Constants.LOG.error(Constants.TRANSLATOR.translate("nekoui.rpc.error.client"));
             STATUS = DiscordStatus.Closed;
         } catch (Exception e) {
-            Constants.LOG.error("NekoUI > Failed to connect to Discord RPC.");
+            Constants.LOG.error(Constants.TRANSLATOR.translate("nekoui.rpc.error.connection"));
             Constants.LOG.printStackTrace(e, "RPC:", "Please enable verbose mode to view more details.");
             STATUS = DiscordStatus.Closed;
         }
     }
 
-    public void setupPresence(String state, String details) {
-        if (rpc != null && rpc.getStatus() == PipeStatus.CONNECTED) {
-            RichPresence.Builder builder = new RichPresence.Builder()
-                    .setState(state)
-                    .setDetails(details)
-                    .setActivityType(ActivityType.Playing)
-                    .setStartTimestamp(System.currentTimeMillis() / 1000L)
-                    .setLargeImage("nekoui", Constants.MOD_NAME)
-                    .setSmallImage("steve-face", GameUtils.getUsername());
+    public void updatePresence() {
+        if (rpc == null || rpc.getStatus() != PipeStatus.CONNECTED) {
+            Constants.LOG.warn(Constants.TRANSLATOR.translate("nekoui.rpc.error.update"));
+            return;
+        }
 
-            currentPresence = builder.build();
-            rpc.sendRichPresence(currentPresence);
-            CURRENT_TITLE = details;
+        long currentTime = System.currentTimeMillis();
+        String currentGameState = getCurrentGameState();
+        String smallImageKey = getSmallImageKey();
 
-            Constants.LOG.info("NekoUI > Presence sent to Discord.");
-        } else {
-            Constants.LOG.warn("NekoUI > Cannot send presence, not connected to Discord.");
+        // Only update if state changed or enough time has passed
+        if (currentGameState.equals(lastGameState) &&
+                (currentTime - lastPresenceUpdate) < PRESENCE_UPDATE_COOLDOWN) {
+            return;
+        }
+
+        // Checking current activity
+        String currentActivity;
+        if (smallImageKey.equals("steve-face")) {
+            currentActivity = GameUtils.getUsername();
+        } else currentActivity = smallImageKey;
+
+        String details = "NekoUI " + Constants.VERSION_ID + "-" + Constants.VERSION_TYPE + "+mc" + Constants.SUPPORT_MINECRAFT_VERSION;
+
+        currentPresence = new RichPresence.Builder()
+                .setState(currentGameState)
+                .setDetails(details)
+                .setActivityType(ActivityType.Playing)
+                .setStartTimestamp(startTimestamp)
+                .setLargeImage("nekoui", Constants.MOD_NAME)
+                .setSmallImage(smallImageKey.toLowerCase(), currentActivity)
+                .build();
+
+        rpc.sendRichPresence(currentPresence);
+        CURRENT_TITLE = details;
+        lastGameState = currentGameState;
+        lastPresenceUpdate = currentTime;
+    }
+
+    private String getCurrentGameState() {
+        Minecraft mc = GameUtils.getMinecraft();
+
+        if (mc.level == null) {
+            return "In Menu";
+        }
+
+        if (mc.hasSingleplayerServer() && mc.getSingleplayerServer() != null) {
+            // Single player world
+            String worldName = getWorldName();
+            if (worldName != null && !worldName.isEmpty()) {
+                return "Playing in " + worldName;
+            }
+            return "Playing Singleplayer";
+        } else if (mc.getCurrentServer() != null) {
+            // Multiplayer server
+            ServerData serverData = mc.getCurrentServer();
+            return "Playing on " + serverData.ip;
+        }
+
+        return "Playing Minecraft " + Constants.MCVersion;
+    }
+
+    private String getSmallImageKey() {
+        Minecraft mc = GameUtils.getMinecraft();
+        if (mc.level == null) {
+            return "steve-face"; // Default image key for menu
+        }
+
+        // Check the dimension the player is in
+        String dimensionKey = mc.level.dimension().location().toString();
+        return switch (dimensionKey) {
+            case "minecraft:overworld" -> "Overworld";
+            case "minecraft:the_nether" -> "Nether";
+            case "minecraft:the_end" -> "The-End";
+            default -> "steve-face";
+        };
+    }
+
+    private String getWorldName() {
+        try {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level != null && mc.hasSingleplayerServer()) {
+                if (mc.getSingleplayerServer() != null) {
+                    String worldName = mc.getSingleplayerServer().getWorldData().getLevelName();
+                    if (!worldName.trim().isEmpty()) {
+                        return worldName;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Constants.LOG.warn("Failed to get world name: {}", e.getMessage());
+        }
+        return null;
+    }
+
+    public void tick() {
+        if (!isConnected()) return;
+
+        Minecraft mc = GameUtils.getMinecraft();
+        boolean isInWorld = mc.level != null;
+        boolean isMultiplayer = mc.getCurrentServer() != null;
+        String currentServerIP = isMultiplayer ? mc.getCurrentServer().ip : null;
+        String currentDimensionKey = null;
+
+        boolean shouldUpdate = false;
+
+        if (wasInWorld != isInWorld) {
+            shouldUpdate = true;
+            wasInWorld = isInWorld;
+        }
+
+        if (isMultiplayer && (lastServerIP == null || !lastServerIP.equals(currentServerIP))) {
+            shouldUpdate = true;
+            lastServerIP = currentServerIP;
+        }
+
+        if (!isMultiplayer && wasMultiplayer) {
+            shouldUpdate = true;
+            lastServerIP = null;
+        }
+
+        if (wasMultiplayer != isMultiplayer) {
+            wasMultiplayer = isMultiplayer;
+        }
+
+        if (mc.level != null) {
+            currentDimensionKey = mc.level.dimension().location().toString();
+        }
+
+        if (lastDimensionKey == null || !lastDimensionKey.equals(currentDimensionKey)) {
+            lastDimensionKey = currentDimensionKey;
+            updatePresence();
+        }
+
+        if (shouldUpdate) {
+            updatePresence();
         }
     }
 
@@ -124,14 +256,15 @@ public class DiscordRpc {
         if (rpc != null) {
             try {
                 rpc.close();
-            } catch (Exception ignored) {}
+            } catch (Exception ignored) { }
         }
 
         STATUS = DiscordStatus.Closed;
         CURRENT_TITLE = "";
         CURRENT_USER = null;
+        lastGameState = "";
 
-        Constants.LOG.info("NekoUI > Discord RPC shut down.");
+        Constants.LOG.info(Constants.TRANSLATOR.translate("nekoui.rpc.close"));
     }
 
     public boolean isConnected() {

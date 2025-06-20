@@ -14,9 +14,19 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:$project.fabric_loader_version"
 
     implementation "net.lenni0451:Reflect:$project.reflect_version"
-    implementation "com.kohlschutter.junixsocket:junixsocket-common:$project.junix_vesion"
-    implementation 'com.moandjiezana.toml:toml4j:0.7.2'
+    implementation "com.kohlschutter.junixsocket:junixsocket-common:$project.junixsocket_version"
+    implementation "com.kohlschutter.junixsocket:junixsocket-native-common:$project.junixsocket_version"
+    implementation "com.moandjiezana.toml:toml4j:$project.toml_version"
 
+    // ImageIO Implementation
+    implementation "com.twelvemonkeys.common:common-image:$project.imageio_version"
+    implementation "com.twelvemonkeys.common:common-io:$project.imageio_version"
+    implementation "com.twelvemonkeys.common:common-lang:$project.imageio_version"
+    implementation "com.twelvemonkeys.imageio:imageio-core:$project.imageio_version"
+    implementation "com.twelvemonkeys.imageio:imageio-metadata:$project.imageio_version"
+    implementation "com.twelvemonkeys.imageio:imageio-jpeg:$project.imageio_version"
+
+    // DiscordRPC Implementation
     implementation "io.github.CDAGaming:DiscordIPC:$project.discord_ipc"
 }
 
@@ -33,7 +43,7 @@ shadowJar {
 remapJar {
     inputFile.set shadowJar.archiveFile
     dependsOn shadowJar
-    archiveClassifier.set project.name
-
-    from rootProject.file("LICENSE.md")
+    archiveClassifier = ""
+    archiveVersion = ""
+    from rootProject.file("LICENSE")
 }

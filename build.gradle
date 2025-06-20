@@ -36,7 +36,7 @@ allprojects {
                     'Timestamp'                   : System.currentTimeMillis(),
                     'Built-On-Java'               : "${System.getProperty('java.vm.version')} (${System.getProperty('java.vm.vendor')})",
                     'Built-On-Minecraft'	      : minecraft_version,
-                    "ModSide"                     : "CLIENT",
+                    "Enviroment"                  : "CLIENT",
                     "Main-Class"                  : "org.nokarin.nekoui.NekoUI",
             )
         }
@@ -45,6 +45,7 @@ allprojects {
     spotless {
         java {
             licenseHeaderFile rootProject.file('HEADER')
+
         }
     }
 }
@@ -60,7 +61,7 @@ subprojects {
     }
 
     base {
-        archivesName = "$project.mod_name-$project.version-${project.version_label}2+mc$project.minecraft_version-$project.name"
+        archivesName = "$project.mod_name-$project.version-${project.version_label}+mc$project.minecraft_version-$project.name"
     }
 
     repositories {

@@ -9,6 +9,7 @@
  *    - "Author" refers to nokarin.
  *    - "Project" refers to the NekoUI project, including all associated source code, assets, and documentation.
  *    - "You" or "Your" refers to any individual or legal entity exercising permissions granted by this license.
+ *    - "Background Assets" refers to visual background files (static or animated) used by the Project, whether bundled or provided separately via external resource packs.
  * <p>
  * 2. Grant of License:
  *    The Author grants You a personal, non-transferable, non-exclusive, revocable, limited license to use the Project strictly in accordance with the terms of this Agreement. You may use the Project for personal, non-commercial purposes only.
@@ -16,7 +17,7 @@
  * 3. Restrictions:
  *    You are explicitly restricted from all of the following:
  *    a. Selling, leasing, renting, licensing, sublicensing, distributing, or otherwise commercializing the Project or any derivative works thereof;
- *    b. Modifying, merging, adapting, translating, making derivative works of, or reverse engineering the Project;
+ *    b. Modifying, merging, adapting, translating, making derivative works of, or reverse engineering the Project, excluding Background Assets;
  *    c. Removing, altering, or obscuring any proprietary notices (including copyright or trademark notices) of the Author;
  *    d. Using the Project in any manner that could damage, disable, overburden, or impair the Project or interfere with any other party's use and enjoyment of the Project;
  *    e. Storing, archiving, or keeping copies of the Project, in part or in whole, beyond personal, non-commercial use as outlined above;
@@ -25,14 +26,14 @@
  * 4. Non-Commercial Use:
  *    The Project is provided for non-commercial use only. You are not allowed to use the Project, or any part thereof, for any commercial purpose or for any financial gain, except as permitted in Section 13.
  * <p>
- * 5. No Affiliation:
- *    The Project is not affiliated, associated, authorized, endorsed by, or in any way officially connected with Nexon, NAT GAMES, Yostar, or any of their subsidiaries or affiliates. The names Nexon, NAT GAMES, Yostar, as well as related names, marks, emblems, and images, are registered trademarks of their respective owners.
+ * 5. No Affiliation Disclaimer:
+ *    The Project is an independent creation and is not affiliated with, endorsed by, or associated with any third-party game, company, or brand. Any external assets (including custom backgrounds) created or used by users are the sole responsibility of their respective creators.
  * <p>
  * 6. Ownership:
  *    The Author retains all rights, title, and interest in and to the Project, including all intellectual property rights therein. This Agreement does not convey to You any rights of ownership in or related to the Project, but only a limited right of use as expressly set forth herein.
  * <p>
  * 7. Termination:
- *    This Agreement is effective until terminated. Your rights under this Agreement will terminate automatically without notice from the Author if You fail to comply with any term(s) of this Agreement. Upon termination, You must cease all use of the Project and destroy all copies, full or partial, of the Project.
+ *    This License remains in effect as long as You follow all terms stated herein. If You violate any part of this License — including but not limited to modifying or redistributing the Project without permission — Your right to use the Project will be considered terminated. You must then immediately stop using the Project and delete all copies in your possession. Continued use or public distribution of the Project after your rights have been terminated will be considered a violation of copyright law and may result in reporting or legal action. The Author reserves the right to take appropriate action if the License is violated.
  * <p>
  * 8. Disclaimer of Warranties:
  *    The Project is provided "AS IS" and "AS AVAILABLE" without warranty of any kind, either express or implied, including but not limited to the implied warranties of merchantability, fitness for a particular purpose, or non-infringement. The Author does not warrant that the Project will meet Your requirements, operate without interruption, or be free of errors.
@@ -59,7 +60,9 @@
  */
 package org.nokarin.nekoui.core.config.screen;
 
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import org.nokarin.nekoui.core.Constants;
+import org.nokarin.nekoui.core.background.cache.BackgroundCache;
 import org.nokarin.nekoui.core.config.Config;
 import org.nokarin.nekoui.core.ui.button.ImageButton;
 import org.nokarin.nekoui.core.ui.button.TextButton;
@@ -277,26 +280,42 @@ public class ConfigScreen extends Screen {
 					float alpha = (item.z + CAROUSEL_RADIUS) / (2 * CAROUSEL_RADIUS);
 
 					// Draw border with animation
-					float time = (System.currentTimeMillis() - startTime) / 1000.0f;
-					int borderColor = 0xFF000000 | ((int)(Math.sin(time * 2) * 32 + 223) << 16)
-							| ((int)(Math.sin(time * 2 + 2) * 32 + 223) << 8)
-							| (int)(Math.sin(time * 2 + 4) * 32 + 223);
+					if (item.index == selectedBackgroundIndex) {
+						float time = (System.currentTimeMillis() - startTime) / 1000.0f;
+						int borderColor = 0xFF000000 | ((int)(Math.sin(time * 2) * 32 + 223) << 16)
+								| ((int)(Math.sin(time * 2 + 2) * 32 + 223) << 8)
+								| (int)(Math.sin(time * 2 + 4) * 32 + 223);
 
-					graphics.fill(previewX - 2, previewY - 2,
-							previewX + previewWidth + 2, previewY + previewHeight + 2,
-							borderColor);
+						graphics.fill(previewX - 2, previewY - 2,
+								previewX + previewWidth + 2, previewY + previewHeight + 2,
+								borderColor);
+					} else {
+						// Draw neutral border
+						graphics.fill(previewX - 2, previewY - 2,
+								previewX + previewWidth + 2, previewY + previewHeight + 2,
+								0xFF222222);
+					}
 
 					// Draw preview background
 					graphics.fill(previewX, previewY,
 							previewX + previewWidth, previewY + previewHeight,
 							0xFF2C2C2C);
 
-					// Draw background preview
-					int frameIndex = (int)((System.currentTimeMillis() / 50) % frames.length);
-					ResourceLocation previewTexture = frames[frameIndex];
-					RenderSystem.setShaderTexture(0, previewTexture);
+					// Draw background preview frame
+					int frameIndex = (item.index == selectedBackgroundIndex)
+							? (int)((System.currentTimeMillis() / 50) % frames.length)
+							: 0;
+
+					ResourceLocation frameId = frames[frameIndex];
+					DynamicTexture texture = BackgroundCache.getOrLoad(frames[frameIndex]);
+					if (texture == null) return;
+
+					ResourceLocation registeredId = Minecraft.getInstance().getTextureManager()
+							.register("extension_bg/" + frameId.toString().replace(':', '_'), texture);
+
+					RenderSystem.setShaderTexture(0, registeredId);
 					RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
-					graphics.blit(previewTexture, previewX, previewY, 0, 0,
+					graphics.blit(registeredId, previewX, previewY, 0, 0,
 							previewWidth, previewHeight, previewWidth, previewHeight);
 					RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
@@ -313,7 +332,7 @@ public class ConfigScreen extends Screen {
 		}
 
 		// Draw title
-		String title = Component.translatable("nekoui.config.title").getString();
+		String title = Constants.TRANSLATOR.translate("nekoui.config.title");
 		int titleWidth = font.width(title);
 		graphics.drawString(font, title, (width - titleWidth) / 2, PADDING * 2, 0xFFFFFF);
 	}

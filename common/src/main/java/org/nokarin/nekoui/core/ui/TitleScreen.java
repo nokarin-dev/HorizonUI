@@ -9,6 +9,7 @@
  *    - "Author" refers to nokarin.
  *    - "Project" refers to the NekoUI project, including all associated source code, assets, and documentation.
  *    - "You" or "Your" refers to any individual or legal entity exercising permissions granted by this license.
+ *    - "Background Assets" refers to visual background files (static or animated) used by the Project, whether bundled or provided separately via external resource packs.
  * <p>
  * 2. Grant of License:
  *    The Author grants You a personal, non-transferable, non-exclusive, revocable, limited license to use the Project strictly in accordance with the terms of this Agreement. You may use the Project for personal, non-commercial purposes only.
@@ -16,7 +17,7 @@
  * 3. Restrictions:
  *    You are explicitly restricted from all of the following:
  *    a. Selling, leasing, renting, licensing, sublicensing, distributing, or otherwise commercializing the Project or any derivative works thereof;
- *    b. Modifying, merging, adapting, translating, making derivative works of, or reverse engineering the Project;
+ *    b. Modifying, merging, adapting, translating, making derivative works of, or reverse engineering the Project, excluding Background Assets;
  *    c. Removing, altering, or obscuring any proprietary notices (including copyright or trademark notices) of the Author;
  *    d. Using the Project in any manner that could damage, disable, overburden, or impair the Project or interfere with any other party's use and enjoyment of the Project;
  *    e. Storing, archiving, or keeping copies of the Project, in part or in whole, beyond personal, non-commercial use as outlined above;
@@ -25,14 +26,14 @@
  * 4. Non-Commercial Use:
  *    The Project is provided for non-commercial use only. You are not allowed to use the Project, or any part thereof, for any commercial purpose or for any financial gain, except as permitted in Section 13.
  * <p>
- * 5. No Affiliation:
- *    The Project is not affiliated, associated, authorized, endorsed by, or in any way officially connected with Nexon, NAT GAMES, Yostar, or any of their subsidiaries or affiliates. The names Nexon, NAT GAMES, Yostar, as well as related names, marks, emblems, and images, are registered trademarks of their respective owners.
+ * 5. No Affiliation Disclaimer:
+ *    The Project is an independent creation and is not affiliated with, endorsed by, or associated with any third-party game, company, or brand. Any external assets (including custom backgrounds) created or used by users are the sole responsibility of their respective creators.
  * <p>
  * 6. Ownership:
  *    The Author retains all rights, title, and interest in and to the Project, including all intellectual property rights therein. This Agreement does not convey to You any rights of ownership in or related to the Project, but only a limited right of use as expressly set forth herein.
  * <p>
  * 7. Termination:
- *    This Agreement is effective until terminated. Your rights under this Agreement will terminate automatically without notice from the Author if You fail to comply with any term(s) of this Agreement. Upon termination, You must cease all use of the Project and destroy all copies, full or partial, of the Project.
+ *    This License remains in effect as long as You follow all terms stated herein. If You violate any part of this License — including but not limited to modifying or redistributing the Project without permission — Your right to use the Project will be considered terminated. You must then immediately stop using the Project and delete all copies in your possession. Continued use or public distribution of the Project after your rights have been terminated will be considered a violation of copyright law and may result in reporting or legal action. The Author reserves the right to take appropriate action if the License is violated.
  * <p>
  * 8. Disclaimer of Warranties:
  *    The Project is provided "AS IS" and "AS AVAILABLE" without warranty of any kind, either express or implied, including but not limited to the implied warranties of merchantability, fitness for a particular purpose, or non-infringement. The Author does not warrant that the Project will meet Your requirements, operate without interruption, or be free of errors.
@@ -82,10 +83,14 @@ import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 import com.mojang.realmsclient.RealmsMainScreen;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 public class TitleScreen extends Screen {
     private long startTime = -1;
+    private boolean cleanMode = false;
+    private final List<AnimatedWidget> animatedWidgets = new ArrayList<>();
 
     ResourceLocation VERSION_INFO_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/version_info.png");
     ResourceLocation SINGLEPLAYER_ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/sword_icon.png");
@@ -94,6 +99,7 @@ public class TitleScreen extends Screen {
     ResourceLocation REALMS_ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/realms_icon.png");
     ResourceLocation EXIT_ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/exit_icon.png");
     ResourceLocation MODS_ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/cube_icon.png");
+    ResourceLocation CLEAN_ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/clean_icon.png");
 
     public TitleScreen() {
         super(Component.literal("Title Screen"));
@@ -102,14 +108,27 @@ public class TitleScreen extends Screen {
     @Override
     protected void init() {
         final Minecraft client = Minecraft.getInstance();
+        Minecraft.getInstance().getWindow().setTitle("NekoUI " + Constants.MCVersion);
 
         if (!Config.hasAgreed()) {
             client.setScreen(new AgreementPopupScreen(this));
             return;
         }
 
-        ColumnLayout menuLayout = new ColumnLayout(UIAnchor.CENTER_LEFT, 4);
+        // Clean Button
+        int cleanModeSize = 16;
+        int cleanX = UIAnchor.BOTTOM_RIGHT.resolveX(this.width, cleanModeSize);
+        int cleanY = UIAnchor.BOTTOM_RIGHT.resolveY(this.height, cleanModeSize);
 
+        AnimatedWidget cleanModeButton = new AnimatedWidget(new ImageButton(cleanX, cleanY, cleanModeSize, cleanModeSize, CLEAN_ICON_TEXTURE, button ->
+                toggleCleanMode(), Component.translatable("nekoui.menu.clean_mode")), AnimatedWidget.Direction.RIGHT);
+        this.addRenderableWidget(cleanModeButton);
+
+        if (cleanMode) {
+            return;
+        }
+
+        ColumnLayout menuLayout = new ColumnLayout(UIAnchor.CENTER_LEFT, 4);
         menuLayout.add(new VersionInfoWidget(0, 0, 120, 50, VERSION_INFO_TEXTURE, 0.8f));
 
         // Text Button
@@ -130,27 +149,26 @@ public class TitleScreen extends Screen {
         }, TextIconButton.TextAlign.LEFT, REALMS_ICON_TEXTURE, 1f, 12));
 
         menuLayout.add(new TextIconButton(0, 0, 120, 20, Component.translatable("nekoui.menu.mods"), button -> {
-            if(Objects.equals(Constants.GAME_LOADER, "fabric")) {
-                client.setScreen(new ConfigScreen(this));
-            } else {
-                if (Constants.MOD_SCREEN_SUPPLIER != null) {
-                    client.setScreen(Constants.MOD_SCREEN_SUPPLIER.getModListScreen(this));
-                }
+            if (Constants.MOD_SCREEN_SUPPLIER != null) {
+                client.setScreen(Constants.MOD_SCREEN_SUPPLIER.getModListScreen(this));
             }
         }, TextIconButton.TextAlign.LEFT, MODS_ICON_TEXTURE, 1f, 12));
 
         for (var widget : menuLayout.build(this.width, this.height)) {
             AnimatedWidget animated = new AnimatedWidget(widget, AnimatedWidget.Direction.LEFT);
             this.addRenderableWidget(animated);
+            animatedWidgets.add(animated);
         }
 
         // Icon Button
         int size = 16;
         int quitX = UIAnchor.TOP_RIGHT.resolveX(this.width, size);
         int quitY = UIAnchor.TOP_RIGHT.resolveY(this.height, size);
-        this.addRenderableWidget(new AnimatedWidget(new ImageButton(quitX, quitY, size, size, EXIT_ICON_TEXTURE, button -> {
+        AnimatedWidget quitButton = new AnimatedWidget(new ImageButton(quitX, quitY, size, size, EXIT_ICON_TEXTURE, button -> {
             client.stop();
-        }, Component.translatable("nekoui.menu.close")), AnimatedWidget.Direction.RIGHT));
+        }, Component.translatable("nekoui.menu.close")), AnimatedWidget.Direction.RIGHT);
+        this.addRenderableWidget(quitButton);
+        animatedWidgets.add(quitButton);
 
         if (minecraft != null && minecraft.level != null && !minecraft.getDebugOverlay().showDebugScreen()) {
             minecraft.getDebugOverlay().toggleOverlay();
@@ -186,18 +204,35 @@ public class TitleScreen extends Screen {
         long elapsed = System.currentTimeMillis() - startTime;
         int versionFadeAlpha = Math.min(255, (int) (elapsed / 4));
 
-        int alpha = versionFadeAlpha << 24;
-        int whiteWithAlpha = 0xFFFFFF | alpha;
-
         // Minecraft Version
         int mcVersionX = UIAnchor.BOTTOM_LEFT.resolveX(this.width, 10);
         int mcVersionY = UIAnchor.BOTTOM_LEFT.resolveY(this.height, 10);
         float scale = 0.75f;
-        graphics.pose().pushPose();
-        graphics.pose().scale(scale, scale, 1.0f);
-        graphics.drawString(client.font, "Minecraft " + Constants.MCVersion + " © Mojang AB", (int)(mcVersionX / scale), (int)(mcVersionY / scale), whiteWithAlpha);
-        graphics.pose().popPose();
+
+        if (!cleanMode || versionFadeAlpha > 0) {
+            int alpha = cleanMode ? (versionFadeAlpha) : 255;
+            int whiteWithAlpha = 0xFFFFFF | (alpha << 24);
+
+            graphics.pose().pushPose();
+            graphics.pose().scale(scale, scale, 1.0f);
+            graphics.drawString(client.font, (cleanMode ? "" : "Minecraft " + Constants.MCVersion + " © Mojang AB"),
+                    (int)(mcVersionX / scale), (int)(mcVersionY / scale), whiteWithAlpha);
+            graphics.pose().popPose();
+        }
 
         super.render(graphics, mouseX, mouseY, delta);
     }
+
+    private void toggleCleanMode() {
+        cleanMode = !cleanMode;
+
+        for (AnimatedWidget widget : animatedWidgets) {
+            if (cleanMode) {
+                widget.slideOut();
+            } else {
+                widget.slideIn();
+            }
+        }
+    }
+
 }

@@ -9,6 +9,7 @@
  *    - "Author" refers to nokarin.
  *    - "Project" refers to the NekoUI project, including all associated source code, assets, and documentation.
  *    - "You" or "Your" refers to any individual or legal entity exercising permissions granted by this license.
+ *    - "Background Assets" refers to visual background files (static or animated) used by the Project, whether bundled or provided separately via external resource packs.
  * <p>
  * 2. Grant of License:
  *    The Author grants You a personal, non-transferable, non-exclusive, revocable, limited license to use the Project strictly in accordance with the terms of this Agreement. You may use the Project for personal, non-commercial purposes only.
@@ -16,7 +17,7 @@
  * 3. Restrictions:
  *    You are explicitly restricted from all of the following:
  *    a. Selling, leasing, renting, licensing, sublicensing, distributing, or otherwise commercializing the Project or any derivative works thereof;
- *    b. Modifying, merging, adapting, translating, making derivative works of, or reverse engineering the Project;
+ *    b. Modifying, merging, adapting, translating, making derivative works of, or reverse engineering the Project, excluding Background Assets;
  *    c. Removing, altering, or obscuring any proprietary notices (including copyright or trademark notices) of the Author;
  *    d. Using the Project in any manner that could damage, disable, overburden, or impair the Project or interfere with any other party's use and enjoyment of the Project;
  *    e. Storing, archiving, or keeping copies of the Project, in part or in whole, beyond personal, non-commercial use as outlined above;
@@ -25,14 +26,14 @@
  * 4. Non-Commercial Use:
  *    The Project is provided for non-commercial use only. You are not allowed to use the Project, or any part thereof, for any commercial purpose or for any financial gain, except as permitted in Section 13.
  * <p>
- * 5. No Affiliation:
- *    The Project is not affiliated, associated, authorized, endorsed by, or in any way officially connected with Nexon, NAT GAMES, Yostar, or any of their subsidiaries or affiliates. The names Nexon, NAT GAMES, Yostar, as well as related names, marks, emblems, and images, are registered trademarks of their respective owners.
+ * 5. No Affiliation Disclaimer:
+ *    The Project is an independent creation and is not affiliated with, endorsed by, or associated with any third-party game, company, or brand. Any external assets (including custom backgrounds) created or used by users are the sole responsibility of their respective creators.
  * <p>
  * 6. Ownership:
  *    The Author retains all rights, title, and interest in and to the Project, including all intellectual property rights therein. This Agreement does not convey to You any rights of ownership in or related to the Project, but only a limited right of use as expressly set forth herein.
  * <p>
  * 7. Termination:
- *    This Agreement is effective until terminated. Your rights under this Agreement will terminate automatically without notice from the Author if You fail to comply with any term(s) of this Agreement. Upon termination, You must cease all use of the Project and destroy all copies, full or partial, of the Project.
+ *    This License remains in effect as long as You follow all terms stated herein. If You violate any part of this License — including but not limited to modifying or redistributing the Project without permission — Your right to use the Project will be considered terminated. You must then immediately stop using the Project and delete all copies in your possession. Continued use or public distribution of the Project after your rights have been terminated will be considered a violation of copyright law and may result in reporting or legal action. The Author reserves the right to take appropriate action if the License is violated.
  * <p>
  * 8. Disclaimer of Warranties:
  *    The Project is provided "AS IS" and "AS AVAILABLE" without warranty of any kind, either express or implied, including but not limited to the implied warranties of merchantability, fitness for a particular purpose, or non-infringement. The Author does not warrant that the Project will meet Your requirements, operate without interruption, or be free of errors.
@@ -59,13 +60,14 @@
  */
 package org.nokarin.nekoui.core.ui.button;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -75,6 +77,7 @@ public class ImageButton extends Button {
     private final int iconWidth;
     private final int iconHeight;
     private final List<Component> tooltip;
+    private float externalOpacity = 1.0f;
 
     public ImageButton(int x, int y, int width, int height, ResourceLocation texture, OnPress onClick, List<Component> tooltip) {
         super(x, y, width, height, Component.empty(), onClick, DEFAULT_NARRATION);
@@ -91,13 +94,19 @@ public class ImageButton extends Button {
     @Override
     protected void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         if(this.visible) {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, this.alpha);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, externalOpacity);
             RenderSystem.setShaderTexture(0, this.texture);
             graphics.blit(this.texture, this.getX(), this.getY(), 0, 0, this.width, this.height, this.iconWidth, this.iconHeight);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
             if (this.isHoveredOrFocused() && tooltip != null && !tooltip.isEmpty()) {
                 graphics.renderComponentTooltip(Minecraft.getInstance().font, tooltip, mouseX, mouseY);
             }
         }
     }
+
+    public void setExternalOpacity(float opacity) {
+        this.externalOpacity = opacity;
+    }
+
 }

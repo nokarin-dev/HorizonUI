@@ -9,6 +9,7 @@
  *    - "Author" refers to nokarin.
  *    - "Project" refers to the NekoUI project, including all associated source code, assets, and documentation.
  *    - "You" or "Your" refers to any individual or legal entity exercising permissions granted by this license.
+ *    - "Background Assets" refers to visual background files (static or animated) used by the Project, whether bundled or provided separately via external resource packs.
  * <p>
  * 2. Grant of License:
  *    The Author grants You a personal, non-transferable, non-exclusive, revocable, limited license to use the Project strictly in accordance with the terms of this Agreement. You may use the Project for personal, non-commercial purposes only.
@@ -16,7 +17,7 @@
  * 3. Restrictions:
  *    You are explicitly restricted from all of the following:
  *    a. Selling, leasing, renting, licensing, sublicensing, distributing, or otherwise commercializing the Project or any derivative works thereof;
- *    b. Modifying, merging, adapting, translating, making derivative works of, or reverse engineering the Project;
+ *    b. Modifying, merging, adapting, translating, making derivative works of, or reverse engineering the Project, excluding Background Assets;
  *    c. Removing, altering, or obscuring any proprietary notices (including copyright or trademark notices) of the Author;
  *    d. Using the Project in any manner that could damage, disable, overburden, or impair the Project or interfere with any other party's use and enjoyment of the Project;
  *    e. Storing, archiving, or keeping copies of the Project, in part or in whole, beyond personal, non-commercial use as outlined above;
@@ -25,14 +26,14 @@
  * 4. Non-Commercial Use:
  *    The Project is provided for non-commercial use only. You are not allowed to use the Project, or any part thereof, for any commercial purpose or for any financial gain, except as permitted in Section 13.
  * <p>
- * 5. No Affiliation:
- *    The Project is not affiliated, associated, authorized, endorsed by, or in any way officially connected with Nexon, NAT GAMES, Yostar, or any of their subsidiaries or affiliates. The names Nexon, NAT GAMES, Yostar, as well as related names, marks, emblems, and images, are registered trademarks of their respective owners.
+ * 5. No Affiliation Disclaimer:
+ *    The Project is an independent creation and is not affiliated with, endorsed by, or associated with any third-party game, company, or brand. Any external assets (including custom backgrounds) created or used by users are the sole responsibility of their respective creators.
  * <p>
  * 6. Ownership:
  *    The Author retains all rights, title, and interest in and to the Project, including all intellectual property rights therein. This Agreement does not convey to You any rights of ownership in or related to the Project, but only a limited right of use as expressly set forth herein.
  * <p>
  * 7. Termination:
- *    This Agreement is effective until terminated. Your rights under this Agreement will terminate automatically without notice from the Author if You fail to comply with any term(s) of this Agreement. Upon termination, You must cease all use of the Project and destroy all copies, full or partial, of the Project.
+ *    This License remains in effect as long as You follow all terms stated herein. If You violate any part of this License — including but not limited to modifying or redistributing the Project without permission — Your right to use the Project will be considered terminated. You must then immediately stop using the Project and delete all copies in your possession. Continued use or public distribution of the Project after your rights have been terminated will be considered a violation of copyright law and may result in reporting or legal action. The Author reserves the right to take appropriate action if the License is violated.
  * <p>
  * 8. Disclaimer of Warranties:
  *    The Project is provided "AS IS" and "AS AVAILABLE" without warranty of any kind, either express or implied, including but not limited to the implied warranties of merchantability, fitness for a particular purpose, or non-infringement. The Author does not warrant that the Project will meet Your requirements, operate without interruption, or be free of errors.
@@ -66,7 +67,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
-import java.net.URL;
+import java.net.URI;
 import java.net.URLConnection;
 import java.nio.charset.Charset;
 import java.util.stream.Collectors;
@@ -77,27 +78,27 @@ public class UrlUtils {
 	private static final int MAX_HTTP_REDIRECTS = Integer.getInteger("http.maxRedirects", 20);
 	private static final int HTTP_TIMEOUT_SECS = Integer.getInteger("http.timeoutSecs", 15);
 
-	public static InputStream getURLStream(final URL url) throws Exception {
+	public static InputStream getURLStream(final URI url) throws Exception {
 		if (OSUtils.JAVA_SPEC < 1.8f) {
 			System.setProperty("https.protocols", "TLSv1.2");
 		}
 
-		URL currentUrl = url;
+		URI currentUrl = url;
 		for (int redirects = 0; redirects < MAX_HTTP_REDIRECTS; redirects++) {
-			final URLConnection connection = url.openConnection();
+			final URLConnection connection = url.toURL().openConnection();
 			connection.addRequestProperty("Accept-Encoding", "gzip");
 			connection.addRequestProperty("User-Agent", USER_AGENT);
 			connection.setConnectTimeout(HTTP_TIMEOUT_SECS * 1000);
-			if (connection instanceof HttpURLConnection) {
-				final HttpURLConnection huc = (HttpURLConnection) connection;
-				huc.setInstanceFollowRedirects(false);
+			if (connection instanceof HttpURLConnection huc) {
+                huc.setInstanceFollowRedirects(false);
 				final int responseCode = huc.getResponseCode();
 				if (responseCode >= 300 && responseCode <= 399) {
 					final String loc = huc.getHeaderField("Location");
 					if (StringUtils.isNullOrEmpty(loc)) {
 						throw new IOException("Got a 3xx response code but Location header was null while trying to fetch " + url);
 					}
-					currentUrl = new URL(currentUrl, loc);
+					currentUrl = new URI(currentUrl.toString());
+					currentUrl.resolve(loc);
 					continue;
 				}
 			}
@@ -119,7 +120,7 @@ public class UrlUtils {
 		return response;
 	}
 
-	public static String getURLText(final URL url, final String encoding) throws Exception {
+	public static String getURLText(final URI url, final String encoding) throws Exception {
 		return readerToString(getURLReader(url, encoding));
 	}
 	public static String getURLText(final String url, final String encoding) throws Exception {
@@ -127,14 +128,14 @@ public class UrlUtils {
 	}
 
 	public static BufferedReader getURLReader(final String url, final String encoding) throws Exception {
-		return getURLReader(new URL(url), encoding);
+		return getURLReader(new URI(url), encoding);
 	}
 
-	public static BufferedReader getURLReader(final URL url, final String encoding) throws Exception {
+	public static BufferedReader getURLReader(final URI url, final String encoding) throws Exception {
 		return new BufferedReader(getURLStreamReader(url, encoding));
 	}
 
-	public static InputStreamReader getURLStreamReader(final URL url, final String encoding) throws Exception {
+	public static InputStreamReader getURLStreamReader(final URI url, final String encoding) throws Exception {
 		return new InputStreamReader(getURLStream(url), Charset.forName(encoding));
 	}
 }
