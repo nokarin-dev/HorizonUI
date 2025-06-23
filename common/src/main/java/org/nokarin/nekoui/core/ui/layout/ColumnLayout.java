@@ -80,11 +80,10 @@ public class ColumnLayout {
     }
 
     public List<AbstractWidget> build(int screenWidth, int screenHeight) {
-        int totalHeight = widgets.stream().mapToInt(w -> w.getHeight()).sum() + spacing * (widgets.size() - 1);
-        int baseX = Math.max(8, anchor.resolveX(screenWidth, widgets.get(0).getWidth()));
-        int baseY = anchor.resolveY(screenHeight, totalHeight);
+        int totalHeight = widgets.stream().mapToInt(AbstractWidget::getHeight).sum() + spacing * (widgets.size() - 1);
+        int baseX = Math.max(8, anchor.resolveX(screenWidth, widgets.getFirst().getWidth()));
 
-        int y = baseY;
+        int y = anchor.resolveY(screenHeight, totalHeight);
         for (AbstractWidget widget : widgets) {
             widget.setX(baseX);
             widget.setY(y);

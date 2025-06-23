@@ -62,23 +62,20 @@ package org.nokarin.nekoui.updater;
 
 import net.minecraft.client.Minecraft;
 import org.nokarin.nekoui.core.Constants;
+import org.nokarin.nekoui.updater.downloader.MavenJarDownloader;
 import org.nokarin.nekoui.utils.FileUtils;
 import org.nokarin.nekoui.utils.StringUtils;
 import org.nokarin.nekoui.utils.UrlUtils;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.Map;
 
 public class ModVersionChecker {
     private final String modID;
     private final String updateUrl;
-    private final String currentVersion;
     private final String currentGameVersion;
     private String targetLatestVersion;
     private String targetRecommendedVersion;
+    private final String normalizedCurrentVersion;
 
     public static UpdateState currentState = UpdateState.PENDING;
     public static String targetVersion;
@@ -88,7 +85,16 @@ public class ModVersionChecker {
         this.modID = modID;
         this.updateUrl = updateUrl;
         this.currentGameVersion = currentGameVersion;
-        this.currentVersion = currentVersion + "-" + versionLabel + "+mc" + currentGameVersion;
+        String currentVersionRaw = currentVersion + "-" + versionLabel + "+mc" + currentGameVersion;
+        this.normalizedCurrentVersion = normalizeVersion(currentVersionRaw);
+    }
+
+    private String normalizeVersion(String version) {
+        int plusIndex = version.indexOf('+');
+        if (plusIndex != -1) version = version.substring(0, plusIndex);
+        int dashIndex = version.indexOf('-');
+        if (dashIndex != -1) version = version.substring(0, dashIndex);
+        return version;
     }
 
     public void flushData() {
@@ -140,8 +146,16 @@ public class ModVersionChecker {
 
             logUpdateStatus();
             if(currentState == UpdateState.OUTDATED || currentState == UpdateState.BETA_OUTDATED) {
-                launchUpdateNotifier(targetVersion);
-            };
+                // Launch update notifier
+                MavenJarDownloader.downloadAndLaunch(
+                        "https://github.com/nokarin-dev/update-notifier/releases/download/v1.1/update-notifier.jar",
+                        "update-notifier-1.1.jar",
+                        targetVersion,
+                        Constants.GAME_LOADER,
+                        Constants.MCVersion,
+                        Minecraft.getInstance().gameDirectory.getAbsolutePath() + "/mods"
+                );
+            }
         } catch (Throwable ex) {
             Constants.LOG.error("Failed to check for updates", ex);
             currentState = UpdateState.FAILED;
@@ -153,13 +167,13 @@ public class ModVersionChecker {
     }
 
     private void handleUpdateState(VersionComparator comparator, String targetRecommendedVersion, String targetLatestVersion, boolean hasLatest) {
-        int diff = comparator.compare(targetRecommendedVersion, currentVersion);
+        int diff = comparator.compare(targetRecommendedVersion, normalizedCurrentVersion);
 
         if (diff == 0) {
             currentState = UpdateState.UP_TO_DATE;
         } else if (diff < 0) {
             currentState = UpdateState.AHEAD;
-            if (hasLatest && comparator.compare(currentVersion, targetLatestVersion) < 0) {
+            if (hasLatest && comparator.compare(normalizedCurrentVersion, targetLatestVersion) < 0) {
                 currentState = UpdateState.OUTDATED;
                 targetVersion = targetLatestVersion;
             }
@@ -170,7 +184,7 @@ public class ModVersionChecker {
     }
 
     private void handleBetaState(VersionComparator comparator, String targetLatestVersion) {
-        if (comparator.compare(currentVersion, targetLatestVersion) < 0) {
+        if (comparator.compare(normalizedCurrentVersion, targetLatestVersion) < 0) {
             currentState = UpdateState.BETA_OUTDATED;
         } else {
             currentState = UpdateState.BETA;
@@ -182,46 +196,13 @@ public class ModVersionChecker {
         if (currentState == UpdateState.OUTDATED) {
             Constants.LOG.warn(
                     "Current version: \"%s\" is \"%s\" | Latest version: \"%s\"",
-                    currentVersion, currentState.getDisplayName(), targetVersion
+                    normalizedCurrentVersion, currentState.getDisplayName(), targetVersion
             );
         } else {
             Constants.LOG.info(
                     "Current version: \"%s\" is \"%s\"",
-                    currentVersion, currentState.getDisplayName()
+                    normalizedCurrentVersion, currentState.getDisplayName()
             );
-        }
-    }
-
-    public static void launchUpdateNotifier(String version) {
-        try {
-            // Extract JAR from resources
-            InputStream in = ModVersionChecker.class.getResourceAsStream("/assets/nekoui/update-notifier.jar");
-            if (in == null) {
-                Constants.LOG.error("update-notifier.jar not found in resources.");
-                return;
-            }
-
-            File modsPath = Minecraft.getInstance().gameDirectory;
-
-            File tempJar = File.createTempFile("update-notifier", ".jar");
-            tempJar.deleteOnExit();
-
-            try (FileOutputStream out = new FileOutputStream(tempJar)) {
-                in.transferTo(out);
-            }
-
-            // Launch update notifier jar
-            new ProcessBuilder(
-                    "java",
-                    "-jar",
-                    tempJar.getAbsolutePath(),
-                    version,
-                    Constants.GAME_LOADER,
-                    Constants.MCVersion,
-                    modsPath + "/mods"
-            ).inheritIO().start();
-        } catch (IOException e) {
-            Constants.LOG.printStackTrace(e, "Update Notifier: ", "Failed to launch update notifier.");
         }
     }
 

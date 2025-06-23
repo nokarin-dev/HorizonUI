@@ -60,7 +60,6 @@
  */
 package org.nokarin.nekoui.core.config.screen;
 
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import org.nokarin.nekoui.core.Constants;
 import org.nokarin.nekoui.core.background.cache.BackgroundCache;
 import org.nokarin.nekoui.core.config.Config;
@@ -303,12 +302,8 @@ public class ConfigScreen extends Screen {
 							? (int)((System.currentTimeMillis() / 50) % frames.length)
 							: 0;
 
-					ResourceLocation frameId = frames[frameIndex];
-					DynamicTexture texture = BackgroundCache.getOrLoad(frames[frameIndex]);
-					if (texture == null) return;
-
-					ResourceLocation registeredId = Minecraft.getInstance().getTextureManager()
-							.register("extension_bg/" + frameId.toString().replace(':', '_'), texture);
+					ResourceLocation registeredId = BackgroundCache.registerTexture(frames[frameIndex]);
+					if (registeredId == null) return;
 
 					RenderSystem.setShaderTexture(0, registeredId);
 					RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);

@@ -60,8 +60,6 @@
  */
 package org.nokarin.nekoui.core.background;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import org.nokarin.nekoui.core.background.cache.BackgroundCache;
 import org.nokarin.nekoui.core.config.Config;
 
@@ -132,12 +130,8 @@ public class BackgroundBuilder extends TitleScreen {
 		ResourceLocation[] frames = cachedBackground.getFramePaths();
 		if (frames.length == 0) return;
 
-		ResourceLocation frameId = frames[currentFrame];
-		DynamicTexture texture = BackgroundCache.getOrLoad(frames[currentFrame]);
-		if (texture == null) return;
-
-		ResourceLocation registeredId = Minecraft.getInstance().getTextureManager()
-				.register("extension_bg/" + frameId.toString().replace(':', '_'), texture);
+		ResourceLocation registeredId = BackgroundCache.registerTexture(frames[currentFrame]);
+		if (registeredId == null) return;
 
 		// Render background image
 		RenderSystem.setShaderTexture(0, registeredId);

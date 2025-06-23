@@ -63,7 +63,6 @@ package org.nokarin.nekoui.core.ui;
 import org.nokarin.nekoui.core.Constants;
 import org.nokarin.nekoui.core.background.BackgroundBuilder;
 import org.nokarin.nekoui.core.config.Config;
-import org.nokarin.nekoui.core.config.screen.ConfigScreen;
 import org.nokarin.nekoui.core.ui.button.ImageButton;
 import org.nokarin.nekoui.core.ui.button.TextIconButton;
 import org.nokarin.nekoui.core.ui.layout.ColumnLayout;
@@ -85,11 +84,11 @@ import com.mojang.realmsclient.RealmsMainScreen;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public class TitleScreen extends Screen {
-    private long startTime = -1;
     private boolean cleanMode = false;
+    private float gradientProgress = 1.0f;
+    private float versionAlphaProgress = 1.0f;
     private final List<AnimatedWidget> animatedWidgets = new ArrayList<>();
 
     ResourceLocation VERSION_INFO_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/version_info.png");
@@ -123,10 +122,6 @@ public class TitleScreen extends Screen {
         AnimatedWidget cleanModeButton = new AnimatedWidget(new ImageButton(cleanX, cleanY, cleanModeSize, cleanModeSize, CLEAN_ICON_TEXTURE, button ->
                 toggleCleanMode(), Component.translatable("nekoui.menu.clean_mode")), AnimatedWidget.Direction.RIGHT);
         this.addRenderableWidget(cleanModeButton);
-
-        if (cleanMode) {
-            return;
-        }
 
         ColumnLayout menuLayout = new ColumnLayout(UIAnchor.CENTER_LEFT, 4);
         menuLayout.add(new VersionInfoWidget(0, 0, 120, 50, VERSION_INFO_TEXTURE, 0.8f));
@@ -170,6 +165,12 @@ public class TitleScreen extends Screen {
         this.addRenderableWidget(quitButton);
         animatedWidgets.add(quitButton);
 
+        if (cleanMode) {
+            for (AnimatedWidget widget : animatedWidgets) {
+                widget.slideOut();
+            }
+        }
+
         if (minecraft != null && minecraft.level != null && !minecraft.getDebugOverlay().showDebugScreen()) {
             minecraft.getDebugOverlay().toggleOverlay();
         }
@@ -178,44 +179,51 @@ public class TitleScreen extends Screen {
     @Override
     public void renderBackground(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         BackgroundBuilder.renderBackground(graphics, this.width, this.height);
+        float gradientSpeed = 0.1f;
+
+        if (cleanMode) {
+            gradientProgress = Math.max(0.0f, gradientProgress - gradientSpeed * delta);
+        } else {
+            gradientProgress = Math.min(1.0f, gradientProgress + gradientSpeed * delta);
+        }
 
         int gradientWidth = this.width / 3;
+        int visibleWidth = (int) (gradientWidth * gradientProgress);
         int height = this.height;
 
-        for (int x = 0; x < gradientWidth; x++) {
-            float progress = x / (float) gradientWidth;
-            int alpha = (int) ((1.0f - progress) * 200);
+        for (int x = 0; x < visibleWidth; x++) {
+            float alphaProgress = x / (float) gradientWidth;
+            int alpha = (int) ((1.0f - alphaProgress) * 200);
             int color = (alpha << 24);
-
             graphics.fill(x, 0, x + 1, height, color);
         }
     }
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        float alphaSpeed = 0.1f;
         final Minecraft client = Minecraft.getInstance();
 
         this.renderBackground(graphics, mouseX, mouseY, delta);
 
-        if (startTime == -1) {
-            startTime = System.currentTimeMillis();
+        if (cleanMode) {
+            versionAlphaProgress = Math.max(0.0f, versionAlphaProgress - alphaSpeed * delta);
+        } else {
+            versionAlphaProgress = Math.min(1.0f, versionAlphaProgress + alphaSpeed * delta);
         }
-
-        long elapsed = System.currentTimeMillis() - startTime;
-        int versionFadeAlpha = Math.min(255, (int) (elapsed / 4));
 
         // Minecraft Version
         int mcVersionX = UIAnchor.BOTTOM_LEFT.resolveX(this.width, 10);
         int mcVersionY = UIAnchor.BOTTOM_LEFT.resolveY(this.height, 10);
         float scale = 0.75f;
 
-        if (!cleanMode || versionFadeAlpha > 0) {
-            int alpha = cleanMode ? (versionFadeAlpha) : 255;
+        if (versionAlphaProgress > 0.0f) {
+            int alpha = (int)(versionAlphaProgress * 255);
             int whiteWithAlpha = 0xFFFFFF | (alpha << 24);
 
             graphics.pose().pushPose();
             graphics.pose().scale(scale, scale, 1.0f);
-            graphics.drawString(client.font, (cleanMode ? "" : "Minecraft " + Constants.MCVersion + " © Mojang AB"),
+            graphics.drawString(client.font, "Minecraft " + Constants.MCVersion + " © Mojang AB",
                     (int)(mcVersionX / scale), (int)(mcVersionY / scale), whiteWithAlpha);
             graphics.pose().popPose();
         }
@@ -234,5 +242,4 @@ public class TitleScreen extends Screen {
             }
         }
     }
-
 }

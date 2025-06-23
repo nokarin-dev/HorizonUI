@@ -82,8 +82,8 @@ public class GridLayout {
     }
 
     public List<AbstractWidget> build(int screenWidth, int screenHeight) {
-        int cellWidth = widgets.get(0).getWidth();
-        int cellHeight = widgets.get(0).getHeight();
+        int cellWidth = widgets.getFirst().getWidth();
+        int cellHeight = widgets.getFirst().getHeight();
 
         int rows = (int) Math.ceil((double) widgets.size() / columns);
         int totalWidth = columns * cellWidth + (columns - 1) * spacing;

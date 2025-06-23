@@ -1,3 +1,5 @@
+import groovy.json.JsonSlurper
+
 plugins {
     id 'dev.architectury.loom' version '1.10-SNAPSHOT' apply false
     id 'architectury-plugin' version '3.4-SNAPSHOT'
@@ -61,7 +63,7 @@ subprojects {
     }
 
     base {
-        archivesName = "$project.mod_name-$project.version-${project.version_label}+mc$project.minecraft_version-$project.name"
+        archivesName = "$project.mod_name-$project.version-${project.version_label}+mc$project.minecraft_version"
     }
 
     repositories {
@@ -85,6 +87,19 @@ subprojects {
     dependencies {
         minecraft "net.minecraft:minecraft:$project.minecraft_version"
         mappings loom.officialMojangMappings()
+    }
+
+    ext {
+        currentChangelog = {
+            def updateJsonFile = file("versions/update.json")
+            def updateJson = new JsonSlurper().parse(updateJsonFile)
+
+            def mcVersion = project.minecraft_version
+            def modVersion = "v$project.version"
+
+            def changelog = updateJson[mcVersion]?.getAt(modVersion)
+            return changelog ?: "No changelog available."
+        }.call()
     }
 
     java {

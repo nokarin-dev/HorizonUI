@@ -80,9 +80,9 @@ public class RowLayout {
     }
 
     public List<AbstractWidget> build(int screenWidth, int screenHeight) {
-        int totalWidth = widgets.stream().mapToInt(w -> w.getWidth()).sum() + spacing * (widgets.size() - 1);
+        int totalWidth = widgets.stream().mapToInt(AbstractWidget::getWidth).sum() + spacing * (widgets.size() - 1);
         int baseX = anchor.resolveX(screenWidth, totalWidth);
-        int baseY = anchor.resolveY(screenHeight, widgets.get(0).getHeight());
+        int baseY = anchor.resolveY(screenHeight, widgets.getFirst().getHeight());
 
         int x = baseX;
         for (AbstractWidget widget : widgets) {

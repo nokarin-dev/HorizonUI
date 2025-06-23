@@ -1,4 +1,4 @@
-![NekoUI](https://github.com/sitcommunity/nekoui-download/blob/main/assets/nekoui.png)
+![NekoUI](https://github.com/strivo-dev/nekoui-download/blob/main/assets/nekoui_banner.png)
 
 <div align="center">
 
@@ -8,20 +8,20 @@
 [![Enviroment](https://img.shields.io/badge/Enviroment-Client-purple)](https://modrinth.com/mod/nekoui)
 
 [![License](https://img.shields.io/badge/License-ARR-green)](https://github.strivo.xyz/nekoui-download/blob/main/LICENSE)
-[![Issues](https://img.shields.io/github/issues/SITCommunity/nekoui-download)](https://github.strivo.xyz/nekoui-download/issues)
-[![Release](https://img.shields.io/github/v/release/SITCommunity/nekoui-download)](https://github.strivo.xyz/nekoui-download/releases)
+[![Issues](https://img.shields.io/github/issues/strivo-dev/nekoui-download)](https://github.strivo.xyz/nekoui-download/issues)
+[![Release](https://img.shields.io/github/v/release/strivo-dev/nekoui-download)](https://github.strivo.xyz/nekoui-download/releases)
 [![Crowdin](https://badges.crowdin.net/nekoui/localized.svg)](https://crowdin.com/project/nekoui)
-[![Github Star](https://img.shields.io/github/stars/SITCommunity/nekoui-download)](https://github.strivo.xyz/nekoui-download)
+[![Github Star](https://img.shields.io/github/stars/strivo-dev/nekoui-download)](https://github.strivo.xyz/nekoui-download)
 
 </div>
 
 NekoUI: Java Edition brings a customized user interface (CUI), and Customizable background to Minecraft: Java Edition.
 ****
 > [!NOTE]
-> This project is not affiliated with Nexon, NAT GAMES, or Yostar — the official developers of the Blue Archive game.
+> This project is not affiliated with, endorsed by, or associated with any third-party game, company, or brand.
 
 > [!TIP]
-> Looking for translated README files? You can find them [here](https://github.strivo.xyz/nekoui-download/tree/main/assets/readme)
+> Looking for translated README files? You can find them [here](https://github.strivo.xyz/nekoui-download/tree/main/i18n/readme)
 ****
 # Installation
 To get started, download the mod .jar file from one of the trusted platforms or official sources below.
@@ -45,11 +45,10 @@ To get started, download the mod .jar file from one of the trusted platforms or 
 > If you're using MultiMC, Prism Launcher, GDLauncher, or any custom launcher, simply add the mod to the instance's mods folder, or import it using the launcher’s built-in mod manager.
 ****
 # Supported Versions
-| Minecraft Version | Status   | NekoUI Version    |
-|-------------------|----------|-------------------|
-| 1.21.1            | beta     | 1.0-beta+mc1.21.1 |
-| 1.21              | beta     | 1.0-beta+mc1.21.1 |
-| 1.20.1            | alpha    | 1.0-alpha         |
+| Minecraft Version | Status | NekoUI Version |
+|-------------------|--------|----------------|
+| 1.21.x            | stable | v1.0.1         |
+| 1.20.1            | alpha  | v1.0-alpha     |
 ****
 # Credits
 > Huge thanks to everyone involved in making NekoUI possible:

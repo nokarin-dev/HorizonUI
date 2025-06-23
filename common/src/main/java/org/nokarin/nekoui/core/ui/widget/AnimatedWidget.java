@@ -60,6 +60,7 @@
  */
 package org.nokarin.nekoui.core.ui.widget;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -130,9 +131,9 @@ public class AnimatedWidget extends AbstractWidget {
 
         graphics.pose().pushPose();
         graphics.pose().translate(offsetX, offsetY, 0);
-        graphics.setColor(1.0f, 1.0f, 1.0f, opacity);
+        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, opacity);
         inner.render(graphics, mouseX, mouseY, delta);
-        graphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
+        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
         graphics.pose().popPose();
     }
 

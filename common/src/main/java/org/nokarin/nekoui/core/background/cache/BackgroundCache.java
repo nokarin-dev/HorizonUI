@@ -63,58 +63,88 @@ package org.nokarin.nekoui.core.background.cache;
 import org.nokarin.nekoui.core.Constants;
 import org.nokarin.nekoui.utils.ImageUtils;
 
+import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class BackgroundCache {
-    private static final Map<ResourceLocation, DynamicTexture> cache = new HashMap<>();
+    private static final Map<ResourceLocation, DynamicTexture> textureCache = new HashMap<>();
     private static final Set<String> SUPPORTED_EXTENSIONS = Set.of("png", "jpg", "jpeg");
+    private static final ExecutorService preloadExecutor = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r);
+        t.setDaemon(true);
+        t.setName("BackgroundPreloader");
+        return t;
+    });
 
-    public static DynamicTexture getOrLoad(ResourceLocation location) {
-        if (!isSupportedFormat(location.getPath())) {
-            Constants.LOG.error("Unsupported image format for background: " + location.getPath());
+    public static ResourceLocation registerTexture(ResourceLocation originalLocation) {
+        if (!isSupportedFormat(originalLocation.getPath())) {
+            Constants.LOG.error("Unsupported image format: " + originalLocation);
             return null;
         }
 
-        if (cache.containsKey(location)) {
-            return cache.get(location);
+        if (textureCache.containsKey(originalLocation)) {
+            return buildRegisteredId(originalLocation);
         }
 
-        try (InputStream stream = Minecraft.getInstance().getResourceManager().getResource(location).orElseThrow().open()) {
-            DynamicTexture texture = new DynamicTexture(ImageUtils.loadNativeImage(stream, location.getPath()));
-            cache.put(location, texture);
-            return texture;
+        if (!RenderSystem.isOnRenderThread()) {
+            RenderSystem.recordRenderCall(() -> registerTexture(originalLocation));
+            return buildRegisteredId(originalLocation);
+        }
+
+        try {
+            Optional<Resource> optional = Minecraft.getInstance().getResourceManager().getResource(originalLocation);
+            if (optional.isEmpty()) return null;
+
+            try (InputStream stream = optional.get().open()) {
+                DynamicTexture texture = new DynamicTexture(ImageUtils.loadNativeImage(stream, originalLocation.getPath()));
+
+                ResourceLocation registeredId = buildRegisteredId(originalLocation);
+                Minecraft.getInstance().getTextureManager().register(registeredId, texture);
+                textureCache.put(originalLocation, texture);
+
+                return registeredId;
+            }
         } catch (Exception e) {
-            Constants.LOG.error("Failed to load background frame: " + location);
-            Constants.LOG.printStackTrace(e, "Background:", "Please enable verbose mode to view more details.");
+            Constants.LOG.error("Failed to load texture: " + originalLocation);
+            Constants.LOG.printStackTrace(e, "Background: ", "Verbose Info");
             return null;
         }
     }
 
     public static void preload(ResourceLocation[] locations) {
         for (ResourceLocation loc : locations) {
-            getOrLoad(loc);
+            preloadExecutor.submit(() -> registerTexture(loc));
         }
     }
 
     private static boolean isSupportedFormat(String path) {
-        String lowerPath = path.toLowerCase();
-        for (String ext : SUPPORTED_EXTENSIONS) {
-            if (lowerPath.endsWith(ext)) return true;
-        }
-        return false;
+        String lower = path.toLowerCase();
+        return SUPPORTED_EXTENSIONS.stream().anyMatch(lower::endsWith);
+    }
+
+    private static ResourceLocation buildRegisteredId(ResourceLocation original) {
+        return ResourceLocation.fromNamespaceAndPath(
+                Constants.MOD_ID,
+                "extension_bg/" + original.getNamespace() + "_" + original.getPath().replace('/', '_')
+        );
     }
 
     public static void clear() {
-        for (DynamicTexture tex : cache.values()) {
+        for (DynamicTexture tex : textureCache.values()) {
             tex.close();
         }
-        cache.clear();
+        textureCache.clear();
     }
 }

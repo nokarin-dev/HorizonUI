@@ -129,7 +129,7 @@ public abstract class LoggingImpl {
 
 	public void debugInfo(final String logMessage, Object... logArguments) {
 		if (isDebugMode()) {
-			info("[  NEKOUI ] - [DEBUG] " + logMessage, logArguments);
+			info("[ NEKOUI ] - [DEBUG] " + logMessage, logArguments);
 		}
 	}
 
@@ -171,9 +171,15 @@ public abstract class LoggingImpl {
 
 	public String parse(final String message, Object... args) {
 		final String prefix = appendName ? (loggerName + ": ") : "";
-		return prefix + StringUtils.normalize(
-				String.format(message, args)
-		);
+		if (args == null || args.length == 0) {
+			return prefix + StringUtils.normalize(message);
+		}
+
+		try {
+			return prefix + StringUtils.normalize(String.format(message, args));
+		} catch (Exception e) {
+			return prefix + "[Log Format Error] " + message;
+		}
 	}
 
 	public void printStackTrace(final Throwable ex, final boolean showLogging, final String prefix, final String verbosePrefix, final Appendable... outputs) {

@@ -131,7 +131,7 @@ public class DiscordRpc {
 
         // Checking current activity
         String currentActivity;
-        if (smallImageKey.equals("steve-face")) {
+        if (smallImageKey.equals("minecraft")) {
             currentActivity = GameUtils.getUsername();
         } else currentActivity = smallImageKey;
 
@@ -142,7 +142,7 @@ public class DiscordRpc {
                 .setDetails(details)
                 .setActivityType(ActivityType.Playing)
                 .setStartTimestamp(startTimestamp)
-                .setLargeImage("nekoui", Constants.MOD_NAME)
+                .setLargeImage("nekoui", "NekoUI")
                 .setSmallImage(smallImageKey.toLowerCase(), currentActivity)
                 .build();
 
@@ -178,7 +178,7 @@ public class DiscordRpc {
     private String getSmallImageKey() {
         Minecraft mc = GameUtils.getMinecraft();
         if (mc.level == null) {
-            return "steve-face"; // Default image key for menu
+            return "minecraft"; // Default image key for menu
         }
 
         // Check the dimension the player is in
@@ -187,7 +187,7 @@ public class DiscordRpc {
             case "minecraft:overworld" -> "Overworld";
             case "minecraft:the_nether" -> "Nether";
             case "minecraft:the_end" -> "The-End";
-            default -> "steve-face";
+            default -> "minecraft";
         };
     }
 

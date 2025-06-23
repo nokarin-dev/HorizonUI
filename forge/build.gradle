@@ -51,7 +51,7 @@ dependencies {
 def replaceProperties = [
         'mod_id': project.property('mod_id'),
         'mod_name': project.property('mod_name'),
-        'version': "${project.property('version_id')}-${project.property('version_label')}+mc${project.property('minecraft_version')}",
+        'version': "${project.property('version_id')}-${project.property('version_label')}",
         'mc_version': project.property('minecraft_version'),
         'forge_id': name,
         'fml_version_range': project.property('fml_version_range'),
@@ -87,8 +87,9 @@ remapJar {
 
 unifiedPublishing {
     project {
-        displayName.set "nekoui-v${project.version_id}-${version_label}+mc${project.minecraft_version}"
+        displayName.set "NekoUI v${project.version_id} (Forge $project.minecraft_version)"
         version = project.version
+        changelog = currentChangelog
         releaseType.set project.version_label
         List<String> mcVersions = project.minecraft_supported_version.split(",")
         gameVersions.set mcVersions
@@ -108,7 +109,7 @@ unifiedPublishing {
             modrinth {
                 token = project.hasProperty("MODRINTH_TOKEN") ? project.property("MODRINTH_TOKEN") : System.getenv("MODRINTH_TOKEN")
                 id = project.modrinth_id
-                version = "$project.version_id-${project.version_label}+mc$project.minecraft_version"
+                version = "v$project.version_id-forge"
             }
         }
     }

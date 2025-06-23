@@ -108,5 +108,4 @@ public class ImageButton extends Button {
     public void setExternalOpacity(float opacity) {
         this.externalOpacity = opacity;
     }
-
 }
