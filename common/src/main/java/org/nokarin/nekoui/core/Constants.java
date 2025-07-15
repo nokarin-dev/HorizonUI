@@ -75,7 +75,7 @@ import java.util.function.Supplier;
 public class Constants {
     // Mod Information
     public static final String MOD_NAME = "NekoUI";
-    public static final String VERSION_ID = "v1.0.1";
+    public static final String VERSION_ID = "v1.0.2";
     public static final String VERSION_TYPE = "release";
     public static final String SUPPORT_MINECRAFT_VERSION = "1.21.1";
     public static final String MOD_ID = "nekoui";
@@ -93,6 +93,7 @@ public class Constants {
     public static String GAME_LOADER = null;
     public static boolean IS_GAME_CLOSING = false;
     public static final LoggingImpl LOG = new ApacheLogger(MOD_ID);
+    public static final LoggingImpl UPDATE_LOG = new ApacheLogger(MOD_ID + "/UpdateChecker");
     public static Supplier<Integer> MOD_COUNT_SUPPLIER = null;
     public static ModScreenSupplier MOD_SCREEN_SUPPLIER = null;
 

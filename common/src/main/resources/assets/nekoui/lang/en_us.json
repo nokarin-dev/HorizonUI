@@ -13,6 +13,9 @@
   "nekoui.config.next": "Next",
   "nekoui.config.title": "Background Selection",
   "nekoui.config.background.apply": "Apply Background",
+  "nekoui.config.low.quality.mode": "Low Quality Mode: ",
+  "nekoui.config.low.quality.mode.enable": "ON",
+  "nekoui.config.low.quality.mode.disable": "OFF",
 
   "nekoui.rpc.connect": "Discord RPC connected.",
   "nekoui.rpc.loaded": "Loaded Discord RPC (Logged in as %2$s)",

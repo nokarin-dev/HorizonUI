@@ -29,6 +29,9 @@
       "org.nokarin.nekoui.fabric.impl.ModMenu"
     ]
   },
+  "mixins": [
+    "nekoui.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=${loader_version_range}",
     "minecraft": "${game_version_range}",

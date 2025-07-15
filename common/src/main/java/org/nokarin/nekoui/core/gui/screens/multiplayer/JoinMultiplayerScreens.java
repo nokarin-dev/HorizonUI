@@ -58,39 +58,30 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.nokarin.nekoui.core.ui.layout;
+package org.nokarin.nekoui.core.gui.screens.multiplayer;
 
-import net.minecraft.client.gui.components.AbstractWidget;
+import org.nokarin.nekoui.core.config.Config;
+import org.nokarin.nekoui.core.background.Background;
 
-import java.util.ArrayList;
-import java.util.List;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.resources.ResourceLocation;
 
-public class RowLayout {
-    private final List<AbstractWidget> widgets = new ArrayList<>();
-    private final int spacing;
-    private final UIAnchor anchor;
+import com.mojang.blaze3d.systems.RenderSystem;
+import org.jetbrains.annotations.NotNull;
 
-    public RowLayout(UIAnchor anchor, int spacing) {
-        this.anchor = anchor;
-        this.spacing = spacing;
+// Soon
+public class JoinMultiplayerScreens extends JoinMultiplayerScreen {
+    public JoinMultiplayerScreens(Screen screen) {
+        super(screen);
     }
 
-    public void add(AbstractWidget widget) {
-        widgets.add(widget);
-    }
+    public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        ResourceLocation[] frames = Background.loadAnimatedFramePaths(Config.getInstance().getBackground());
 
-    public List<AbstractWidget> build(int screenWidth, int screenHeight) {
-        int totalWidth = widgets.stream().mapToInt(AbstractWidget::getWidth).sum() + spacing * (widgets.size() - 1);
-        int baseX = anchor.resolveX(screenWidth, totalWidth);
-        int baseY = anchor.resolveY(screenHeight, widgets.getFirst().getHeight());
-
-        int x = baseX;
-        for (AbstractWidget widget : widgets) {
-            widget.setX(x);
-            widget.setY(baseY);
-            x += widget.getWidth() + spacing;
-        }
-
-        return widgets;
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, frames[0]);
+        graphics.blit(frames[0], 0, 0, 0, 0, width, height, width, height);
     }
 }

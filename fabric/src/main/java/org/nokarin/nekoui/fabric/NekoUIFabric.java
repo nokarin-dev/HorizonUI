@@ -95,7 +95,7 @@ public final class NekoUIFabric implements ClientModInitializer {
 
     public void onScreenOpen(Minecraft client, Screen screen, int scaledWidth, int scaledHeight) {
         if(screen instanceof TitleScreen) {
-            client.setScreen(new org.nokarin.nekoui.core.ui.TitleScreen());
+            client.setScreen(new org.nokarin.nekoui.core.gui.screens.TitleScreen());
         }
     }
 }

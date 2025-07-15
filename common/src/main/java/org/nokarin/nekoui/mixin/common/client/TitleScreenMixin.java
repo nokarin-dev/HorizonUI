@@ -58,54 +58,26 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.nokarin.nekoui.core.ui.button;
+package org.nokarin.nekoui.mixin.common.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import org.nokarin.nekoui.core.background.BackgroundBuilder;
+import org.nokarin.nekoui.core.gui.screens.TitleScreen;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 
-import org.jetbrains.annotations.NotNull;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.List;
-
-public class ImageButton extends Button {
-    private final ResourceLocation texture;
-    private final int iconWidth;
-    private final int iconHeight;
-    private final List<Component> tooltip;
-    private float externalOpacity = 1.0f;
-
-    public ImageButton(int x, int y, int width, int height, ResourceLocation texture, OnPress onClick, List<Component> tooltip) {
-        super(x, y, width, height, Component.empty(), onClick, DEFAULT_NARRATION);
-        this.texture = texture;
-        this.iconWidth = width;
-        this.iconHeight = height;
-        this.tooltip = tooltip;
-    }
-
-    public ImageButton(int x, int y, int width, int height, ResourceLocation texture, OnPress onClick, Component tooltip) {
-        this(x, y, width, height, texture, onClick, List.of(tooltip));
-    }
-
-    @Override
-    protected void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        if(this.visible) {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, externalOpacity);
-            RenderSystem.setShaderTexture(0, this.texture);
-            graphics.blit(this.texture, this.getX(), this.getY(), 0, 0, this.width, this.height, this.iconWidth, this.iconHeight);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-
-            if (this.isHoveredOrFocused() && tooltip != null && !tooltip.isEmpty()) {
-                graphics.renderComponentTooltip(Minecraft.getInstance().font, tooltip, mouseX, mouseY);
-            }
-        }
-    }
-
-    public void setExternalOpacity(float opacity) {
-        this.externalOpacity = opacity;
+@Mixin(TitleScreen.class)
+public abstract class TitleScreenMixin {
+    @Inject(method = "render", at = @At("HEAD"))
+    private void onRenderTitleScreen(GuiGraphics graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+        BackgroundBuilder.renderBackground(graphics,
+                Minecraft.getInstance().getWindow().getGuiScaledWidth(),
+                Minecraft.getInstance().getWindow().getGuiScaledHeight()
+        );
     }
 }

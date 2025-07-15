@@ -117,7 +117,7 @@ public class NekoUIForge {
     @SubscribeEvent
     public void onScreenOpen(ScreenEvent.@NotNull Opening event) {
         if (event.getScreen() instanceof TitleScreen) {
-            event.setNewScreen(new org.nokarin.nekoui.core.ui.TitleScreen());
+            event.setNewScreen(new org.nokarin.nekoui.core.gui.screens.TitleScreen());
         }
     }
 }

@@ -197,7 +197,7 @@ public abstract class LoggingImpl {
 								output.append(line).append('\n');
 							}
 						} else {
-							output.append(splitEx.get(0)).append('\n');
+							output.append(splitEx.getFirst()).append('\n');
 							if (splitEx.size() > 1) {
 								output.append('\n').append(verbosePrefix).append('\n');
 							}
@@ -212,7 +212,7 @@ public abstract class LoggingImpl {
 			error(prefix);
 			error(ex);
 		} else {
-			error("%1$s \"%2$s\"", prefix, splitEx.get(0));
+			error("%1$s \"%2$s\"", prefix, splitEx.getFirst());
 			if (splitEx.size() > 1) {
 				error(verbosePrefix);
 			}

@@ -58,54 +58,54 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.nokarin.nekoui.core.ui.button;
+package org.nokarin.nekoui.core.gui.button;
+
+import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
 import org.jetbrains.annotations.NotNull;
 
-public class TextButton extends Button {
-    private final TextAlign alignment;
+import java.util.List;
 
-    public TextButton(int x, int y, int width, int height, Component message, OnPress onPress, TextAlign align) {
-        super(x, y, width, height, message, onPress, DEFAULT_NARRATION);
-        this.alignment = align;
+public class ImageButton extends Button {
+    private final ResourceLocation texture;
+    private final int iconWidth;
+    private final int iconHeight;
+    private final List<Component> tooltip;
+    private float externalOpacity = 1.0f;
+
+    public ImageButton(int x, int y, int width, int height, ResourceLocation texture, OnPress onClick, List<Component> tooltip) {
+        super(x, y, width, height, Component.empty(), onClick, DEFAULT_NARRATION);
+        this.texture = texture;
+        this.iconWidth = width;
+        this.iconHeight = height;
+        this.tooltip = tooltip;
     }
 
-    public enum TextAlign {
-        LEFT, CENTER, RIGHT
+    public ImageButton(int x, int y, int width, int height, ResourceLocation texture, OnPress onClick, Component tooltip) {
+        this(x, y, width, height, texture, onClick, List.of(tooltip));
     }
 
     @Override
-    public void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        var font = Minecraft.getInstance().font;
-        int textColor = this.active ? 0xFFFFFF : 0xA0A0A0;
+    protected void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        if(this.visible) {
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, externalOpacity);
+            RenderSystem.setShaderTexture(0, this.texture);
+            graphics.blit(this.texture, this.getX(), this.getY(), 0, 0, this.width, this.height, this.iconWidth, this.iconHeight);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
-        if (isHoveredOrFocused()) {
-            graphics.fill(getX(), getY(), getX() + width, getY() + height, 0x80000000); // semi-transparent black
+            if (this.isHoveredOrFocused() && tooltip != null && !tooltip.isEmpty()) {
+                graphics.renderComponentTooltip(Minecraft.getInstance().font, tooltip, mouseX, mouseY);
+            }
         }
+    }
 
-        // Limit width: prevent overflow
-        int maxTextWidth = this.getWidth() - 8;
-        String rawText = this.getMessage().getString();
-        String trimmedText = font.plainSubstrByWidth(rawText, maxTextWidth);
-        int textWidth = font.width(trimmedText);
-
-        int textX = switch (alignment) {
-            case LEFT -> this.getX() + 4;
-            case RIGHT -> this.getX() + this.getWidth() - textWidth - 4;
-            case CENTER -> this.getX() + (this.getWidth() - textWidth) / 2;
-        };
-
-        int textY = this.getY() + (this.getHeight() - 8) / 2;
-
-        if (!trimmedText.equals(rawText) && trimmedText.length() > 3) {
-            trimmedText = trimmedText.substring(0, trimmedText.length() - 3) + "...";
-        }
-
-        graphics.drawString(font, trimmedText, textX, textY, textColor);
+    public void setExternalOpacity(float opacity) {
+        this.externalOpacity = opacity;
     }
 }

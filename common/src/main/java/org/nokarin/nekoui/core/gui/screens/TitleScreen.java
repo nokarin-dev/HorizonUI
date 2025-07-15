@@ -58,22 +58,21 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.nokarin.nekoui.core.ui;
+package org.nokarin.nekoui.core.gui.screens;
 
 import org.nokarin.nekoui.core.Constants;
-import org.nokarin.nekoui.core.background.BackgroundBuilder;
 import org.nokarin.nekoui.core.config.Config;
-import org.nokarin.nekoui.core.ui.button.ImageButton;
-import org.nokarin.nekoui.core.ui.button.TextIconButton;
-import org.nokarin.nekoui.core.ui.layout.ColumnLayout;
-import org.nokarin.nekoui.core.ui.layout.UIAnchor;
-import org.nokarin.nekoui.core.ui.widget.AnimatedWidget;
-import org.nokarin.nekoui.core.ui.widget.VersionInfoWidget;
+import org.nokarin.nekoui.core.gui.button.ImageButton;
+import org.nokarin.nekoui.core.gui.button.TextIconButton;
+import org.nokarin.nekoui.core.gui.layout.ColumnLayout;
+import org.nokarin.nekoui.core.gui.layout.UIAnchor;
+import org.nokarin.nekoui.core.gui.widget.AnimatedWidget;
+import org.nokarin.nekoui.core.gui.widget.VersionInfoWidget;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -87,8 +86,8 @@ import java.util.List;
 
 public class TitleScreen extends Screen {
     private boolean cleanMode = false;
-    private float gradientProgress = 1.0f;
-    private float versionAlphaProgress = 1.0f;
+    private float gradientProgress = 1.0F;
+    private float versionAlphaProgress = 1.0F;
     private final List<AnimatedWidget> animatedWidgets = new ArrayList<>();
 
     ResourceLocation VERSION_INFO_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/version_info.png");
@@ -109,7 +108,7 @@ public class TitleScreen extends Screen {
         final Minecraft client = Minecraft.getInstance();
         Minecraft.getInstance().getWindow().setTitle("NekoUI " + Constants.MCVersion);
 
-        if (!Config.hasAgreed()) {
+        if (!Config.getInstance().hasAgreed()) {
             client.setScreen(new AgreementPopupScreen(this));
             return;
         }
@@ -178,22 +177,23 @@ public class TitleScreen extends Screen {
 
     @Override
     public void renderBackground(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        BackgroundBuilder.renderBackground(graphics, this.width, this.height);
-        float gradientSpeed = 0.1f;
+        float gradientSpeed = 0.1F;
 
         if (cleanMode) {
-            gradientProgress = Math.max(0.0f, gradientProgress - gradientSpeed * delta);
+            gradientProgress = Math.max(0.0F, gradientProgress - gradientSpeed * delta);
         } else {
-            gradientProgress = Math.min(1.0f, gradientProgress + gradientSpeed * delta);
+            gradientProgress = Math.min(1.0F, gradientProgress + gradientSpeed * delta);
         }
 
         int gradientWidth = this.width / 3;
         int visibleWidth = (int) (gradientWidth * gradientProgress);
         int height = this.height;
 
+        float maxOpacity = 100.0F * gradientProgress;
+
         for (int x = 0; x < visibleWidth; x++) {
             float alphaProgress = x / (float) gradientWidth;
-            int alpha = (int) ((1.0f - alphaProgress) * 200);
+            int alpha = (int) ((1.0F - alphaProgress) * maxOpacity);
             int color = (alpha << 24);
             graphics.fill(x, 0, x + 1, height, color);
         }
@@ -215,14 +215,14 @@ public class TitleScreen extends Screen {
         // Minecraft Version
         int mcVersionX = UIAnchor.BOTTOM_LEFT.resolveX(this.width, 10);
         int mcVersionY = UIAnchor.BOTTOM_LEFT.resolveY(this.height, 10);
-        float scale = 0.75f;
+        float scale = 0.75F;
 
         if (versionAlphaProgress > 0.0f) {
             int alpha = (int)(versionAlphaProgress * 255);
             int whiteWithAlpha = 0xFFFFFF | (alpha << 24);
 
             graphics.pose().pushPose();
-            graphics.pose().scale(scale, scale, 1.0f);
+            graphics.pose().scale(scale, scale, 1.0F);
             graphics.drawString(client.font, "Minecraft " + Constants.MCVersion + " © Mojang AB",
                     (int)(mcVersionX / scale), (int)(mcVersionY / scale), whiteWithAlpha);
             graphics.pose().popPose();

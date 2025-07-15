@@ -28,3 +28,6 @@ required = true
 versionRange = "${game_version_range}"
 ordering = "NONE"
 side = "CLIENT"
+
+[[mixins]]
+config = "nekoui.mixins.json"

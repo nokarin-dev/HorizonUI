@@ -58,32 +58,16 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.nokarin.nekoui.core.ui.layout;
+package org.nokarin.nekoui.core.utils;
 
-public enum UIAnchor {
-    TOP_LEFT,
-    TOP_CENTER,
-    TOP_RIGHT,
-    CENTER_LEFT,
-    CENTER,
-    CENTER_RIGHT,
-    BOTTOM_LEFT,
-    BOTTOM_CENTER,
-    BOTTOM_RIGHT;
+public class PerformanceDetector {
+    public static boolean isLowSpecSystem() {
+        long maxMemoryMB = Runtime.getRuntime().maxMemory() / (1024 * 1024);
+        int cpuCores = Runtime.getRuntime().availableProcessors();
 
-    public int resolveX(int screenWidth, int elementWidth) {
-        return switch (this) {
-            case TOP_CENTER, CENTER, BOTTOM_CENTER -> (screenWidth - elementWidth) / 2;
-            case TOP_RIGHT, CENTER_RIGHT, BOTTOM_RIGHT -> screenWidth - elementWidth - 8;
-            case TOP_LEFT, CENTER_LEFT, BOTTOM_LEFT -> 8;
-        };
-    }
+        boolean lowMemory = maxMemoryMB < 2000;
+        boolean fewCores = cpuCores <= 2;
 
-    public int resolveY(int screenHeight, int elementHeight) {
-        return switch (this) {
-            case CENTER_LEFT, CENTER, CENTER_RIGHT -> (screenHeight - elementHeight) / 2;
-            case BOTTOM_LEFT, BOTTOM_CENTER, BOTTOM_RIGHT -> screenHeight - elementHeight - 8;
-            case TOP_LEFT, TOP_CENTER, TOP_RIGHT -> 8;
-        };
+        return lowMemory || fewCores;
     }
 }

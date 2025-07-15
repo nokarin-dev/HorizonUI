@@ -58,51 +58,31 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.nokarin.nekoui.core.ui.layout;
+package org.nokarin.nekoui.core.gui.screens.options;
 
-import net.minecraft.client.gui.components.AbstractWidget;
+import org.nokarin.nekoui.core.background.Background;
+import org.nokarin.nekoui.core.config.Config;
 
-import java.util.ArrayList;
-import java.util.List;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.Options;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
 
-public class GridLayout {
-    private final List<AbstractWidget> widgets = new ArrayList<>();
-    private final int columns;
-    private final int spacing;
-    private final UIAnchor anchor;
+import com.mojang.blaze3d.systems.RenderSystem;
+import org.jetbrains.annotations.NotNull;
 
-    public GridLayout(UIAnchor anchor, int columns, int spacing) {
-        this.anchor = anchor;
-        this.columns = columns;
-        this.spacing = spacing;
+// Soon
+public class OptionsScreens extends OptionsScreen {
+    public OptionsScreens(Screen screen, Options options) {
+        super(screen, options);
     }
 
-    public void add(AbstractWidget widget) {
-        widgets.add(widget);
-    }
+    public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        ResourceLocation[] frames = Background.loadAnimatedFramePaths(Config.getInstance().getBackground());
 
-    public List<AbstractWidget> build(int screenWidth, int screenHeight) {
-        int cellWidth = widgets.getFirst().getWidth();
-        int cellHeight = widgets.getFirst().getHeight();
-
-        int rows = (int) Math.ceil((double) widgets.size() / columns);
-        int totalWidth = columns * cellWidth + (columns - 1) * spacing;
-        int totalHeight = rows * cellHeight + (rows - 1) * spacing;
-
-        int baseX = anchor.resolveX(screenWidth, totalWidth);
-        int baseY = anchor.resolveY(screenHeight, totalHeight);
-
-        for (int i = 0; i < widgets.size(); i++) {
-            int row = i / columns;
-            int col = i % columns;
-            AbstractWidget widget = widgets.get(i);
-
-            int x = baseX + col * (cellWidth + spacing);
-            int y = baseY + row * (cellHeight + spacing);
-            widget.setX(x);
-            widget.setY(y);
-        }
-
-        return widgets;
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, frames[0]);
+        graphics.blit(frames[0], 0, 0, 0, 0, width, height, width, height);
     }
 }

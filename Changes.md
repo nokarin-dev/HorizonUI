@@ -1,6 +1,49 @@
 # NekoUI Changelog
 
 ## Stable Release Versions
+### NekoUI 1.0.2
+[ MIXIN ]
+- Added `UIInterceptorMixin` to prevent external mods from injecting background changes into NekoUI-incompatible screens.
+- Added `TitleScreenMixin` to render NekoUI's animated or static background on the main menu.
+
+[ BACKGROUND ]
+- `BackgroundBuilder` now respects `lowQualityMode` to display static-only backgrounds across the whole client.
+- Background auto-performance detection now logs clearly when low-spec hardware is detected.
+- Fix background still rendering while playing / switching window.
+- Added background to select world, select server, and options screen.
+
+[ RPC ]
+- Display of current Minecraft dimension (e.g., Overworld, Nether, The End) in Rich Presence.
+- Support for unknown/custom dimensions with fallback name formatting.
+- Minor refactoring of game state logic to support clean integration of dimension names.
+
+[ UTILITY ]
+- Added performance issues detector
+
+[ CONFIG ]
+- Preview background changed to static.
+- Added static / animated background toggle.
+- Changeable Background FPS (Frame Per Second).
+
+### NekoUI 1.0.1 (21/06/2025)
+[ UI ]
+- Fixed gradient not appearing on the left side when toggling Clean Mode by correcting drawing coordinates and ensuring consistent render flow.
+- Improved the fade-out animation for the Minecraft version text in Clean Mode; the text now no longer reappears at 0% opacity.
+- UI buttons now persist in Clean Mode without reappearing on window resize or fullscreen toggle.
+- Improve smooth transitions in and out of Clean Mode.
+- Added logic to instantly hide widgets during Clean Mode initialization without animation.
+
+[ RPC ]
+- Changes unactive and fallback small image key to minecraft icon
+
+[ UPDATER ]
+- Improved the version checking system to better handle newer Modrinth update structures without explicit version state metadata.
+- Refactored the internal version comparator to support complex version formats (e.g., "v1.0.1-release+mc1.21.1").
+- Added support for suffix ordering such as `alpha < beta < release < stable` to ensure proper update detection.
+- Versions with metadata (e.g., "+mc1.21.1") are now normalized for consistent comparison.
+- Enhanced compatibility with semantic versions and Modrinth's latest versioning format.
+- Ensured backward compatibility with older version formats while improving sorting accuracy.
+
 ### NekoUI 1.0-release+mc1.21.1 (20/06/2025)
 [ UI ]
 - Widgets (including image buttons and text buttons) now animate out with a directional slide + fade-out effect when Clean Mode is enabled, and fade back in when toggled off.
@@ -45,7 +88,7 @@
 - Greatly reduces lag/freeze when opening the background config with many animated entries.
 - Cleaned up visual focus by highlighting only the active selection with animation and border color.
 
-[ UPDATE ]
+[ UPDATER ]
 - Fixed issue where `Show Details` button caused UI to overflow beyond window boundaries.
 - Fixed `pack()` causing the window to lose its rounded corners and center alignment.
 - Fixed frame not resizing properly when toggling the log area visibility.

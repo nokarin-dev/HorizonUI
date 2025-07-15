@@ -58,99 +58,37 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.nokarin.nekoui.core.ui;
+package org.nokarin.nekoui.core.gui.slider;
 
-import org.nokarin.nekoui.core.background.Background;
-import org.nokarin.nekoui.core.background.BackgroundBuilder;
-import org.nokarin.nekoui.core.config.Config;
-import org.nokarin.nekoui.core.ui.button.TextButton;
-import org.nokarin.nekoui.core.ui.layout.ColumnLayout;
-import org.nokarin.nekoui.core.ui.layout.UIAnchor;
-import org.nokarin.nekoui.core.ui.widget.AnimatedWidget;
-
-import net.minecraft.Util;
-import net.minecraft.client.gui.screens.ConfirmLinkScreen;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.network.chat.Component;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import org.jetbrains.annotations.NotNull;
+import java.util.function.Consumer;
 
-public class AgreementPopupScreen extends Screen {
-    private final Screen parent;
-    private static Background cachedBackground;
+public class ConfigSlider extends AbstractSliderButton {
+    private final int min;
+    private final int max;
+    private final Consumer<Integer> onChange;
 
-    public AgreementPopupScreen(Screen parent) {
-        super(Component.literal("User Agreement"));
-        this.parent = parent;
+    public ConfigSlider(int x, int y, int width, int height, int min, int max, int currentValue, Consumer<Integer> onChange) {
+        super(x, y, width, height, Component.literal("Frame: " + currentValue), (currentValue - min) / (float) (max - min));
+        this.min = min;
+        this.max = max;
+        this.onChange = onChange;
     }
 
     @Override
-    protected void init() {
-        Minecraft client = Minecraft.getInstance();
-        ColumnLayout layout = new ColumnLayout(UIAnchor.CENTER, 10);
-
-        layout.add(new TextButton(0, 0, 180, 20, Component.literal("I Agree"),
-                btn -> {
-                    Config.setAgreed();
-                    client.setScreen(parent);
-                }, TextButton.TextAlign.CENTER));
-
-        for (var widget : layout.build(this.width, this.height)) {
-            this.addRenderableWidget(new AnimatedWidget(widget, AnimatedWidget.Direction.BOTTOM));
-        }
+    protected void updateMessage() {
+        this.setMessage(Component.literal("Frame: " + getIntValue()));
     }
 
     @Override
-    public void renderBackground(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        ResourceLocation[] frames = BackgroundBuilder.getBackground().getFramePaths();
-        if (frames.length == 0) return;
-
-        RenderSystem.setShaderTexture(0, frames[0]);
-        RenderSystem.setShaderColor(0.5F, 0.5F, 0.5F, 1.0F);
-        graphics.blit(frames[0], 0, 0, 0, 0, width, height, width, height);
-
-        graphics.fillGradient(0, 0, width, height, 0xAA000000, 0xAA000000);
+    protected void applyValue() {
+        int value = getIntValue();
+        onChange.accept(value);
     }
 
-    @Override
-    public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        this.renderBackground(graphics, mouseX, mouseY, delta);
-        super.render(graphics, mouseX, mouseY, delta);
-
-        int centerX = this.width / 2;
-        int startY = this.height / 2 - 90;
-
-        graphics.drawCenteredString(this.font, "Welcome to NekoUI", centerX, startY, 0xFFFFFF);
-        graphics.drawCenteredString(this.font, "Before using this mod, please agree to the following terms:", centerX, startY + 15, 0xCCCCCC);
-        graphics.drawCenteredString(this.font, "https://github.strivo.xyz/nekoui-download/blob/main/LICENSE", centerX, startY + 30, 0x55AAFF);
-        graphics.drawCenteredString(this.font, "By clicking 'I Agree', you accept responsibility for its usage.", centerX, startY + 50, 0xAAAAAA);
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        int centerX = this.width / 2;
-        int urlY = this.height / 2 - 90 + 30;
-
-        String url = "https://github.strivo.xyz/nekoui-download/blob/main/LICENSE";
-        int textWidth = this.font.width(url);
-        int x1 = centerX - textWidth / 2;
-        int x2 = centerX + textWidth / 2;
-
-        if (mouseY >= urlY && mouseY <= urlY + 10 && mouseX >= x1 && mouseX <= x2) {
-            Minecraft.getInstance().keyboardHandler.setClipboard(url);
-            Minecraft.getInstance().setScreen(new ConfirmLinkScreen(open -> {
-                if (open) {
-                    Util.getPlatform().openUri(url);
-                }
-                Minecraft.getInstance().setScreen(this);
-            }, url, false));
-            return true;
-        }
-
-        return super.mouseClicked(mouseX, mouseY, button);
+    private int getIntValue() {
+        return min + (int) ((max - min) * this.value);
     }
 }

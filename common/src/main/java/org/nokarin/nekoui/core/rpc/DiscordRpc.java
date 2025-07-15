@@ -60,6 +60,9 @@
  */
 package org.nokarin.nekoui.core.rpc;
 
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import net.minecraft.realms.RealmsScreen;
 import org.nokarin.nekoui.impl.DiscordStatus;
 import org.nokarin.nekoui.utils.GameUtils;
 import org.nokarin.nekoui.core.Constants;
@@ -119,60 +122,93 @@ public class DiscordRpc {
             return;
         }
 
-        long currentTime = System.currentTimeMillis();
-        String currentGameState = getCurrentGameState();
-        String smallImageKey = getSmallImageKey();
+        try {
+            long currentTime = System.currentTimeMillis();
+            String currentGameState = getCurrentGameState();
+            String smallImageKey = getSmallImageKey();
 
-        // Only update if state changed or enough time has passed
-        if (currentGameState.equals(lastGameState) &&
-                (currentTime - lastPresenceUpdate) < PRESENCE_UPDATE_COOLDOWN) {
-            return;
+            // Only update if state changed or enough time has passed
+            if (currentGameState.equals(lastGameState) &&
+                    (currentTime - lastPresenceUpdate) < PRESENCE_UPDATE_COOLDOWN) {
+                return;
+            }
+
+            // Checking current activity
+            String currentActivity;
+            if (smallImageKey.equals("minecraft")) {
+                currentActivity = GameUtils.getUsername();
+            } else currentActivity = smallImageKey;
+
+            String details = "NekoUI " + Constants.VERSION_ID;
+
+            currentPresence = new RichPresence.Builder()
+                    .setState(currentGameState)
+                    .setDetails(details)
+                    .setActivityType(ActivityType.Playing)
+                    .setStartTimestamp(startTimestamp)
+                    .setLargeImage("nekoui", "NekoUI")
+                    .setSmallImage(smallImageKey.toLowerCase(), currentActivity)
+                    .build();
+
+            rpc.sendRichPresence(currentPresence);
+            CURRENT_TITLE = details;
+            lastGameState = currentGameState;
+            lastPresenceUpdate = currentTime;
+        } catch (Exception e) {
+            Constants.LOG.warn(Constants.TRANSLATOR.translate("nekoui.rpc.error.update") + " " + e.getMessage());
         }
-
-        // Checking current activity
-        String currentActivity;
-        if (smallImageKey.equals("minecraft")) {
-            currentActivity = GameUtils.getUsername();
-        } else currentActivity = smallImageKey;
-
-        String details = "NekoUI " + Constants.VERSION_ID + "-" + Constants.VERSION_TYPE + "+mc" + Constants.SUPPORT_MINECRAFT_VERSION;
-
-        currentPresence = new RichPresence.Builder()
-                .setState(currentGameState)
-                .setDetails(details)
-                .setActivityType(ActivityType.Playing)
-                .setStartTimestamp(startTimestamp)
-                .setLargeImage("nekoui", "NekoUI")
-                .setSmallImage(smallImageKey.toLowerCase(), currentActivity)
-                .build();
-
-        rpc.sendRichPresence(currentPresence);
-        CURRENT_TITLE = details;
-        lastGameState = currentGameState;
-        lastPresenceUpdate = currentTime;
     }
 
     private String getCurrentGameState() {
         Minecraft mc = GameUtils.getMinecraft();
 
         if (mc.level == null) {
-            return "In Menu";
+            if (mc.screen != null) {
+                switch (mc.screen) {
+                    case RealmsScreen realmsScreen -> {
+                        return "Selecting Realms";
+                    }
+                    case SelectWorldScreen selectWorldScreen -> {
+                        return "Selecting World";
+                    }
+                    case JoinMultiplayerScreen joinMultiplayerScreen -> {
+                        return "Selecting Server";
+                    }
+                    default -> {
+                        return "In Menu";
+                    }
+                }
+            }
         }
+
+        String dim = getDimensionName();
 
         if (mc.hasSingleplayerServer() && mc.getSingleplayerServer() != null) {
             // Single player world
-            String worldName = getWorldName();
-            if (worldName != null && !worldName.isEmpty()) {
-                return "Playing in " + worldName;
-            }
-            return "Playing Singleplayer";
+            return "Playing Singleplayer in " + dim;
         } else if (mc.getCurrentServer() != null) {
             // Multiplayer server
             ServerData serverData = mc.getCurrentServer();
-            return "Playing on " + serverData.ip;
+            return "Playing on " + serverData.name + " (" + dim + ")";
         }
 
         return "Playing Minecraft " + Constants.MCVersion;
+    }
+
+    private String getDimensionName() {
+        Minecraft mc = GameUtils.getMinecraft();
+        if (mc.level == null) return null;
+
+        String dimensionKey = mc.level.dimension().location().toString();
+        return switch (dimensionKey) {
+            case "minecraft:overworld" -> "Overworld";
+            case "minecraft:the_nether" -> "Nether";
+            case "minecraft:the_end" -> "The End";
+            default -> {
+                String[] parts = dimensionKey.split(":");
+                yield parts.length == 2 ? parts[1].replace('_', ' ') : "Unknown";
+            }
+        };
     }
 
     private String getSmallImageKey() {

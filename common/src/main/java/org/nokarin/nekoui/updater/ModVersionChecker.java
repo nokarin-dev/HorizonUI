@@ -114,13 +114,13 @@ public class ModVersionChecker {
             flushData();
 
             if (StringUtils.isNullOrEmpty(updateUrl)) return;
-            Constants.LOG.info(
+            Constants.UPDATE_LOG.info(
                     "Starting version check for \"%s\" (MC %s) at \"%s\"",
                     modID, currentGameVersion, updateUrl
             );
 
             final String data = UrlUtils.getURLText(updateUrl, "UTF-8");
-            Constants.LOG.debugInfo("Received update data:\n%s", data);
+            Constants.UPDATE_LOG.debugInfo("Received update data:\n%s", data);
 
             @SuppressWarnings("unchecked")
             final Map<String, Object> json = FileUtils.getJsonData(data, Map.class);
@@ -157,7 +157,7 @@ public class ModVersionChecker {
                 );
             }
         } catch (Throwable ex) {
-            Constants.LOG.error("Failed to check for updates", ex);
+            Constants.UPDATE_LOG.error("Failed to check for updates", ex);
             currentState = UpdateState.FAILED;
         } finally {
             if (callback != null) {
@@ -194,12 +194,12 @@ public class ModVersionChecker {
 
     private void logUpdateStatus() {
         if (currentState == UpdateState.OUTDATED) {
-            Constants.LOG.warn(
+            Constants.UPDATE_LOG.warn(
                     "Current version: \"%s\" is \"%s\" | Latest version: \"%s\"",
                     normalizedCurrentVersion, currentState.getDisplayName(), targetVersion
             );
         } else {
-            Constants.LOG.info(
+            Constants.UPDATE_LOG.info(
                     "Current version: \"%s\" is \"%s\"",
                     normalizedCurrentVersion, currentState.getDisplayName()
             );

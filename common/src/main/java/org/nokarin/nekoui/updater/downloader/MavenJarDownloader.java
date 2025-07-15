@@ -80,30 +80,30 @@ public class MavenJarDownloader {
 
             File cachedJar = new File(CACHE_DIR, filename);
             if (!cachedJar.exists()) {
-                Constants.LOG.info("Downloading: " + filename);
+                Constants.UPDATE_LOG.info("Downloading: " + filename);
                 boolean success = false;
 
                 for (int i = 1; i <= MAX_RETRY && !success; i++) {
                     try {
-                        Constants.LOG.info("Attempt " + i + "/" + MAX_RETRY);
+                        Constants.UPDATE_LOG.info("Attempt " + i + "/" + MAX_RETRY);
                         HttpURLConnection connection = (HttpURLConnection) new URI(jarUrl).toURL().openConnection();
                         connection.setRequestProperty("User-Agent", "Java-Updater");
                         try (InputStream in = connection.getInputStream()) {
                             Files.copy(in, cachedJar.toPath());
-                            Constants.LOG.info("Download complete: " + cachedJar.getAbsolutePath());
+                            Constants.UPDATE_LOG.info("Download complete: " + cachedJar.getAbsolutePath());
                             success = true;
                         }
                     } catch (IOException e) {
-                        Constants.LOG.warn("Attempt " + i + " failed: " + e.getMessage());
+                        Constants.UPDATE_LOG.warn("Attempt " + i + " failed: " + e.getMessage());
                     }
                 }
 
                 if (!cachedJar.exists()) {
-                    Constants.LOG.error("Failed to download jar after " + MAX_RETRY + " attempts.");
+                    Constants.UPDATE_LOG.error("Failed to download jar after " + MAX_RETRY + " attempts.");
                     return;
                 }
             } else {
-                Constants.LOG.info("Using cached JAR: " + cachedJar.getAbsolutePath());
+                Constants.UPDATE_LOG.info("Using cached JAR: " + cachedJar.getAbsolutePath());
             }
 
             // Run the JAR in a new process
@@ -111,7 +111,7 @@ public class MavenJarDownloader {
             processBuilder.inheritIO(); // show output in console
             processBuilder.start();
         } catch (Exception e) {
-            Constants.LOG.error("Failed to launch update notifier: " + e.getMessage(), e);
+            Constants.UPDATE_LOG.error("Failed to launch update notifier: " + e.getMessage(), e);
         }
     }
 

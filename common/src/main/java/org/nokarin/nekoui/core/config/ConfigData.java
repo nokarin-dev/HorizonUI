@@ -58,89 +58,12 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.nokarin.nekoui.core.ui.button;
+package org.nokarin.nekoui.core.config;
 
-import org.nokarin.nekoui.core.Constants;
-
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-
-import org.jetbrains.annotations.NotNull;
-
-public class TextIconButton extends Button {
-    private final ResourceLocation icon;
-    private final TextAlign alignment;
-    private final float fontScale;
-    private final Component message;
-    private final int iconSize;
-
-    public TextIconButton(int x, int y, int width, int height, Component message, OnPress onPress, TextAlign align, ResourceLocation icon, float fontScale, int iconSize) {
-        super(x, y, width, height, message, onPress, DEFAULT_NARRATION);
-        this.message = message;
-        this.alignment = align;
-        this.icon = icon;
-        this.fontScale = fontScale;
-        this.iconSize = iconSize;
-    }
-
-    public TextIconButton(int x, int y, int width, int height, Component message, OnPress onPress, TextAlign align, ResourceLocation icon) {
-        this(x, y, width, height, message, onPress, align, icon, 1.0f, 12);
-    }
-
-    public enum TextAlign {
-        LEFT, CENTER, RIGHT
-    }
-
-    @Override
-    public void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        var font = Minecraft.getInstance().font;
-        int textColor = this.active ? 0xFFFFFF : 0xA0A0A0;
-
-        if (isHoveredOrFocused()) {
-            graphics.fill(getX(), getY(), getX() + width, getY() + height, 0x80000000); // semi-transparent black
-        }
-
-        // Render Icon
-        int iconOffset = 0;
-        if (icon != null) {
-            iconOffset = iconSize + 8;
-            int iconY = this.getY() + (this.getHeight() - iconSize) / 2;
-            graphics.blit(icon, this.getX() + 4, iconY, 0, 0, iconSize, iconSize, iconSize, iconSize);
-        }
-
-        // Limit width for text
-        String rawText = this.getMessage().getString();
-        int maxTextWidth = (int) ((this.getWidth() - 8 - iconOffset) / fontScale);
-        String trimmedText = font.plainSubstrByWidth(rawText, maxTextWidth);
-        int textWidth = (int) (font.width(trimmedText) * fontScale);
-        int textHeight = (int) (8 * fontScale);
-
-        int textX = switch (alignment) {
-            case LEFT -> this.getX() + 4 + iconOffset;
-            case RIGHT -> this.getX() + this.getWidth() - textWidth - 4;
-            case CENTER -> this.getX() + (this.getWidth() - textWidth) / 2;
-        };
-
-        int textY = this.getY() + (this.getHeight() - textHeight) / 2;
-
-        if (!trimmedText.equals(rawText) && trimmedText.length() > 3) {
-            trimmedText = trimmedText.substring(0, trimmedText.length() - 3) + "...";
-        }
-
-        if (message.getString().equalsIgnoreCase("MODS")) {
-            int badgeX = getX() + 55;
-            int badgeY = getY() + 4;
-
-            graphics.drawString(font, String.valueOf(Constants.getModCount()), badgeX + 8, badgeY + 2, 0xFFFFFF);
-        }
-
-        graphics.pose().pushPose();
-        graphics.pose().translate(textX, textY, 0);
-        graphics.pose().scale(fontScale, fontScale, 1.0f);
-        graphics.drawString(font, trimmedText, 0, 0, textColor);
-        graphics.pose().popPose();
-    }
+public class ConfigData {
+    public int backgroundFrame = 20;
+    public String background = "default";
+    public boolean agreedToTerms = false;
+    public boolean lowQualityMode = false;
+    public boolean autoDetectPerformance = true;
 }

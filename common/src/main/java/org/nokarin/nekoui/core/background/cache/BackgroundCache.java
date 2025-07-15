@@ -61,6 +61,7 @@
 package org.nokarin.nekoui.core.background.cache;
 
 import org.nokarin.nekoui.core.Constants;
+import org.nokarin.nekoui.core.config.Config;
 import org.nokarin.nekoui.utils.ImageUtils;
 
 import net.minecraft.server.packs.resources.Resource;
@@ -68,6 +69,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 
 import java.io.InputStream;
@@ -79,7 +81,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class BackgroundCache {
-    private static final Map<ResourceLocation, DynamicTexture> textureCache = new HashMap<>();
+    private static final Map<BackgroundTextureKey, DynamicTexture> textureCache = new HashMap<>();
     private static final Set<String> SUPPORTED_EXTENSIONS = Set.of("png", "jpg", "jpeg");
     private static final ExecutorService preloadExecutor = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r);
@@ -89,18 +91,19 @@ public class BackgroundCache {
     });
 
     public static ResourceLocation registerTexture(ResourceLocation originalLocation) {
+        BackgroundTextureKey key = new BackgroundTextureKey(originalLocation, Config.getInstance().isLowQualityMode());
         if (!isSupportedFormat(originalLocation.getPath())) {
             Constants.LOG.error("Unsupported image format: " + originalLocation);
             return null;
         }
 
-        if (textureCache.containsKey(originalLocation)) {
-            return buildRegisteredId(originalLocation);
+        if (textureCache.containsKey(key)) {
+            return buildRegisteredId(key);
         }
 
         if (!RenderSystem.isOnRenderThread()) {
             RenderSystem.recordRenderCall(() -> registerTexture(originalLocation));
-            return buildRegisteredId(originalLocation);
+            return buildRegisteredId(key);
         }
 
         try {
@@ -108,13 +111,17 @@ public class BackgroundCache {
             if (optional.isEmpty()) return null;
 
             try (InputStream stream = optional.get().open()) {
-                DynamicTexture texture = new DynamicTexture(ImageUtils.loadNativeImage(stream, originalLocation.getPath()));
+                NativeImage image = ImageUtils.loadNativeImage(stream, originalLocation.getPath());
 
-                ResourceLocation registeredId = buildRegisteredId(originalLocation);
-                Minecraft.getInstance().getTextureManager().register(registeredId, texture);
-                textureCache.put(originalLocation, texture);
+                if (Config.getInstance().isLowQualityMode()) {
+                    image = ImageUtils.resizeNativeImage(image, image.getWidth() / 2, image.getHeight() / 2);
+                }
 
-                return registeredId;
+                DynamicTexture texture = new DynamicTexture(image);
+                Minecraft.getInstance().getTextureManager().register(buildRegisteredId(key), texture);
+                textureCache.put(key, texture);
+
+                return buildRegisteredId(key);
             }
         } catch (Exception e) {
             Constants.LOG.error("Failed to load texture: " + originalLocation);
@@ -134,10 +141,13 @@ public class BackgroundCache {
         return SUPPORTED_EXTENSIONS.stream().anyMatch(lower::endsWith);
     }
 
-    private static ResourceLocation buildRegisteredId(ResourceLocation original) {
+    private static ResourceLocation buildRegisteredId(BackgroundTextureKey key) {
+        String path = key.location().getPath().replace('/', '_');
+        String suffix = key.lowQuality() ? "_low" : "_full";
+
         return ResourceLocation.fromNamespaceAndPath(
                 Constants.MOD_ID,
-                "extension_bg/" + original.getNamespace() + "_" + original.getPath().replace('/', '_')
+                "extension_bg/" + key.location().getNamespace() + "_" + path + suffix
         );
     }
 

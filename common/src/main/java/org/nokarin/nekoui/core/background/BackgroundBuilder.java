@@ -60,6 +60,9 @@
  */
 package org.nokarin.nekoui.core.background;
 
+import org.nokarin.nekoui.core.utils.PerformanceDetector;
+import org.nokarin.nekoui.utils.GameUtils;
+import org.nokarin.nekoui.core.Constants;
 import org.nokarin.nekoui.core.background.cache.BackgroundCache;
 import org.nokarin.nekoui.core.config.Config;
 
@@ -74,15 +77,21 @@ import java.util.TimerTask;
 import java.util.Timer;
 
 public class BackgroundBuilder extends TitleScreen {
-	public static String selectedBackground = Config.getInstance().background;
+	public static String selectedBackground = Config.getInstance().getBackground();
 
+	private static Timer animationTimer;
 	private static int currentFrame = 0;
-	private static final long FRAME_DURATION = 1000 / 20;
+	private static final long FRAME_DURATION = 1000 / Config.getInstance().getBackgroundFrame();
 	private static Background cachedBackground;
 
 	static {
+		if (Config.getInstance().isAutoDetectPerformance() && PerformanceDetector.isLowSpecSystem()) {
+			Config.getInstance().setLowQualityMode(true);
+			Constants.LOG.info("Low-end system detected. Automatically enabled lowQualityMode (static background only).");
+		}
+
 		selectBackground(selectedBackground);
-		startFrameTimer();
+		if (!Config.getInstance().isLowQualityMode()) startFrameTimer();
 	}
 
 	public static void selectBackground(@NotNull String background) {
@@ -104,8 +113,9 @@ public class BackgroundBuilder extends TitleScreen {
     }
 
 	private static void startFrameTimer() {
-		Timer timer = new Timer();
-		timer.scheduleAtFixedRate(new TimerTask() {
+		if (animationTimer != null) return;
+		animationTimer = new Timer();
+		animationTimer.scheduleAtFixedRate(new TimerTask() {
 			@Override
 			public void run() {
 				updateFrame();
@@ -113,7 +123,16 @@ public class BackgroundBuilder extends TitleScreen {
 		}, 0, FRAME_DURATION);
 	}
 
+	private static void stopFrameTimer() {
+		if (animationTimer != null) {
+			animationTimer.cancel();
+			animationTimer = null;
+		}
+	}
+
 	private static void updateFrame() {
+		if (!GameUtils.getMinecraft().isWindowActive()) return;
+
 		if (cachedBackground != null && cachedBackground.isAnimated()) {
 			currentFrame = (currentFrame + 1) % cachedBackground.getFramePaths().length;
 		}
@@ -121,6 +140,10 @@ public class BackgroundBuilder extends TitleScreen {
 
 	@Override
 	public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+		if (cachedBackground == null || cachedBackground.getFramePaths().length == 0) {
+			selectBackground(selectedBackground);
+		}
+
 		renderBackground(graphics, this.width, this.height);
 		super.render(graphics, mouseX, mouseY, partialTicks);
 	}
@@ -130,12 +153,20 @@ public class BackgroundBuilder extends TitleScreen {
 		ResourceLocation[] frames = cachedBackground.getFramePaths();
 		if (frames.length == 0) return;
 
-		ResourceLocation registeredId = BackgroundCache.registerTexture(frames[currentFrame]);
+		int frameIndex = Config.getInstance().isLowQualityMode() ? 0 : currentFrame;
+		ResourceLocation registeredId = BackgroundCache.registerTexture(frames[frameIndex]);
 		if (registeredId == null) return;
 
 		// Render background image
-		RenderSystem.setShaderTexture(0, registeredId);
 		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+		RenderSystem.setShaderTexture(0, registeredId);
 		graphics.blit(registeredId, 0, 0, 0, 0, width, height, width, height);
+	}
+
+	@Override
+	public void removed() {
+		super.removed();
+		stopFrameTimer();
+		BackgroundCache.clear();
 	}
 }

@@ -58,64 +58,38 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.nokarin.nekoui.core.ui.widget;
+package org.nokarin.nekoui.core.gui.layout;
 
-import org.nokarin.nekoui.core.Constants;
-
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 
-import org.jetbrains.annotations.NotNull;
+import java.util.ArrayList;
+import java.util.List;
 
-public class VersionInfoWidget extends AbstractWidget {
-    private final ResourceLocation texture;
-    private final float scale;
+public class ColumnLayout {
+    private final List<AbstractWidget> widgets = new ArrayList<>();
+    private final int spacing;
+    private final UIAnchor anchor;
 
-    public VersionInfoWidget(int x, int y, int width, int height, ResourceLocation texture, float scale) {
-        super(x, y, width, height, Component.empty());
-        this.texture = texture;
-        this.scale = scale;
+    public ColumnLayout(UIAnchor anchor, int spacing) {
+        this.anchor = anchor;
+        this.spacing = spacing;
     }
 
-    @Override
-    public void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        Minecraft mc = Minecraft.getInstance();
-
-        // Draw texture
-        graphics.blit(texture, this.getX(), this.getY(), 0, 0, this.getWidth(), this.getHeight(), this.getWidth(), this.getHeight());
-
-        // Draw text on top (centered)
-        graphics.pose().pushPose();
-        graphics.pose().translate(this.getX(), this.getY(), 0);
-        graphics.pose().scale(scale, scale, 1.0f);
-
-        String nekouiT = "NekoUI: Java Edition";
-        String versionT = Constants.VERSION_ID + "-" + Constants.VERSION_TYPE + "+mc" + Constants.MCVersion;
-
-        int nekouiX = (int) ((this.getWidth() / 2.0f - mc.font.width(nekouiT) / 2.0f) / scale);
-        int nekouiY = (int) ((this.getHeight() / 2.0f - mc.font.lineHeight / 2.0f) / scale);
-
-        int versionX = (int) ((this.getWidth() / 2.0f - mc.font.width(versionT) / 2.0f) / scale);
-        int versionY = (int) ((this.getHeight() / 2.0f - mc.font.lineHeight / 2.0f) / scale);
-
-        graphics.drawString(mc.font, nekouiT, nekouiX - 8, nekouiY + 2, 0xFFFFFF);
-        graphics.drawString(mc.font, versionT, versionX, versionY + 16, 0xFFFFFF);
-        graphics.pose().popPose();
+    public void add(AbstractWidget widget) {
+        widgets.add(widget);
     }
 
-    @Override
-    protected void updateWidgetNarration(@NotNull NarrationElementOutput narrationElementOutput) { }
+    public List<AbstractWidget> build(int screenWidth, int screenHeight) {
+        int totalHeight = widgets.stream().mapToInt(AbstractWidget::getHeight).sum() + spacing * (widgets.size() - 1);
+        int baseX = Math.max(8, anchor.resolveX(screenWidth, widgets.getFirst().getWidth()));
 
-    @Override
-    public boolean mouseClicked(double d, double e, int i) {
-        return false;
+        int y = anchor.resolveY(screenHeight, totalHeight);
+        for (AbstractWidget widget : widgets) {
+            widget.setX(baseX);
+            widget.setY(y);
+            y += widget.getHeight() + spacing;
+        }
+
+        return widgets;
     }
-
-    @Override
-    public void playDownSound(@NotNull SoundManager soundManager) { }
 }

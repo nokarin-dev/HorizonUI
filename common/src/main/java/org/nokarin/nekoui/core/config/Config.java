@@ -60,27 +60,21 @@
  */
 package org.nokarin.nekoui.core.config;
 
-import org.nokarin.nekoui.core.background.BackgroundBuilder;
 import org.nokarin.nekoui.core.Constants;
+import org.nokarin.nekoui.core.background.BackgroundBuilder;
 
-import com.moandjiezana.toml.Toml;
-import com.moandjiezana.toml.TomlWriter;
-
-import com.google.gson.annotations.Expose;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 
 import java.io.*;
-import java.util.HashMap;
-import java.util.Map;
 
 public class Config {
-	private static final String CONFIG_FILE_NAME = "nekoui.toml";
+	private static final String CONFIG_FILE_NAME = "nekoui.json";
 	private static Config instance;
 
-	@Expose
-	public String background = "default";
+	private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
-	@Expose
-	public boolean agreedToTerms = false;
+	private ConfigData data = new ConfigData();
 
 	private Config() {
 		loadConfig();
@@ -105,14 +99,13 @@ public class Config {
 			createDefaultConfig(configFile);
 		}
 
-		try {
-			Toml toml = new Toml().read(configFile);
-
-			this.background = toml.getString("background", background);
-
-			this.agreedToTerms = toml.getBoolean("agreedToTerms", false);
+		try (Reader reader = new FileReader(configFile)) {
+			ConfigData loaded = gson.fromJson(reader, ConfigData.class);
+			if (loaded != null) {
+				this.data = loaded;
+			}
 		} catch (Throwable e) {
-			Constants.LOG.printStackTrace(e, true, "NekoUI Error:", "Verbose Info", System.out);
+			Constants.LOG.printStackTrace(e, true, "NekoUI Error:", "Config", System.out);
 		}
 	}
 
@@ -120,13 +113,13 @@ public class Config {
 		try {
 			saveToFile(configFile);
 		} catch (Throwable e) {
-			Constants.LOG.printStackTrace(e, true, "NekoUI Error:", "Verbose Info", System.out);
+			Constants.LOG.printStackTrace(e, true, "NekoUI Error:", "Config", System.out);
 		}
 	}
 
 	public void load() {
 		loadConfig();
-		save(); // Save to ensure config is fully initialized
+		save(); // ensure initialized
 	}
 
 	public void save() {
@@ -136,31 +129,54 @@ public class Config {
 		try {
 			saveToFile(configFile);
 		} catch (Throwable e) {
-			Constants.LOG.printStackTrace(e, true, "NekoUI Error:", "Verbose Info", System.out);
+			Constants.LOG.printStackTrace(e, true, "NekoUI Error:", "Config", System.out);
 		}
 	}
 
 	private void saveToFile(File file) throws IOException {
-		Map<String, Object> data = new HashMap<>();
-		data.put("background", background);
-		data.put("agreedToTerms", agreedToTerms);
-
-		TomlWriter writer = new TomlWriter();
-		writer.write(data, file);
+		try (Writer writer = new FileWriter(file)) {
+			gson.toJson(this.data, writer);
+		}
 	}
 
-	public static boolean hasAgreed() {
-		return getInstance().agreedToTerms;
+	public int getBackgroundFrame() {
+		return data.backgroundFrame;
 	}
 
-	public static void setAgreed() {
-		getInstance().agreedToTerms = true;
-		getInstance().save();
+	public void setBackgroundFrame(int frame) {
+		data.backgroundFrame = frame;
+		save();
 	}
 
-	public static void setBackground(String bg) {
-		getInstance().background = bg;
-		getInstance().save();
+	public String getBackground() {
+		return data.background;
+	}
+
+	public void setBackground(String bg) {
+		data.background = bg;
+		save();
 		BackgroundBuilder.selectBackground(bg);
+	}
+
+	public boolean hasAgreed() {
+		return data.agreedToTerms;
+	}
+
+	public void setAgreed() {
+		data.agreedToTerms = true;
+		save();
+	}
+
+	public boolean isLowQualityMode() {
+		return data.lowQualityMode;
+	}
+
+	public void setLowQualityMode(boolean value) {
+		data.lowQualityMode = value;
+		save();
+	}
+
+	public boolean isAutoDetectPerformance() {
+		return data.autoDetectPerformance;
 	}
 }

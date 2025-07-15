@@ -58,38 +58,117 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.nokarin.nekoui.core.ui.layout;
+package org.nokarin.nekoui.core.gui.widget;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 
-import java.util.ArrayList;
-import java.util.List;
+import org.jetbrains.annotations.NotNull;
+import org.nokarin.nekoui.core.gui.button.ImageButton;
 
-public class ColumnLayout {
-    private final List<AbstractWidget> widgets = new ArrayList<>();
-    private final int spacing;
-    private final UIAnchor anchor;
+public class AnimatedWidget extends AbstractWidget {
+    private final AbstractWidget inner;
+    public float opacity = 0f;
+    private float offsetX = 0f;
+    private float offsetY= 0f;
+    private boolean animatingOut;
+    private boolean animatingIn = true;
+    private final Direction direction;
 
-    public ColumnLayout(UIAnchor anchor, int spacing) {
-        this.anchor = anchor;
-        this.spacing = spacing;
+    public enum Direction {
+        LEFT, RIGHT, TOP, BOTTOM
     }
 
-    public void add(AbstractWidget widget) {
-        widgets.add(widget);
+    public AnimatedWidget(AbstractWidget inner, Direction direction) {
+        super(inner.getX(), inner.getY(), inner.getWidth(), inner.getHeight(), inner.getMessage());
+        this.inner = inner;
+        this.direction = direction;
+
+        this.animatingOut = false;
+
+        if (direction == Direction.LEFT) this.offsetX = -30f;
+        if (direction == Direction.RIGHT) this.offsetX = 30f;
+        if (direction == Direction.TOP) this.offsetY = -30f;
+        if (direction == Direction.BOTTOM) this.offsetY = 30f;
     }
 
-    public List<AbstractWidget> build(int screenWidth, int screenHeight) {
-        int totalHeight = widgets.stream().mapToInt(AbstractWidget::getHeight).sum() + spacing * (widgets.size() - 1);
-        int baseX = Math.max(8, anchor.resolveX(screenWidth, widgets.getFirst().getWidth()));
+    @Override
+    protected void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        float speed = delta * 0.1f;
 
-        int y = anchor.resolveY(screenHeight, totalHeight);
-        for (AbstractWidget widget : widgets) {
-            widget.setX(baseX);
-            widget.setY(y);
-            y += widget.getHeight() + spacing;
+        if (animatingIn) {
+            opacity += speed;
+            if (opacity > 1.0f) opacity = 1.0f;
+
+            // Slide to center (0 offset)
+            offsetX *= 0.85f;
+            offsetY *= 0.85f;
+
+            if (Math.abs(offsetX) < 0.5f) offsetX = 0f;
+            if (Math.abs(offsetY) < 0.5f) offsetY = 0f;
         }
 
-        return widgets;
+        if (animatingOut) {
+            opacity -= speed;
+            if (opacity < 0f) opacity = 0f;
+
+            // Slide out (accelerate in direction)
+            float slideSpeed = 1.5f;
+
+            if (direction == Direction.LEFT) offsetX -= slideSpeed;
+            if (direction == Direction.RIGHT) offsetX += slideSpeed;
+            if (direction == Direction.TOP) offsetY -= slideSpeed;
+            if (direction == Direction.BOTTOM) offsetY += slideSpeed;
+        }
+
+        if (opacity <= 0f) return; // Invisible: skip rendering
+
+        if (inner instanceof ImageButton imageButton) {
+            imageButton.setExternalOpacity(opacity);
+        }
+
+        graphics.pose().pushPose();
+        graphics.pose().translate(offsetX, offsetY, 0);
+        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, opacity);
+        inner.render(graphics, mouseX, mouseY, delta);
+        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+        graphics.pose().popPose();
     }
+
+    public void slideOut() {
+        this.animatingOut = true;
+        this.animatingIn = false;
+        inner.active = false;
+    }
+
+    public void slideIn() {
+        this.animatingIn = true;
+        this.animatingOut = false;
+
+        if (direction == Direction.LEFT) offsetX = -30f;
+        if (direction == Direction.RIGHT) offsetX = 30f;
+        if (direction == Direction.TOP) offsetY = -30f;
+        if (direction == Direction.BOTTOM) offsetY = 30f;
+
+        this.opacity = 0f;
+        inner.active = true;
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (!inner.active || opacity <= 0f) return false;
+        return inner.mouseClicked(mouseX - offsetX, mouseY - offsetY, button);
+    }
+
+    @Override
+    public boolean isMouseOver(double mouseX, double mouseY) {
+        if (opacity <= 0f) return false;
+        return inner.isMouseOver(mouseX - offsetX, mouseY - offsetY);
+    }
+
+    @Override
+    protected void updateWidgetNarration(@NotNull NarrationElementOutput narrationElementOutput) { }
 }

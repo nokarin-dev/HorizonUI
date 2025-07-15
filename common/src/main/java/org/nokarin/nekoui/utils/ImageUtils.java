@@ -109,6 +109,22 @@ public class ImageUtils {
         }
     }
 
+    public static NativeImage resizeNativeImage(NativeImage original, int newWidth, int newHeight) {
+        NativeImage resized = new NativeImage(NativeImage.Format.RGBA, newWidth, newHeight, false);
+
+        for (int y = 0; y < newHeight; y++) {
+            for (int x = 0; x < newWidth; x++) {
+                int srcX = x * original.getWidth() / newWidth;
+                int srcY = y * original.getHeight() / newHeight;
+                int color = original.getPixelRGBA(srcX, srcY);
+                resized.setPixelRGBA(x, y, color);
+            }
+        }
+
+        original.close();
+        return resized;
+    }
+
     private static BufferedImage convertToARGB(BufferedImage image) {
         if (image.getType() == BufferedImage.TYPE_INT_ARGB) return image;
 

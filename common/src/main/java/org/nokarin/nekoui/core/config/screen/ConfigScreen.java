@@ -63,11 +63,13 @@ package org.nokarin.nekoui.core.config.screen;
 import org.nokarin.nekoui.core.Constants;
 import org.nokarin.nekoui.core.background.cache.BackgroundCache;
 import org.nokarin.nekoui.core.config.Config;
-import org.nokarin.nekoui.core.ui.button.ImageButton;
-import org.nokarin.nekoui.core.ui.button.TextButton;
-import org.nokarin.nekoui.core.ui.widget.AnimatedWidget;
+import org.nokarin.nekoui.core.gui.button.ImageButton;
+import org.nokarin.nekoui.core.gui.button.TextButton;
+import org.nokarin.nekoui.core.gui.slider.ConfigSlider;
+import org.nokarin.nekoui.core.gui.widget.AnimatedWidget;
 import org.nokarin.nekoui.core.background.Background;
 
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.gui.GuiGraphics;
@@ -94,6 +96,7 @@ public class ConfigScreen extends Screen {
 	private float currentRotation = 0f;
 	private float targetRotation = 0f;
 	private final long startTime;
+	private EditBox frameField;
 
 	ResourceLocation BACK_ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/back_icon.png");
 	ResourceLocation NEXT_ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/next_icon.png");
@@ -128,8 +131,8 @@ public class ConfigScreen extends Screen {
 
 		// Previous butto
 		this.addRenderableWidget(new AnimatedWidget(new ImageButton(
-				centerX - previewWidth/2 - navButtonSize - PADDING * 2,
-				centerY - navButtonSize/2,
+				centerX - previewWidth / 2 - navButtonSize - PADDING * 2,
+				centerY - navButtonSize / 4,
 				navButtonSize, navButtonSize,
 				PREV_ICON_TEXTURE,
 				button -> switchBackground(-1),
@@ -137,24 +140,70 @@ public class ConfigScreen extends Screen {
 
 		// Next button
 		this.addRenderableWidget(new AnimatedWidget(new ImageButton(
-				centerX + previewWidth/2 + PADDING * 2,
-				centerY - navButtonSize/2,
+				centerX + previewWidth / 2 + PADDING * 2,
+				centerY - navButtonSize / 4,
 				navButtonSize, navButtonSize,
 				NEXT_ICON_TEXTURE,
 				button -> switchBackground(1),
 				Component.translatable("nekoui.config.next")), AnimatedWidget.Direction.RIGHT));
 
-		// Apply button
-		int responsiveButtonWidth = Math.min(BUTTON_WIDTH, width - PADDING * 4);
+		// Toggle Low Quality Mode
+		int qualityButtonWidth = Math.min(BUTTON_WIDTH, width - PADDING * 4);
 		this.addRenderableWidget(new TextButton(
-				width/2 - responsiveButtonWidth/2,
+				width / 2 - qualityButtonWidth / 2,
+				height - BUTTON_HEIGHT - PADDING * 8,
+				qualityButtonWidth,
+				BUTTON_HEIGHT,
+				Component.translatable("nekoui.config.low.quality.mode")
+						.append(" ")
+						.append(
+								Config.getInstance().isLowQualityMode()
+										? Component.translatable("nekoui.config.low.quality.mode.enable")
+										: Component.translatable("nekoui.config.low.quality.mode.disable")
+						),
+				button -> {
+					Config.getInstance().setLowQualityMode(!(Config.getInstance().isLowQualityMode()));
+
+					button.setMessage(
+							Component.translatable("nekoui.config.low.quality.mode")
+									.append(" ")
+									.append(
+											Config.getInstance().isLowQualityMode()
+													? Component.translatable("nekoui.config.low.quality.mode.enable")
+													: Component.translatable("nekoui.config.low.quality.mode.disable")
+									)
+					);
+
+					Config.getInstance().save();
+				},
+				TextButton.TextAlign.CENTER
+		));
+
+		// Background frame slider
+		this.addRenderableWidget(new ConfigSlider(
+				width / 2 - BUTTON_WIDTH / 2,
+				height - BUTTON_HEIGHT * 2 - PADDING * 3,
+				BUTTON_WIDTH,
+				BUTTON_HEIGHT,
+				1, 60,
+				Config.getInstance().getBackgroundFrame(),
+				val -> {
+					Config.getInstance().setBackgroundFrame(val);
+					Config.getInstance().save();
+				}
+		));
+
+		// Apply button
+		int buttonWidth = Math.min(BUTTON_WIDTH, width - PADDING * 4);
+		this.addRenderableWidget(new TextButton(
+				width / 2 - buttonWidth / 2,
 				height - BUTTON_HEIGHT - PADDING * 2,
-				responsiveButtonWidth,
+				buttonWidth,
 				BUTTON_HEIGHT,
 				Component.translatable("nekoui.config.background.apply"),
 				button -> {
 					String selected = animatedBackgrounds.get(selectedBackgroundIndex);
-					Config.setBackground(selected);
+					Config.getInstance().setBackground(selected);
 					Config.getInstance().save();
 					client.setScreen(parent);
 				},
@@ -162,7 +211,7 @@ public class ConfigScreen extends Screen {
 		));
 
 		// Initialize selected index based on current config
-		String currentBg = Config.getInstance().background;
+		String currentBg = Config.getInstance().getBackground();
 		selectedBackgroundIndex = Math.max(0, animatedBackgrounds.indexOf(currentBg));
 		targetRotation = selectedBackgroundIndex * (360f / Math.max(1, animatedBackgrounds.size()));
 		currentRotation = targetRotation;
@@ -261,10 +310,11 @@ public class ConfigScreen extends Screen {
 		// Render previews
 		for (PreviewItem item : previewItems) {
 			float scale = 0.5f + 0.5f * (item.z + CAROUSEL_RADIUS) / (2 * CAROUSEL_RADIUS);
-			int previewWidth = (int)(width * PREVIEW_WIDTH_RATIO * scale);
-			int previewHeight = (int)(height * PREVIEW_HEIGHT_RATIO * scale);
-			int previewX = (int)item.x - previewWidth/2;
-			int previewY = centerY - previewHeight/2;
+			float previewScaleFactor = 0.6f;
+			int previewWidth = (int)(width * PREVIEW_WIDTH_RATIO * scale * previewScaleFactor);
+			int previewHeight = (int)(height * PREVIEW_HEIGHT_RATIO * scale * previewScaleFactor);
+			int previewX = (int)item.x - previewWidth / 2;
+			int previewY = centerY - previewHeight / 2 - 60;
 
 			// Draw preview frame
 			if (item.z > 0) {
@@ -297,16 +347,12 @@ public class ConfigScreen extends Screen {
 							previewX + previewWidth, previewY + previewHeight,
 							0xFF2C2C2C);
 
-					// Draw background preview frame
-					int frameIndex = (item.index == selectedBackgroundIndex)
-							? (int)((System.currentTimeMillis() / 50) % frames.length)
-							: 0;
-
-					ResourceLocation registeredId = BackgroundCache.registerTexture(frames[frameIndex]);
+					// Draw background preview fram
+					ResourceLocation registeredId = BackgroundCache.registerTexture(frames[0]);
 					if (registeredId == null) return;
 
-					RenderSystem.setShaderTexture(0, registeredId);
 					RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
+					RenderSystem.setShaderTexture(0, registeredId);
 					graphics.blit(registeredId, previewX, previewY, 0, 0,
 							previewWidth, previewHeight, previewWidth, previewHeight);
 					RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);

@@ -106,14 +106,14 @@ public final class NekoUI {
     }
 
     public static void init() {
-        UPDATER.checkForUpdates(() -> Constants.LOG.info("NekoUI > Update check completed."));
+        UPDATER.checkForUpdates(() -> Constants.UPDATE_LOG.info("Update check completed."));
 
         if (Constants.isDebugging()) {
             Constants.LOG.setDebugMode(true);
         }
 
-        Constants.LOG.debugWarn("NekoUI > You are running in a debugging environment, some features may not function properly!");
-        Constants.LOG.debugInfo("NekoUI > Detected OS: %1$s (Architecture: %2$s, Is 64-Bit: %3$s)", OSUtils.OS_NAME, OSUtils.OS_ARCH, OSUtils.IS_64_BIT);
+        Constants.LOG.debugWarn("You are running in a debugging environment, some features may not function properly!");
+        Constants.LOG.debugInfo("Detected OS: %1$s (Architecture: %2$s, Is 64-Bit: %3$s)", OSUtils.OS_NAME, OSUtils.OS_ARCH, OSUtils.IS_64_BIT);
 
         if (initCallback != null) {
             initCallback.run();
