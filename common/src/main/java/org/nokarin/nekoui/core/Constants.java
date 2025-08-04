@@ -75,9 +75,8 @@ import java.util.function.Supplier;
 public class Constants {
     // Mod Information
     public static final String MOD_NAME = "NekoUI";
-    public static final String VERSION_ID = "v1.0.2";
+    public static final String VERSION_ID = "v1.0.3";
     public static final String VERSION_TYPE = "release";
-    public static final String SUPPORT_MINECRAFT_VERSION = "1.21.1";
     public static final String MOD_ID = "nekoui";
     public static final String APP_ID = "nekoui";
     public static final String configDir = OSUtils.USER_DIR + File.separator + "config";
@@ -85,15 +84,20 @@ public class Constants {
     public static final String MOD_NAMESPACE = "nekoui";
 
     // RPC
-    public static final String CLIENT_ID = "1323688954679267489";
+    public static final long CLIENT_ID = 1323688954679267489L;
 
     // Minecraft Information
     public static final String MCVersion = SharedConstants.getCurrentVersion().getName();
     public static final int MCBuildProtocol = StringUtils.getValidInteger("340").getSecond();
     public static String GAME_LOADER = null;
     public static boolean IS_GAME_CLOSING = false;
-    public static final LoggingImpl LOG = new ApacheLogger(MOD_ID);
-    public static final LoggingImpl UPDATE_LOG = new ApacheLogger(MOD_ID + "/UpdateChecker");
+
+    // Logging
+    public static final LoggingImpl LOG = new ApacheLogger(MOD_NAME);
+    public static final LoggingImpl UPDATE_LOG = new ApacheLogger(MOD_NAME + "/UpdateChecker");
+    public static final LoggingImpl RPC_LOG = new ApacheLogger(MOD_NAME + "/Discord RPC");
+
+    // Mods Screen Supplier
     public static Supplier<Integer> MOD_COUNT_SUPPLIER = null;
     public static ModScreenSupplier MOD_SCREEN_SUPPLIER = null;
 

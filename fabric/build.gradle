@@ -35,8 +35,8 @@ dependencies {
     implementation(include("com.twelvemonkeys.imageio:imageio-metadata:$project.imageio_version"))
     implementation(include("com.twelvemonkeys.imageio:imageio-jpeg:$project.imageio_version"))
 
-    // DiscordRPC Implementation
-    implementation(include("io.github.CDAGaming:DiscordIPC:$project.discord_ipc"))
+    // Discord Game SDK Implementation
+    implementation(include("com.github.JnCrMx:discord-game-sdk4j:$project.discord_sdk"))
 
     modImplementation "com.terraformersmc:modmenu:${project.mod_menu}", {
         exclude module: 'fabric-api'

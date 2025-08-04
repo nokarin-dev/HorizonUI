@@ -70,11 +70,13 @@ import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import org.jetbrains.annotations.NotNull;
 
 public class VersionInfoWidget extends AbstractWidget {
     private final ResourceLocation texture;
     private final float scale;
+    private float externalOpacity = 1.0f;
 
     public VersionInfoWidget(int x, int y, int width, int height, ResourceLocation texture, float scale) {
         super(x, y, width, height, Component.empty());
@@ -85,9 +87,19 @@ public class VersionInfoWidget extends AbstractWidget {
     @Override
     public void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         Minecraft mc = Minecraft.getInstance();
+        int baseColor = this.active ? 0xFFFFFF : 0xA0A0A0;
+        int alpha = Math.min(255, Math.max(0, (int)(externalOpacity * 255)));
+        int textColor = (alpha << 24) | (baseColor & 0xFFFFFF);
 
         // Draw texture
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, externalOpacity);
+
         graphics.blit(texture, this.getX(), this.getY(), 0, 0, this.getWidth(), this.getHeight(), this.getWidth(), this.getHeight());
+
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.disableBlend();
 
         // Draw text on top (centered)
         graphics.pose().pushPose();
@@ -103,8 +115,8 @@ public class VersionInfoWidget extends AbstractWidget {
         int versionX = (int) ((this.getWidth() / 2.0f - mc.font.width(versionT) / 2.0f) / scale);
         int versionY = (int) ((this.getHeight() / 2.0f - mc.font.lineHeight / 2.0f) / scale);
 
-        graphics.drawString(mc.font, nekouiT, nekouiX - 8, nekouiY + 2, 0xFFFFFF);
-        graphics.drawString(mc.font, versionT, versionX - 29, versionY + 16, 0xFFFFFF);
+        graphics.drawString(mc.font, nekouiT, nekouiX - 8, nekouiY + 2, textColor);
+        graphics.drawString(mc.font, versionT, versionX - 29, versionY + 16, textColor);
         graphics.pose().popPose();
     }
 
@@ -118,4 +130,8 @@ public class VersionInfoWidget extends AbstractWidget {
 
     @Override
     public void playDownSound(@NotNull SoundManager soundManager) { }
+
+    public void setExternalOpacity(float opacity) {
+        this.externalOpacity = opacity;
+    }
 }

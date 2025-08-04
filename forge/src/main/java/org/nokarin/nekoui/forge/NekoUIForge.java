@@ -60,7 +60,7 @@
  */
 package org.nokarin.nekoui.forge;
 
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import org.nokarin.nekoui.core.commands.NekoUICommand;
 import org.nokarin.nekoui.core.config.screen.ConfigScreen;
 import org.nokarin.nekoui.core.Constants;
 import org.nokarin.nekoui.forge.mods.ModScreenSuppliers;
@@ -70,6 +70,8 @@ import org.nokarin.nekoui.NekoUI;
 
 import net.minecraft.client.gui.screens.TitleScreen;
 
+import net.minecraftforge.client.event.RegisterClientCommandsEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -79,6 +81,8 @@ import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.fml.common.Mod;
 
 import org.jetbrains.annotations.NotNull;
+import org.spongepowered.asm.mixin.MixinEnvironment;
+import org.spongepowered.asm.mixin.Mixins;
 
 @Mod(Constants.MOD_ID)
 public class NekoUIForge {
@@ -103,6 +107,9 @@ public class NekoUIForge {
             Constants.MOD_SCREEN_SUPPLIER = new ModScreenSuppliers();
             Constants.GAME_LOADER = "forge";
 
+            Mixins.addConfiguration("nekoui.mixins.json");
+            MixinEnvironment.getDefaultEnvironment().setObfuscationContext("searge");
+
             new NekoUI(this::setupIntegrations);
 
             MinecraftForge.EVENT_BUS.addListener(this::onScreenOpen);
@@ -119,5 +126,10 @@ public class NekoUIForge {
         if (event.getScreen() instanceof TitleScreen) {
             event.setNewScreen(new org.nokarin.nekoui.core.gui.screens.TitleScreen());
         }
+    }
+
+    @SubscribeEvent
+    public void onRegisterClientCommands(RegisterClientCommandsEvent event) {
+        NekoUICommand.register(event.getDispatcher());
     }
 }

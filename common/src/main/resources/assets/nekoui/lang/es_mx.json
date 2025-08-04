@@ -1,0 +1,27 @@
+{
+  "nekoui.menu.play": "JUGAR",
+  "nekoui.menu.multiplayer": "Multijugador",
+  "nekoui.menu.options": "Opciones",
+  "nekoui.menu.mods": "Mods",
+  "nekoui.menu.close": "Cerrar Juego",
+  "nekoui.menu.realms": "Realms",
+  "nekoui.menu.clean_mode": "Modo Limpio",
+  
+  "nekoui.config.gui.reset.all": "Reiniciar",
+  "nekoui.config.back": "Regresar",
+  "nekoui.config.prev": "Anterior",
+  "nekoui.config.next": "Siguiente",
+  "nekoui.config.title": "Selección de Fondo",
+  "nekoui.config.background.apply": "Aplicar Fondo",
+  "nekoui.config.low.quality.mode": "Modo de Baja Calidad: ",
+  "nekoui.config.low.quality.mode.enable": "ENCENDIDO",
+  "nekoui.config.low.quality.mode.disable": "APAGADO",
+
+  "nekoui.rpc.connect": "Discord RPC conectado.",
+  "nekoui.rpc.loaded": "Discord RPC cargado (Conectado como %2$s)",
+  "nekoui.rpc.error.update": "No se puede actualizar la presencia, no conectado a Discord.",
+  "nekoui.rpc.error.connection": "Error al conectar con Discord RPC.",
+  "nekoui.rpc.error.client": "No se detectó ningún cliente de Discord.",
+  "nekoui.rpc.error.ipc": "Discord RPC falló al cargar y se ha cerrado: %1$s",
+  "nekoui.rpc.close": "Cerrando Discord RPC..."
+}

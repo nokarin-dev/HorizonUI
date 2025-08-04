@@ -68,6 +68,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import org.jetbrains.annotations.NotNull;
 
 public class TextIconButton extends Button {
@@ -77,6 +78,7 @@ public class TextIconButton extends Button {
     private final Component message;
     private final int iconSize;
     private float hoverAlpha = 0f;
+    private float externalOpacity = 1.0f;
 
     public TextIconButton(int x, int y, int width, int height, Component message, OnPress onPress, TextAlign align, ResourceLocation icon, float fontScale, int iconSize) {
         super(x, y, width, height, message, onPress, DEFAULT_NARRATION);
@@ -98,7 +100,9 @@ public class TextIconButton extends Button {
     @Override
     public void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         var font = Minecraft.getInstance().font;
-        int textColor = this.active ? 0xFFFFFF : 0xA0A0A0;
+        int baseColor = this.active ? 0xFFFFFF : 0xA0A0A0;
+        int alpha = Math.min(255, Math.max(0, (int)(externalOpacity * 255)));
+        int textColor = (alpha << 24) | (baseColor & 0xFFFFFF);
 
         // Smooth fade for background hover
         float targetAlpha = isHoveredOrFocused() ? 0.6f : 0f;
@@ -113,7 +117,15 @@ public class TextIconButton extends Button {
         if (icon != null) {
             iconOffset = iconSize + 8;
             int iconY = this.getY() + (this.getHeight() - iconSize) / 2;
+
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, externalOpacity);
+
             graphics.blit(icon, this.getX() + 4, iconY, 0, 0, iconSize, iconSize, iconSize, iconSize);
+
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.disableBlend();
         }
 
         // Limit width for text
@@ -139,7 +151,7 @@ public class TextIconButton extends Button {
             int badgeX = getX() + 55;
             int badgeY = getY() + 4;
 
-            graphics.drawString(font, String.valueOf(Constants.getModCount()), badgeX + 8, badgeY + 2, 0xFFFFFF);
+            graphics.drawString(font, String.valueOf(Constants.getModCount()), badgeX + 8, badgeY + 2, textColor);
         }
 
         graphics.pose().pushPose();
@@ -147,5 +159,9 @@ public class TextIconButton extends Button {
         graphics.pose().scale(fontScale, fontScale, 1.0f);
         graphics.drawString(font, trimmedText, 0, 0, textColor);
         graphics.pose().popPose();
+    }
+
+    public void setExternalOpacity(float opacity) {
+        this.externalOpacity = opacity;
     }
 }

@@ -70,7 +70,9 @@ subprojects {
         mavenLocal()
         mavenCentral()
 
-        maven { url = "https://maven.terraformersmc.com/" }
+        maven { url = "https://jitpack.io" } // Discord Game SDK
+
+        maven { url = "https://maven.terraformersmc.com" } // ModMenu
 
         maven { url = 'https://maven.lenni0451.net/releases' }
         maven { url = 'https://maven.lenni0451.net/snapshots' }

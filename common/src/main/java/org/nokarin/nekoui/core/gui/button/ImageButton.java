@@ -94,10 +94,14 @@ public class ImageButton extends Button {
     @Override
     protected void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         if(this.visible) {
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, externalOpacity);
-            RenderSystem.setShaderTexture(0, this.texture);
+
             graphics.blit(this.texture, this.getX(), this.getY(), 0, 0, this.width, this.height, this.iconWidth, this.iconHeight);
+
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.disableBlend();
 
             if (this.isHoveredOrFocused() && tooltip != null && !tooltip.isEmpty()) {
                 graphics.renderComponentTooltip(Minecraft.getInstance().font, tooltip, mouseX, mouseY);

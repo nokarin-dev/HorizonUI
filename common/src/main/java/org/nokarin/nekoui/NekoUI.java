@@ -62,7 +62,6 @@ package org.nokarin.nekoui;
 
 import org.nokarin.nekoui.core.config.Config;
 import org.nokarin.nekoui.core.Constants;
-import org.nokarin.nekoui.core.rpc.intergrations.IPCListeners;
 import org.nokarin.nekoui.updater.ModVersionChecker;
 import org.nokarin.nekoui.core.rpc.DiscordRpc;
 import org.nokarin.nekoui.utils.GameUtils;
@@ -80,7 +79,6 @@ public final class NekoUI {
     private static boolean initialized = false;
     private static Runnable initCallback;
 
-    public static final DiscordRpc DISCORD_RPC = new DiscordRpc();
     public static boolean isDataLoaded = false;
     public static Minecraft instance;
     public static User session;
@@ -93,7 +91,7 @@ public final class NekoUI {
             Constants.UPDATE_JSON,
             Constants.VERSION_ID,
             Constants.VERSION_TYPE,
-            Constants.SUPPORT_MINECRAFT_VERSION
+            Constants.MCVersion
     );
 
     public NekoUI(final Runnable callback) {
@@ -121,7 +119,7 @@ public final class NekoUI {
 
         isDataLoaded = true;
 
-        DISCORD_RPC.init(new IPCListeners());
+        DiscordRpc.init();
         Config.getInstance();
         initialized = true;
     }
@@ -140,8 +138,6 @@ public final class NekoUI {
 
                     username = GameUtils.getUsername();
                     uuid = GameUtils.getUuid();
-
-                    DISCORD_RPC.tick();
                 } else if (session != null) {
                     init();
                 }

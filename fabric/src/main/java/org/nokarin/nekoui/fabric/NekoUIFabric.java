@@ -62,9 +62,11 @@ package org.nokarin.nekoui.fabric;
 
 import org.nokarin.nekoui.NekoUI;
 import org.nokarin.nekoui.core.Constants;
+import org.nokarin.nekoui.core.commands.NekoUICommand;
 import org.nokarin.nekoui.fabric.mods.ModScreenSuppliers;
 import org.nokarin.nekoui.utils.OSUtils;
 
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 
@@ -79,6 +81,10 @@ public final class NekoUIFabric implements ClientModInitializer {
             if (OSUtils.JAVA_SPEC < 1.8f) {
                 throw new UnsupportedOperationException(String.format("Incompatible JVM!!! %1$s requires Java 8 or above to work properly!", Constants.MOD_ID));
             }
+
+            CommandRegistrationCallback.EVENT.register((commandDispatcher, commandBuildContext, commandSelection) -> {
+                NekoUICommand.register(commandDispatcher);
+            });
 
             Constants.GAME_LOADER = "fabric";
             Constants.MOD_SCREEN_SUPPLIER = new ModScreenSuppliers();

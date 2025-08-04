@@ -69,6 +69,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class TextButton extends Button {
     private final TextAlign alignment;
+    private float externalOpacity = 1.0f;
 
     public TextButton(int x, int y, int width, int height, Component message, OnPress onPress, TextAlign align) {
         super(x, y, width, height, message, onPress, DEFAULT_NARRATION);
@@ -82,7 +83,9 @@ public class TextButton extends Button {
     @Override
     public void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         var font = Minecraft.getInstance().font;
-        int textColor = this.active ? 0xFFFFFF : 0xA0A0A0;
+        int baseColor = this.active ? 0xFFFFFF : 0xA0A0A0;
+        int alpha = Math.min(255, Math.max(0, (int)(externalOpacity * 255)));
+        int textColor = (alpha << 24) | (baseColor & 0xFFFFFF);
 
         if (isHoveredOrFocused()) {
             graphics.fill(getX(), getY(), getX() + width, getY() + height, 0x80000000); // semi-transparent black
@@ -107,5 +110,9 @@ public class TextButton extends Button {
         }
 
         graphics.drawString(font, trimmedText, textX, textY, textColor);
+    }
+
+    public void setExternalOpacity(float opacity) {
+        this.externalOpacity = opacity;
     }
 }

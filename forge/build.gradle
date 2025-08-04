@@ -47,8 +47,8 @@ dependencies {
     forgeRuntimeLibrary(implementation(include("com.twelvemonkeys.imageio:imageio-metadata:$project.imageio_version")))
     forgeRuntimeLibrary(implementation(include("com.twelvemonkeys.imageio:imageio-jpeg:$project.imageio_version")))
 
-    // DiscordRPC Implementation
-    forgeRuntimeLibrary(implementation(include("io.github.CDAGaming:DiscordIPC:$project.discord_ipc")))
+    // Discord Game SDK Implementation
+    forgeRuntimeLibrary(implementation(include("com.github.JnCrMx:discord-game-sdk4j:$project.discord_sdk")))
 
     common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
     shadowCommon(project(path: ':common', configuration: 'transformProductionForge')) { transitive = false }

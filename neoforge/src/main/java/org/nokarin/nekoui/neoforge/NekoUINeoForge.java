@@ -60,6 +60,7 @@
  */
 package org.nokarin.nekoui.neoforge;
 
+import org.nokarin.nekoui.core.commands.NekoUICommand;
 import org.nokarin.nekoui.core.config.screen.ConfigScreen;
 import org.nokarin.nekoui.core.Constants;
 import org.nokarin.nekoui.neoforge.mods.ModScreenSuppliers;
@@ -69,6 +70,7 @@ import org.nokarin.nekoui.NekoUI;
 
 import net.minecraft.client.gui.screens.TitleScreen;
 
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
@@ -119,5 +121,10 @@ public final class NekoUINeoForge {
         if (event.getScreen() instanceof TitleScreen) {
             event.setNewScreen(new org.nokarin.nekoui.core.gui.screens.TitleScreen());
         }
+    }
+
+    @SubscribeEvent
+    public void onRegisterClientCommands(RegisterClientCommandsEvent event) {
+        NekoUICommand.register(event.getDispatcher());
     }
 }

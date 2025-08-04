@@ -26,8 +26,8 @@ dependencies {
     implementation "com.twelvemonkeys.imageio:imageio-metadata:$project.imageio_version"
     implementation "com.twelvemonkeys.imageio:imageio-jpeg:$project.imageio_version"
 
-    // DiscordRPC Implementation
-    implementation "io.github.CDAGaming:DiscordIPC:$project.discord_ipc"
+    // Discord Game SDK Implementation
+    implementation "com.github.JnCrMx:discord-game-sdk4j:$project.discord_sdk"
 }
 
 sourcesJar {
