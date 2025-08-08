@@ -60,14 +60,15 @@
  */
 package org.nokarin.nekoui.core.gui.widget;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import org.nokarin.nekoui.core.gui.button.ImageButton;
+import org.nokarin.nekoui.core.gui.button.TextButton;
+import org.nokarin.nekoui.core.gui.button.TextIconButton;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 
 import org.jetbrains.annotations.NotNull;
-import org.nokarin.nekoui.core.gui.button.ImageButton;
 
 public class AnimatedWidget extends AbstractWidget {
     private final AbstractWidget inner;
@@ -89,10 +90,12 @@ public class AnimatedWidget extends AbstractWidget {
 
         this.animatingOut = false;
 
-        if (direction == Direction.LEFT) this.offsetX = -30f;
-        if (direction == Direction.RIGHT) this.offsetX = 30f;
-        if (direction == Direction.TOP) this.offsetY = -30f;
-        if (direction == Direction.BOTTOM) this.offsetY = 30f;
+        switch(direction) {
+            case LEFT -> this.offsetX = -30f;
+            case RIGHT -> this.offsetX = 30f;
+            case TOP -> this.offsetY = -30f;
+            case BOTTOM -> this.offsetY = 30f;
+        }
     }
 
     @Override
@@ -118,23 +121,27 @@ public class AnimatedWidget extends AbstractWidget {
             // Slide out (accelerate in direction)
             float slideSpeed = 1.5f;
 
-            if (direction == Direction.LEFT) offsetX -= slideSpeed;
-            if (direction == Direction.RIGHT) offsetX += slideSpeed;
-            if (direction == Direction.TOP) offsetY -= slideSpeed;
-            if (direction == Direction.BOTTOM) offsetY += slideSpeed;
+            switch(direction) {
+                case LEFT -> offsetX -= slideSpeed;
+                case RIGHT -> offsetX += slideSpeed;
+                case TOP -> offsetY -= slideSpeed;
+                case BOTTOM -> offsetY += slideSpeed;
+            }
         }
 
         if (opacity <= 0f) return; // Invisible: skip rendering
 
-        if (inner instanceof ImageButton imageButton) {
-            imageButton.setExternalOpacity(opacity);
+        switch(inner) {
+            case TextButton textButton -> textButton.setExternalOpacity(opacity);
+            case ImageButton imageButton -> imageButton.setExternalOpacity(opacity);
+            case TextIconButton textIconButton -> textIconButton.setExternalOpacity(opacity);
+            case VersionInfoWidget versionInfoWidget -> versionInfoWidget.setExternalOpacity(opacity);
+            default -> throw new IllegalStateException("Unexpected value: " + inner);
         }
 
         graphics.pose().pushPose();
         graphics.pose().translate(offsetX, offsetY, 0);
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, opacity);
         inner.render(graphics, mouseX, mouseY, delta);
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
         graphics.pose().popPose();
     }
 
@@ -148,10 +155,12 @@ public class AnimatedWidget extends AbstractWidget {
         this.animatingIn = true;
         this.animatingOut = false;
 
-        if (direction == Direction.LEFT) offsetX = -30f;
-        if (direction == Direction.RIGHT) offsetX = 30f;
-        if (direction == Direction.TOP) offsetY = -30f;
-        if (direction == Direction.BOTTOM) offsetY = 30f;
+        switch(direction) {
+            case LEFT -> this.offsetX = -30f;
+            case RIGHT -> this.offsetX = 30f;
+            case TOP -> this.offsetY = -30f;
+            case BOTTOM -> this.offsetY = 30f;
+        }
 
         this.opacity = 0f;
         inner.active = true;

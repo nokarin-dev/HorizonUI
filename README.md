@@ -47,15 +47,18 @@ To get started, download the mod .jar file from one of the trusted platforms or 
 # Supported Versions
 | Minecraft Version | Status | NekoUI Version |
 |-------------------|--------|----------------|
-| 1.21.x            | stable | v1.0.2         |
-| 1.20.x            | stable | v1.0.2         |
+| 1.21.x            | beta   | v1.0.3         |
+| 1.20.x            | beta   | v1.0.3         |
 ****
 # Credits
 > Huge thanks to everyone involved in making NekoUI possible:
-> - nokarin (Mods Developers, Code QC, UI Designer)
-> - Han's (Original Creator, Translator, UI Designer)
+> - nokarin (Mod Developers, Code QC, UI Designer, Mod Tester)
+> - Han's (Founder, Translator, UI Designer)
 > - AetherLumine (Translator)
 > - howtoscriptinpython (Translator for russian & ukraine)
+> - ExplerHD (Mod Tester)
+> - noxzym (Mod Tester)
+> - alfaruqi (Translator for arabic, brazil, mexican, italian, german, and georgian)
 ****
 # License
 ```
