@@ -49,7 +49,7 @@ dependencies {
 def replaceProperties = [
         'mod_id': project.property('mod_id'),
         'mod_name': project.property('mod_name'),
-        'version': "${project.property('version_id')}-${project.property('version_label')}",
+        'version': project.property('version_id'),
         'mc_version': project.property('minecraft_version'),
         'loader_version_range': project.property('fabric_loader_version_range'),
         'game_version_range': project.property('fabric_game_version_range'),

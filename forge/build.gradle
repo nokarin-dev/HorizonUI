@@ -57,7 +57,7 @@ dependencies {
 def replaceProperties = [
         'mod_id': project.property('mod_id'),
         'mod_name': project.property('mod_name'),
-        'version': "${project.property('version_id')}-${project.property('version_label')}",
+        'version': project.property('version_id'),
         'mc_version': project.property('minecraft_version'),
         'forge_id': name,
         'fml_version_range': project.property('fml_version_range'),
