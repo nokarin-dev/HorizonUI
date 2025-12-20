@@ -6,7 +6,6 @@
   "client": [
     "MinecraftCloseMixin",
     "MinecraftWindowTitleMixin",
-    "ScreenAccessor",
     "ScreenMixin",
     "TitleScreenMixin",
     "UIInterceptorMixin"
