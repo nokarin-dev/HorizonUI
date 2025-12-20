@@ -17,6 +17,8 @@
   "nekoui.config.low.quality.mode.enable": "ON",
   "nekoui.config.low.quality.mode.disable": "OFF",
 
+  "nekoui.options.credits": "Credits",
+
   "nekoui.rpc.connect": "Discord RPC connected.",
   "nekoui.rpc.loaded": "Loaded Discord RPC (Logged in as %2$s)",
   "nekoui.rpc.error.update": "Cannot update presence, not connected to Discord.",

@@ -4,6 +4,10 @@
   "compatibilityLevel": "JAVA_17",
   "minVersion": "0.8",
   "client": [
+    "MinecraftCloseMixin",
+    "MinecraftWindowTitleMixin",
+    "ScreenAccessor",
+    "ScreenMixin",
     "TitleScreenMixin",
     "UIInterceptorMixin"
   ],

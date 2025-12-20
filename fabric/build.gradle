@@ -76,9 +76,20 @@ remapJar {
     from rootProject.file("LICENSE")
 }
 
+def supportedVersions = project.minecraft_supported_version
+        .split(',')
+        .collect { it.trim() }
+        .toSet()
+        .toList()
+        .sort()
+
+def versionRange = supportedVersions.size() == 1 ?
+        supportedVersions[0] :
+        "${supportedVersions.first()}–${supportedVersions.last()}"
+
 unifiedPublishing {
     project {
-        displayName.set "NekoUI v${project.version_id} (Fabric $project.minecraft_version)"
+        displayName.set "NekoUI v${project.version_id} (Fabric ${versionRange})"
         version = project.version
         changelog = currentChangelog
         releaseType.set project.version_label
