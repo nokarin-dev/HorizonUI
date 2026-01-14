@@ -17,6 +17,9 @@ atlassian-ide-plugin.xml
 # Compiled class file
 *.class
 
+# Signature file
+*.keystore
+
 # Log file
 *.log
 
