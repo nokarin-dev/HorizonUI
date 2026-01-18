@@ -1,10 +1,10 @@
 plugins {
-    id 'com.github.johnrengelman.shadow'
+    id 'com.gradleup.shadow'
 }
 
 loom {
     forge {
-        mixinConfig "nekoui.mixins.json"
+        mixinConfig "horizonui.mixins.json"
     }
 }
 
@@ -102,32 +102,41 @@ def versionRange = supportedVersions.size() == 1 ?
         supportedVersions[0] :
         "${supportedVersions.first()}–${supportedVersions.last()}"
 
-unifiedPublishing {
-    project {
-        displayName.set "NekoUI v${project.version_id} (Forge ${versionRange})"
-        version = project.version
-        changelog = currentChangelog
-        releaseType.set project.version_label
-        List<String> mcVersions = project.minecraft_supported_version.split(",")
-        gameVersions.set mcVersions
-        gameLoaders = ["forge"]
-
-        mainPublication tasks.remapJar
-
-        if (project.hasProperty("CURSE_API_KEY") || System.getenv("CURSE_API_KEY") != null) {
-            curseforge {
-                token = project.hasProperty("CURSE_API_KEY") ? project.property("CURSE_API_KEY") : System.getenv("CURSE_API_KEY")
-                id = project.curseforge_id
-                gameVersions.addAll "Java 21"
-            }
-        }
-
-        if (project.hasProperty("MODRINTH_TOKEN") || System.getenv("MODRINTH_TOKEN") != null) {
-            modrinth {
-                token = project.hasProperty("MODRINTH_TOKEN") ? project.property("MODRINTH_TOKEN") : System.getenv("MODRINTH_TOKEN")
-                id = project.modrinth_id
-                version = "v$project.version_id-forge"
-            }
-        }
+jar {
+    manifest {
+        attributes(
+                "Enviroment"            : 'CLIENT',
+                "Main-Class"            : 'org.nokarin.horizonui.HorizonUI',
+                'Loader'                : 'Forge',
+                'MC-Compatible'         : versionRange,
+        )
     }
+}
+
+publisher {
+    List<String> mcVersions = project.minecraft_supported_version.split(",")
+
+    apiKeys {
+        modrinth project.hasProperty("MODRINTH_TOKEN") ? project.property("MODRINTH_TOKEN") : System.getenv("MODRINTH_TOKEN")
+        curseforge project.hasProperty("CURSE_API_KEY") ? project.property("CURSE_API_KEY") : System.getenv("CURSE_API_KEY")
+        github project.hasProperty("GITHUB_TOKEN") ? project.property("GITHUB_TOKEN") : System.getenv("GITHUB_TOKEN")
+    }
+
+    setDebug(true)
+
+    setCurseID project.curseforge_id
+    setModrinthID project.modrinth_id
+    setGithubRepo("https://github.com/nokarin-dev/HorizonUI")
+
+    setDisplayName "HorizonUI v${project.version_id} (Forge ${versionRange})"
+    setVersion "v$project.version_id-forge"
+    setVersionType project.version_label
+    setGameVersions mcVersions
+
+    setLoaders("forge")
+    setCurseEnvironment("client")
+    setJavaVersions("Java 17", "Java 21")
+
+    setArtifact(tasks.remapJar)
+    setChangelog currentChangelog
 }

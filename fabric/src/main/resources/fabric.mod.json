@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "${mod_id}",
   "version": "${version}",
-  "name": "NekoUI",
-  "description": "Bring a fresh UI experience to Minecraft with NekoUI and customizable backgrounds for endless variety.",
+  "name": "HorizonUI",
+  "description": "Bring a fresh UI experience to Minecraft with HorizonUI and customizable backgrounds for endless variety.",
   "authors": [
     "nokarin"
   ],
@@ -13,9 +13,8 @@
     "howtoscriptinpython"
   ],
   "contact": {
-    "homepage": "https://modrinth.com/mod/nekoui",
-    "sources": "https://github.strivo.xyz/nekoui-download",
-    "issues": "https://github.strivo.xyz/nekoui-download/issues",
+    "homepage": "https://modrinth.com/mod/horizonui",
+    "issues": "https://github.com/nokarin-dev/horizonui/issues",
     "discord": "https://discord.gg/PgfBrGrd9b"
   },
   "license": "All-Rights-Reserved",
@@ -23,14 +22,14 @@
   "environment": "client",
   "entrypoints": {
     "client": [
-      "org.nokarin.nekoui.fabric.NekoUIFabric"
+      "org.nokarin.horizonui.fabric.HorizonUIFabric"
     ],
     "modmenu": [
-      "org.nokarin.nekoui.fabric.impl.ModMenu"
+      "org.nokarin.horizonui.fabric.impl.ModMenu"
     ]
   },
   "mixins": [
-    "nekoui.mixins.json"
+    "horizonui.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${loader_version_range}",

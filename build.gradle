@@ -1,16 +1,17 @@
 import groovy.json.JsonSlurper
 
 plugins {
-    id 'dev.architectury.loom' version '1.10-SNAPSHOT' apply false
+    id 'dev.architectury.loom' version '1.13-SNAPSHOT' apply false
     id 'architectury-plugin' version '3.4-SNAPSHOT'
-    id 'com.github.johnrengelman.shadow' version '8.1.1' apply false
+    id 'com.gradleup.shadow' version '9.3.1' apply false
     id 'com.diffplug.spotless' version '6.25.0' apply false
-    id "me.shedaniel.unified-publishing" version "0.1.+" apply false
+    id "com.hypherionmc.modutils.modpublisher" version "2.1.8" apply false
 }
 
 architectury {
     minecraft = project.minecraft_version
 }
+
 
 allprojects {
     apply plugin: "java"
@@ -25,21 +26,33 @@ allprojects {
         compileOnly 'com.github.spotbugs:spotbugs-annotations:4.7.3'
     }
 
+    ext {
+        buildId = UUID.randomUUID().toString()
+    }
+
     jar {
         manifest {
             attributes(
-                    'Specification-Title'         : project.name,
-                    'Specification-Vendor'        : 'Strivo Development',
-                    'Specification-Version'       : '1.0',
-                    'Implementation-Title'        : project.name,
-                    'Implementation-Version'      : project.version,
-                    'Implementation-Vendor'       : 'Strivo Development',
-                    'Implementation-Timestamp'    : new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
-                    'Timestamp'                   : System.currentTimeMillis(),
-                    'Built-On-Java'               : "${System.getProperty('java.vm.version')} (${System.getProperty('java.vm.vendor')})",
-                    'Built-On-Minecraft'	      : minecraft_version,
-                    "Enviroment"                  : "CLIENT",
-                    "Main-Class"                  : "org.nokarin.nekoui.NekoUI",
+                    'Project-Artifact'              : project.name,
+                    'Project-Group'                 : project.group,
+                    'Project-Version'               : project.version,
+
+                    'Specification-Title'           : project.name,
+                    'Specification-Vendor'          : "Han's Projects",
+                    'Specification-Version'         : '1.0',
+
+                    'Implementation-Title'          : project.name,
+                    'Implementation-Version'        : project.version,
+                    'Implementation-Vendor'         : "Han's Projects",
+                    'Implementation-Timestamp'      : new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+
+                    'Build-Timestamp'               : System.currentTimeMillis(),
+                    'Built-On-Java'                 : "${System.getProperty('java.vm.version')} (${System.getProperty('java.vm.vendor')})",
+                    'Build-ID' : buildId,
+
+                    "Created-By"                    : 'nokarin-dev',
+                    "Sealed"                        : true,
+                    "Trusted-Library"               : true,
             )
         }
     }
@@ -53,7 +66,7 @@ allprojects {
 }
 
 subprojects {
-    apply plugin: "me.shedaniel.unified-publishing"
+    apply plugin: "com.hypherionmc.modutils.modpublisher"
     apply plugin: 'dev.architectury.loom'
     apply plugin: 'architectury-plugin'
     apply plugin: 'maven-publish'
@@ -63,7 +76,7 @@ subprojects {
     }
 
     base {
-        archivesName = "$project.mod_name-$project.version-${project.version_label}+mc$project.minecraft_version"
+        archivesName = "$project.mod_name-$project.version-${project.version_label}"
     }
 
     repositories {
@@ -93,15 +106,37 @@ subprojects {
 
     ext {
         currentChangelog = {
-            def updateJsonFile = file("versions/update.json")
+            def updateJsonFile = rootProject.file("versions/update.json")
             def updateJson = new JsonSlurper().parse(updateJsonFile)
 
-            def mcVersion = project.minecraft_version
-            def modVersion = "v$project.version"
+            def rawMcVersion = project.minecraft_version.toString()
+            def mcVersion = rawMcVersion.replaceAll(/[-+].*$/, '').trim()
 
-            def changelog = updateJson[mcVersion]?.getAt(modVersion)
-            return changelog ?: "No changelog available."
+            def rawVersion = project.version.toString()
+            def fullVersionKey = "v$rawVersion"
+            def baseVersionKey = "v${rawVersion.replaceAll(/[-+].*$/, '')}"
+
+            def versionMap = updateJson[mcVersion]
+
+            return versionMap[fullVersionKey]
+                    ?: versionMap[baseVersionKey]
+                    ?: "No changelog available."
         }.call()
+    }
+
+    tasks.register('signJar', Exec) {
+        dependsOn jar
+
+        commandLine(
+                'jarsigner',
+                '-keystore', "${rootProject.projectDir}/keystroke/horizonui.keystore",
+                '-storepass', System.getenv("KEYSTORE_PASSWORD"),
+                '-keypass', System.getenv("KEY_PASSWORD"),
+                '-sigalg', 'SHA256withRSA',
+                '-digestalg', 'SHA-256',
+                jar.archiveFile.get().asFile.absolutePath,
+                'horizonui'
+        )
     }
 
     java {

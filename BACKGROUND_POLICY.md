@@ -1,21 +1,21 @@
-# NekoUI Extension Policy
-This document outlines the policy regarding **external extensions** in the NekoUI project, particularly background assets for both NekoUI: Java Edition and NekoUI: Bedrock Edition.
+# HorizonUI Extension Policy
+This document outlines the policy regarding **external extensions** in the HorizonUI project, particularly background assets for both HorizonUI: Java Edition and HorizonUI: Bedrock Edition.
 
 ---
 
 ## Overview
-NekoUI supports **external custom backgrounds** (static or animated) via a flexible resource pack system.  
+HorizonUI supports **external custom backgrounds** (static or animated) via a flexible resource pack system.  
 These background extensions are **not part of the core mod**, and may be created, modified, and shared independently.
 
 ---
 
 ## Community Rules
-- **NSFW backgrounds** or any sexually explicit, violent, or otherwise inappropriate content are **strictly prohibited** in any official NekoUI community (Discord, forums, etc.).
+- **NSFW backgrounds** or any sexually explicit, violent, or otherwise inappropriate content are **strictly prohibited** in any official HorizonUI community (Discord, forums, etc.).
 - You may use such content **for personal use only**, or **share it privately or outside the official community**.
 
 ---
 
-## NekoUI: Bedrock Edition
+## HorizonUI: Bedrock Edition
 ### 1. Default Background
 - By default, the Bedrock Edition using minecraft default paranoma backgrounds.
 - No third-party, franchise-based, or copyrighted backgrounds are included.
@@ -27,8 +27,8 @@ These background extensions are **not part of the core mod**, and may be created
 ### 3. Modification Restrictions
 It is **strictly prohibited** to modify the following core files:
 - All files inside `.hans_common_files`, except:
-    - `hans_animated_background.json`
-    - `hans_loading_background.json`
+  - `hans_animated_background.json`
+  - `hans_loading_background.json`
 - All files in `hans_common_files_experimental`
 
 If you have your own modifications with your own code, you are encouraged to use the `modifications`: `{}` section inside your extension, and place them under:
@@ -42,14 +42,14 @@ There are **no restrictions** on modifying:
 
 ---
 
-## NekoUI: Java Edition
+## HorizonUI: Java Edition
 ### 1. Default Background
 - The mod includes only a **solid black static background** by default.
 - No third-party or copyrighted material.
 
 ### 2. External Background Support
 - Custom backgrounds must follow this folder structure:  
-  `assets/nekoui/background/<name>/`
+  `assets/HorizonUI/background/<name>/`
 - Animated backgrounds should contain sequential frame files (e.g., `frame0.png`, `frame1.png`, etc.).
 - There is **no frame limit**, but system performance may vary depending on the number and resolution of frames.
 
@@ -62,8 +62,8 @@ You are **allowed to**:
 - Publicly distribute your background packs (e.g., on GitHub, Modrinth, CurseForge).
 
 You are **not allowed to**:
-- Redistribute the NekoUI mod or compiled code with your background.
-- Claim your extension as “official” or endorsed by the NekoUI team.
+- Redistribute the HorizonUI mod or compiled code with your background.
+- Claim your extension as “official” or endorsed by the HorizonUI team.
 - Use commercial assets in your backgrounds unless you fully own or are licensed to use them.
 
 ---
@@ -74,5 +74,5 @@ You are **not allowed to**:
 
 ---
 
-By using or creating extensions for NekoUI, you agree to this policy.  
-For submissions, showcases, or questions, please contact the Author or join the official NekoUI Discord server.
+By using or creating extensions for HorizonUI, you agree to this policy.  
+For submissions, showcases, or questions, please contact the Author or join the official HorizonUI Discord server.

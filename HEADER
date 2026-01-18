@@ -1,17 +1,15 @@
 /**
  * All Rights Reserved
  * <p>
- * Copyright © 2025 by nokarin. All Rights Reserved.
+ * Copyright © 2026 by nokarin. All Rights Reserved.
  * <p>
- * Note: This license is based on common principles of “All Rights Reserved” and designed to be clear and understandable for community modding use. While not written by a legal professional, it outlines specific usage terms intended to protect the integrity of the NekoUI project.
- * <p>
- * ---
+ * Note: This license is based on common principles of “All Rights Reserved” and designed to be clear and understandable for community modding use. While not written by a legal professional, it outlines specific usage terms intended to protect the integrity of the HorizonUI project.
  * <p>
  * TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
  * <p>
  * 1. Definitions:
  *    - "Author" refers to nokarin.
- *    - "Project" refers to the NekoUI project, including all associated source code, assets, and documentation.
+ *    - "Project" refers to the HorizonUI project, including all associated source code, assets, and documentation.
  *    - "You" or "Your" refers to any individual or entity using the Project under this License.
  *    - "Background Assets" refers to visual background files (static or animated) supported by the Project via external resource packs.
  * <p>
@@ -31,7 +29,7 @@
  *    The Project is intended for free, non-commercial use. Monetization (such as ads, subscriptions, or paid access) that relies directly on the Project is not allowed unless explicitly permitted in writing.
  * <p>
  * 5. No Affiliation Disclaimer:
- *    NekoUI is an independent project and is not affiliated with, endorsed by, or associated with any third-party company, game, or brand. Any external background assets used or created by users remain their own responsibility.
+ *    HorizonUI is an independent project and is not affiliated with, endorsed by, or associated with any third-party company, game, or brand. Any external background assets used or created by users remain their own responsibility.
  * <p>
  * 6. Ownership:
  *    All rights, title, and interest in the Project remain with the Author. This License grants usage rights only—it does not transfer ownership of the Project or any part thereof.
@@ -60,19 +58,6 @@
  *    b. You may share the Project only by linking to the official pages (GitHub, Modrinth, CurseForge, etc.).
  *    c. Re-uploading the mod is prohibited unless authorized.
  *    d. Clear attribution to the Author ("nokarin") is required in any redistributable or public-facing content involving the Project.
- * <p>
- * 14. Contributor Exception
- *    This section applies only to the repository "NekoUI-Resources".
- * <p>
- *    a. You may contribute original assets to the `assets/` folder, such as translation files or UI variants.
- *    b. All contributions must be:
- *       - Free of third-party rights
- *       - Non-commercial
- *       - Compatible with the format and structure of the repository
- *    c. By submitting content, You agree that:
- *       - The Author has the right to use, modify, and publish your work as part of the Project
- *       - No compensation is owed beyond optional credit
- *    d. This section does **not** apply to the main NekoUI codebase or other repositories.
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */

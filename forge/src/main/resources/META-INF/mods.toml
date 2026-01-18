@@ -3,8 +3,8 @@ loaderVersion = "${fml_version_range}"
 license = "All Rights Reserved."
 logoFile = "${mod_id}.png"
 credits = "All Contributor Of Han's Projects"
-issueTrackerURL = "https://github.strivo.xyz/nekoui-download/issues"
-displayURL = "https://modrinth.com/mod/nekoui"
+issueTrackerURL = "https://github.com/nokarin-dev/horizonui/issues"
+displayURL = "https://modrinth.com/mod/horizonui"
 authors = "nokarin"
 
 [[mods]]
@@ -12,9 +12,9 @@ modId = "${mod_id}"
 version = "${version}"
 displayName = "${mod_name}"
 description = '''
-Bring a fresh UI experience to Minecraft with NekoUI and customizable backgrounds for endless variety.
+Bring a fresh UI experience to Minecraft with HorizonUI and customizable backgrounds for endless variety.
 '''
-updateJSONURL = "https://raw.githubusercontent.com/sitcommunity/nekoui-download/main/update.json"
+updateJSONURL = "https://raw.githubusercontent.com/nokarin-dev/horizonui/main/update/update.json"
 
 [[dependencies.${mod_id}]]
 modId = "forge"

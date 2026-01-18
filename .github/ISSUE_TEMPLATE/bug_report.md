@@ -26,7 +26,7 @@ If applicable, add screenshots to help explain your problem.
 **Desktop (please complete the following information):**
  - OS: [e.g. Windows]
  - Minecraft Version [e.g. 1.20.1]
- - NekoUI Version [e.g 1.0-SNAPSHOT]
+ - HorizonUI Version [e.g 1.0-SNAPSHOT]
 
 **Additional context**
 Add any other context about the problem here.
