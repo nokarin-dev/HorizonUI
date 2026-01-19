@@ -154,10 +154,6 @@ public class FlexLayout {
 
         boolean isHorizontal = direction == Direction.ROW || direction == Direction.ROW_REVERSE;
 
-        // Calculate available space
-        int availableWidth = screenWidth - padding.getHorizontal();
-        int availableHeight = screenHeight - padding.getVertical();
-
         // Calculate total size and find flex items
         int totalFixedSize = 0;
         int totalFlexGrow = 0;
@@ -174,59 +170,75 @@ public class FlexLayout {
             totalFlexGrow += item.flexGrow;
         }
 
-        // Add spacing between items
         int totalSpacing = spacing * (items.size() - 1);
         totalFixedSize += totalSpacing;
 
-        // Calculate flex space
-        int availableMainSize = isHorizontal ? availableWidth : availableHeight;
-        int flexSpace = Math.max(0, availableMainSize - totalFixedSize);
-        int flexUnit = totalFlexGrow > 0 ? flexSpace / totalFlexGrow : 0;
+        int flexUnit = 0;
+        int totalSize = totalFixedSize;
 
-        // Calculate starting position based on anchor
-        int totalSize = totalFixedSize + (flexUnit * totalFlexGrow);
         int startX, startY;
 
         if (isHorizontal) {
-            startX = anchor.resolveX(screenWidth, totalSize) + padding.getLeft();
-            startY = anchor.resolveY(screenHeight, maxCrossSize) + padding.getTop();
-        } else {
-            startX = anchor.resolveX(screenWidth, maxCrossSize) + padding.getLeft();
-            startY = anchor.resolveY(screenHeight, totalSize) + padding.getTop();
-        }
+            if (anchor.isCenterX()) {
+                startX = (screenWidth - totalSize) / 2;
+            } else if (anchor == UIAnchor.TOP_RIGHT || anchor == UIAnchor.CENTER_RIGHT || anchor == UIAnchor.BOTTOM_RIGHT) {
+                startX = screenWidth - totalSize - padding.getRight();
+            } else {
+                startX = padding.getLeft();
+            }
 
-        // Apply main axis alignment
-        startX = applyMainAxisAlignment(startX, availableWidth, totalSize, isHorizontal);
-        startY = applyMainAxisAlignment(startY, availableHeight, totalSize, !isHorizontal);
+            if (anchor.isCenterY()) {
+                startY = (screenHeight - maxCrossSize) / 2;
+            } else if (anchor == UIAnchor.BOTTOM_LEFT || anchor == UIAnchor.BOTTOM_CENTER || anchor == UIAnchor.BOTTOM_RIGHT) {
+                startY = screenHeight - maxCrossSize - padding.getBottom();
+            } else {
+                startY = padding.getTop();
+            }
+        } else {
+            if (anchor.isCenterX()) {
+                startX = (screenWidth - maxCrossSize) / 2;
+            } else if (anchor == UIAnchor.TOP_RIGHT || anchor == UIAnchor.CENTER_RIGHT || anchor == UIAnchor.BOTTOM_RIGHT) {
+                startX = screenWidth - maxCrossSize - padding.getRight();
+            } else {
+                startX = padding.getLeft();
+            }
+
+            if (anchor.isCenterY()) {
+                startY = (screenHeight - totalSize) / 2;
+            } else if (anchor == UIAnchor.BOTTOM_LEFT || anchor == UIAnchor.BOTTOM_CENTER || anchor == UIAnchor.BOTTOM_RIGHT) {
+                startY = screenHeight - totalSize - padding.getBottom();
+            } else {
+                startY = padding.getTop();
+            }
+        }
 
         // Position widgets
         int currentX = startX;
         int currentY = startY;
 
         List<AbstractWidget> widgets = new ArrayList<>();
+        int availableWidth = screenWidth - padding.getHorizontal();
+        int availableHeight = screenHeight - padding.getVertical();
 
         for (FlexItem item : items) {
-            // Apply flex grow
-            int extraSize = item.flexGrow * flexUnit;
-
             if (isHorizontal) {
-                int widgetWidth = item.widget.getWidth() + extraSize;
+                int widgetWidth = item.widget.getWidth();
                 item.widget.setWidth(widgetWidth);
                 item.widget.setX(currentX + item.margin.getLeft());
 
                 // Apply cross axis alignment
-                int widgetY = applyCrossAxisAlignment(currentY, availableHeight, item.widget.getHeight(),
+                int widgetY = applyCrossAxisAlignment(startY, maxCrossSize, item.widget.getHeight(),
                         item.margin, false);
                 item.widget.setY(widgetY);
 
                 currentX += widgetWidth + item.margin.getHorizontal() + spacing;
             } else {
-                int widgetHeight = item.widget.getHeight() + extraSize;
+                int widgetHeight = item.widget.getHeight();
                 item.widget.setHeight(widgetHeight);
                 item.widget.setY(currentY + item.margin.getTop());
 
                 // Apply cross axis alignment
-                int widgetX = applyCrossAxisAlignment(currentX, availableWidth, item.widget.getWidth(),
+                int widgetX = applyCrossAxisAlignment(startX, maxCrossSize, item.widget.getWidth(),
                         item.margin, true);
                 item.widget.setX(widgetX);
 
@@ -236,23 +248,11 @@ public class FlexLayout {
             widgets.add(item.widget);
         }
 
-        // Apply reverse if needed
         if (direction == Direction.ROW_REVERSE || direction == Direction.COLUMN_REVERSE) {
             reversePositions(widgets, isHorizontal, startX, startY, totalSize);
         }
 
         return widgets;
-    }
-
-    private int applyMainAxisAlignment(int start, int available, int total, boolean apply) {
-        if (!apply) return start;
-
-        return switch (mainAxisAlignment) {
-            case START -> start;
-            case CENTER -> start + (available - total) / 2;
-            case END -> start + (available - total);
-            case SPACE_BETWEEN, SPACE_AROUND, SPACE_EVENLY -> start; // Handled differently
-        };
     }
 
     private int applyCrossAxisAlignment(int start, int available, int size, Spacing margin, boolean isHorizontal) {

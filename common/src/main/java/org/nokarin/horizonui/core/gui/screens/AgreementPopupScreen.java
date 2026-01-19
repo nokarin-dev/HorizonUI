@@ -63,17 +63,15 @@
  */
 package org.nokarin.horizonui.core.gui.screens;
 
-import org.nokarin.horizonui.core.background.Background;
-import org.nokarin.horizonui.core.background.BackgroundBuilder;
 import org.nokarin.horizonui.core.config.Config;
 import org.nokarin.horizonui.core.gui.button.TextButton;
 import org.nokarin.horizonui.core.gui.layout.FlexLayout;
+import org.nokarin.horizonui.core.gui.layout.Spacing;
 import org.nokarin.horizonui.core.gui.layout.UIAnchor;
 import org.nokarin.horizonui.core.gui.widget.AnimatedWidget;
 
 import net.minecraft.Util;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -82,9 +80,32 @@ import net.minecraft.network.chat.Component;
 import com.mojang.blaze3d.systems.RenderSystem;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class AgreementPopupScreen extends Screen {
     private final Screen parent;
-    private static Background cachedBackground;
+    private final List<AnimatedWidget> animatedWidgets = new ArrayList<>();
+    private float fadeProgress = 0.0f;
+    private final Minecraft client = Minecraft.getInstance();
+
+    // Agreement card dimensions
+    private static final int CARD_WIDTH = 500;
+    private static final int CARD_HEIGHT = 340;
+    private static final int CARD_PADDING = 20;
+    private static final int CORNER_RADIUS = 8;
+
+    // Colors
+    private static final int CARD_BG_COLOR = 0xE0202020;
+    private static final int CARD_BORDER_COLOR = 0xFF404040;
+    private static final int TITLE_COLOR = 0xFFFFFFFF;
+    private static final int SUBTITLE_COLOR = 0xFFCCCCCC;
+    private static final int TEXT_COLOR = 0xFFAAAAAA;
+    private static final int LINK_COLOR = 0xFF55AAFF;
+    private static final int LINK_HOVER_COLOR = 0xFF7799FF;
+    private static final int DIVIDER_COLOR = 0xFF303030;
+
+    private String hoveredLink = null;
 
     public AgreementPopupScreen(Screen parent) {
         super(Component.literal("User Agreement"));
@@ -93,65 +114,238 @@ public class AgreementPopupScreen extends Screen {
 
     @Override
     protected void init() {
-        Minecraft client = Minecraft.getInstance();
+        animatedWidgets.clear();
 
-        FlexLayout agreementLayout = new FlexLayout(
+        int cardX = (this.width - CARD_WIDTH) / 2;
+        int cardY = (this.height - CARD_HEIGHT) / 2;
+        int buttonY = cardY + CARD_HEIGHT - 60;
+
+        FlexLayout buttonLayout = new FlexLayout(
                 FlexLayout.Direction.ROW,
                 UIAnchor.CENTER,
-                0,
+                10,
                 FlexLayout.Alignment.CENTER,
                 FlexLayout.Alignment.CENTER
+        ).padding(Spacing.vertical(10));
+
+        // Decline button
+        TextButton declineButton = new TextButton(0, 0, 100, 25,
+                Component.literal("Decline"),
+                btn -> client.stop(), // Exit game
+                TextButton.TextAlign.CENTER
         );
 
-        agreementLayout.add(new TextButton(0, 0, 180, 20, Component.literal("I Agree"),
+        // Agree button
+        TextButton agreeButton = new TextButton(0, 0, 100, 25,
+                Component.literal("I Agree"),
                 btn -> {
                     Config.getInstance().setAgreed();
                     client.setScreen(parent);
-                }, TextButton.TextAlign.CENTER));
+                },
+                TextButton.TextAlign.CENTER
+        );
 
-        for (var widget : agreementLayout.build(this.width, this.height)) {
-            this.addRenderableWidget(new AnimatedWidget(widget, AnimatedWidget.Direction.BOTTOM));
+        buttonLayout.add(declineButton);
+        buttonLayout.add(agreeButton);
+
+        List<AnimatedWidget> buttons = new ArrayList<>();
+        int totalButtonWidth = 100 + 10 + 140;
+        int buttonStartX = (this.width - totalButtonWidth) / 2;
+
+        declineButton.setX(buttonStartX);
+        declineButton.setY(buttonY);
+        AnimatedWidget declineAnimated = new AnimatedWidget(declineButton, AnimatedWidget.Direction.BOTTOM);
+        buttons.add(declineAnimated);
+
+        agreeButton.setX(buttonStartX + 100 + 10);
+        agreeButton.setY(buttonY);
+        AnimatedWidget agreeAnimated = new AnimatedWidget(agreeButton, AnimatedWidget.Direction.BOTTOM);
+        buttons.add(agreeAnimated);
+
+        for (AnimatedWidget widget : buttons) {
+            this.addRenderableWidget(widget);
+            animatedWidgets.add(widget);
         }
     }
 
     @Override
     public void renderBackground(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        ResourceLocation[] frames = BackgroundBuilder.getBackground().getFramePaths();
-        if (frames.length == 0) return;
+        // Render parent screen
+        if (parent != null) {
+            parent.render(graphics, -1, -1, partialTicks);
+        }
 
-        RenderSystem.setShaderTexture(0, frames[0]);
-        RenderSystem.setShaderColor(0.5F, 0.5F, 0.5F, 1.0F);
-        graphics.blit(frames[0], 0, 0, 0, 0, width, height, width, height);
+        if (client.gameRenderer.currentEffect() != null) {
+            try {
+                client.gameRenderer.processBlurEffect(1f);
+            } catch (Exception e) {
+                // ignore
+            }
+        }
 
-        graphics.fillGradient(0, 0, width, height, 0xAA000000, 0xAA000000);
+        // Dark overlay with fade-in animation
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+
+        float targetFade = 1.0f;
+        fadeProgress = Math.min(fadeProgress + 0.05f, targetFade);
+        int overlayAlpha = (int)(fadeProgress * 180);
+        graphics.fillGradient(0, 0, width, height,
+                (overlayAlpha << 24),
+                (overlayAlpha << 24)
+        );
+
+        RenderSystem.disableBlend();
     }
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         this.renderBackground(graphics, mouseX, mouseY, delta);
+
+        int cardX = (this.width - CARD_WIDTH) / 2;
+        int cardY = (this.height - CARD_HEIGHT) / 2;
+
+        // Draw card shadow
+        graphics.fill(cardX + 4, cardY + 4, cardX + CARD_WIDTH + 4, cardY + CARD_HEIGHT + 4, 0x80000000);
+
+        // Draw card background
+        graphics.fill(cardX, cardY, cardX + CARD_WIDTH, cardY + CARD_HEIGHT, CARD_BG_COLOR);
+
+        // Draw card border
+        drawBorder(graphics, cardX, cardY);
+
+        // Header section
+        int currentY = cardY + CARD_PADDING;
+
+        // Title
+        drawCenteredScaledString(graphics,
+                this.width / 2, currentY);
+        currentY += 25;
+
+        // Subtitle
+        graphics.drawCenteredString(this.font,
+                "Please review and accept the terms of use",
+                this.width / 2, currentY, SUBTITLE_COLOR);
+        currentY += 20;
+
+        // Divider
+        graphics.fill(cardX + CARD_PADDING, currentY,
+                cardX + CARD_WIDTH - CARD_PADDING, currentY + 1, DIVIDER_COLOR);
+        currentY += 15;
+
+        // Terms content
+        List<TermLine> terms = getTermsContent();
+        for (TermLine term : terms) {
+            if (term.isLink) {
+                boolean isHovered = isMouseOverText(mouseX, mouseY,
+                        this.width / 2, currentY, term.text);
+                int linkColor = isHovered ? LINK_HOVER_COLOR : LINK_COLOR;
+
+                graphics.drawCenteredString(this.font, term.text,
+                        this.width / 2, currentY, linkColor);
+
+                if (isHovered) {
+                    hoveredLink = term.url;
+                    // Draw underline
+                    int textWidth = this.font.width(term.text);
+                    int x1 = this.width / 2 - textWidth / 2;
+                    int x2 = this.width / 2 + textWidth / 2;
+                    graphics.fill(x1, currentY + 9, x2, currentY + 10, linkColor);
+                } else if (hoveredLink != null && hoveredLink.equals(term.url)) {
+                    hoveredLink = null;
+                }
+            } else {
+                graphics.drawCenteredString(this.font, term.text,
+                        this.width / 2, currentY, term.color);
+            }
+            currentY += term.spacing;
+        }
+
+        currentY = cardY + CARD_HEIGHT - 90;
+        graphics.fill(cardX + CARD_PADDING, currentY,
+                cardX + CARD_WIDTH - CARD_PADDING, currentY + 1, DIVIDER_COLOR);
+        currentY += 10;
+
+        graphics.drawCenteredString(this.font,
+                "By clicking 'I Agree', you accept full responsibility for usage.",
+                this.width / 2, currentY, 0xFF888888);
+        graphics.drawCenteredString(this.font,
+                "This mod is provided 'AS IS' without warranty.",
+                this.width / 2, currentY + 12, 0xFF888888);
+
         super.render(graphics, mouseX, mouseY, delta);
+    }
 
-        int centerX = this.width / 2;
-        int startY = this.height / 2 - 90;
+    private List<TermLine> getTermsContent() {
+        List<TermLine> lines = new ArrayList<>();
 
-        graphics.drawCenteredString(this.font, "Welcome to HorizonUI", centerX, startY, 0xFFFFFF);
-        graphics.drawCenteredString(this.font, "Before using this mod, please agree to the following terms:", centerX, startY + 15, 0xCCCCCC);
-        graphics.drawCenteredString(this.font, "https://github.com/nokarin-dev/horizonui/blob/main/LICENSE", centerX, startY + 30, 0x55AAFF);
-        graphics.drawCenteredString(this.font, "By clicking 'I Agree', you accept responsibility for its usage.", centerX, startY + 50, 0xAAAAAA);
+        lines.add(new TermLine("This mod is for non-commercial, personal use only.", TEXT_COLOR, 14));
+        lines.add(new TermLine("You may NOT redistribute, modify, or monetized it.", TEXT_COLOR, 12));
+        lines.add(new TermLine("", TEXT_COLOR, 8));
+        lines.add(new TermLine("Full license terms available at:", TEXT_COLOR, 12));
+        lines.add(new TermLine("github.com/nokarin-dev/horizonui", LINK_COLOR, 12, true,
+                "https://github.com/nokarin-dev/horizonui/blob/main/LICENSE"));
+        lines.add(new TermLine("", TEXT_COLOR, 8));
+        lines.add(new TermLine("Not affiliated with Mojang AB, Microsoft or any third party.", 0xFF999999, 12));
+
+        return lines;
+    }
+
+    private static class TermLine {
+        String text;
+        int color;
+        int spacing;
+        boolean isLink;
+        String url;
+
+        TermLine(String text, int color, int spacing) {
+            this(text, color, spacing, false, null);
+        }
+
+        TermLine(String text, int color, int spacing, boolean isLink, String url) {
+            this.text = text;
+            this.color = color;
+            this.spacing = spacing;
+            this.isLink = isLink;
+            this.url = url;
+        }
+    }
+
+    private void drawCenteredScaledString(GuiGraphics graphics, int x, int y) {
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0);
+        graphics.pose().scale((float) 1.5, (float) 1.5, 1.0f);
+
+        int textWidth = this.font.width("Welcome to HorizonUI");
+        graphics.drawString(this.font, "Welcome to HorizonUI", -textWidth / 2, 0, AgreementPopupScreen.TITLE_COLOR);
+
+        graphics.pose().popPose();
+    }
+
+    private void drawBorder(GuiGraphics graphics, int x, int y) {
+        // Top
+        graphics.fill(x, y, x + AgreementPopupScreen.CARD_WIDTH, y + 1, AgreementPopupScreen.CARD_BORDER_COLOR);
+        // Bottom
+        graphics.fill(x, y + AgreementPopupScreen.CARD_HEIGHT - 1, x + AgreementPopupScreen.CARD_WIDTH, y + AgreementPopupScreen.CARD_HEIGHT, AgreementPopupScreen.CARD_BORDER_COLOR);
+        // Left
+        graphics.fill(x, y, x + 1, y + AgreementPopupScreen.CARD_HEIGHT, AgreementPopupScreen.CARD_BORDER_COLOR);
+        // Right
+        graphics.fill(x + AgreementPopupScreen.CARD_WIDTH - 1, y, x + AgreementPopupScreen.CARD_WIDTH, y + AgreementPopupScreen.CARD_HEIGHT, AgreementPopupScreen.CARD_BORDER_COLOR);
+    }
+
+    private boolean isMouseOverText(double mouseX, double mouseY, int textX, int textY, String text) {
+        int textWidth = this.font.width(text);
+        int x1 = textX - textWidth / 2;
+        int x2 = textX + textWidth / 2;
+        int y2 = textY + 10;
+
+        return mouseX >= x1 && mouseX <= x2 && mouseY >= textY && mouseY <= y2;
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        int centerX = this.width / 2;
-        int urlY = this.height / 2 - 90 + 30;
-
-        String url = "https://github.com/nokarin-dev/horizonui/blob/main/LICENSE";
-        int textWidth = this.font.width(url);
-        int x1 = centerX - textWidth / 2;
-        int x2 = centerX + textWidth / 2;
-
-        if (mouseY >= urlY && mouseY <= urlY + 10 && mouseX >= x1 && mouseX <= x2) {
-            Minecraft.getInstance().keyboardHandler.setClipboard(url);
+        if (hoveredLink != null) {
+            String url = hoveredLink;
             Minecraft.getInstance().setScreen(new ConfirmLinkScreen(open -> {
                 if (open) {
                     Util.getPlatform().openUri(url);
@@ -162,5 +356,26 @@ public class AgreementPopupScreen extends Screen {
         }
 
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public void onClose() {
+        // Don't allow closing without agreeing
+        // Player must click "I Agree" or "Decline" (which exits game)
+    }
+
+    @Override
+    public boolean shouldCloseOnEsc() {
+        return false; // Prevent ESC from closing
+    }
+
+    @Override
+    public void removed() {
+        super.removed();
+        // Clear blur effect when leaving screen
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.gameRenderer.currentEffect() != null) {
+            minecraft.gameRenderer.shutdownEffect();
+        }
     }
 }

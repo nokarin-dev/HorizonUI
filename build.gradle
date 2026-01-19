@@ -66,10 +66,13 @@ allprojects {
 }
 
 subprojects {
-    apply plugin: "com.hypherionmc.modutils.modpublisher"
     apply plugin: 'dev.architectury.loom'
     apply plugin: 'architectury-plugin'
     apply plugin: 'maven-publish'
+
+    if (project.name != "common") {
+        apply plugin: "com.hypherionmc.modutils.modpublisher"
+    }
 
     loom {
         silentMojangMappingsLicense()
@@ -110,17 +113,32 @@ subprojects {
             def updateJson = new JsonSlurper().parse(updateJsonFile)
 
             def rawMcVersion = project.minecraft_version.toString()
-            def mcVersion = rawMcVersion.replaceAll(/[-+].*$/, '').trim()
+            def exactMcVersion = rawMcVersion.replaceAll(/[-+].*$/, '').trim()
+            def majorMcVersion = exactMcVersion.replaceAll(/\.\d+$/, '')
 
-            def rawVersion = project.version.toString()
-            def fullVersionKey = "v$rawVersion"
-            def baseVersionKey = "v${rawVersion.replaceAll(/[-+].*$/, '')}"
+            def versionId = project.version_id.toString()
+            def versionLabel = project.hasProperty('version_label') ?
+                    project.version_label.toString() : ''
 
-            def versionMap = updateJson[mcVersion]
+            def rawVersion = versionLabel.isEmpty() ?
+                    versionId :
+                    "${versionId}-${versionLabel}"
 
-            return versionMap[fullVersionKey]
-                    ?: versionMap[baseVersionKey]
-                    ?: "No changelog available."
+            def fullVersionKey = "v${rawVersion}"
+            def prereleaseKey = rawVersion.replaceAll(/-(alpha|beta|rc)\.\d+$/, '-$1')
+            def baseVersionKey = rawVersion.replaceAll(/[-+].*$/, '')
+
+            def versionMap = updateJson[exactMcVersion] ?: updateJson[majorMcVersion]
+
+            if (!versionMap) {
+                return "No changelog available."
+            }
+
+            def changelog = versionMap[fullVersionKey]
+                    ?: versionMap["v${prereleaseKey}"]
+                    ?: versionMap["v${baseVersionKey}"]
+
+            return changelog ?: "No changelog available."
         }.call()
     }
 

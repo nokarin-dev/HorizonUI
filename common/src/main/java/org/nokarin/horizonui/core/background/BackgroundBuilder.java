@@ -109,6 +109,16 @@ public class BackgroundBuilder extends TitleScreen {
 		return cachedBackground;
 	}
 
+	public static boolean isUsingExtension() {
+		if (cachedBackground == null) return false;
+		return !cachedBackground.getName().equalsIgnoreCase("DEFAULT");
+	}
+
+	public static String getCurrentBackgroundName() {
+		if (cachedBackground == null) return "default";
+		return cachedBackground.getName().toLowerCase();
+	}
+
 	private static void startFrameTimer() {
 		if (animationTimer != null) return;
 		animationTimer = new Timer();

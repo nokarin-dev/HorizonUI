@@ -125,13 +125,12 @@ public class AnimatedWidget extends AbstractWidget {
         this.inner.active = true;
     }
 
-    public AnimatedWidget cleanModeIgnore(boolean ignore) {
+    public void cleanModeIgnore(boolean ignore) {
         this.cleanModeIgnore = ignore;
-        return this;
     }
 
-    public AnimatedWidget cleanModeIgnore() {
-        return cleanModeIgnore(true);
+    public void cleanModeIgnore() {
+        cleanModeIgnore(true);
     }
 
     public boolean isCleanModeIgnored() {
@@ -215,6 +214,7 @@ public class AnimatedWidget extends AbstractWidget {
         switch (inner) {
             case TextButton textButton -> textButton.setExternalOpacity(opacity);
             case ImageButton imageButton -> imageButton.setExternalOpacity(opacity);
+            case ImageWidget imageWidget -> imageWidget.setExternalOpacity(opacity);
             case TextIconButton textIconButton -> textIconButton.setExternalOpacity(opacity);
             case VersionInfoWidget versionInfoWidget -> versionInfoWidget.setExternalOpacity(opacity);
             default -> { }
@@ -244,6 +244,10 @@ public class AnimatedWidget extends AbstractWidget {
     }
 
     public void slideIn() {
+        if (cleanModeIgnore) {
+            return;
+        }
+
         if (state != AnimationState.ANIMATING_IN) {
             state = AnimationState.ANIMATING_IN;
             offsetX = direction.offsetX;

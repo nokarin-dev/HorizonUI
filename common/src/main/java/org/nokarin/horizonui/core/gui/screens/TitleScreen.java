@@ -63,14 +63,15 @@
  */
 package org.nokarin.horizonui.core.gui.screens;
 
-import net.minecraft.Util;
 import org.nokarin.horizonui.core.Constants;
+import org.nokarin.horizonui.core.background.BackgroundBuilder;
 import org.nokarin.horizonui.core.config.Config;
 import org.nokarin.horizonui.core.gui.button.ImageButton;
 import org.nokarin.horizonui.core.gui.button.TextIconButton;
 import org.nokarin.horizonui.core.gui.layout.*;
 import org.nokarin.horizonui.core.gui.widget.AnimatedWidget;
 
+import net.minecraft.Util;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
@@ -82,6 +83,7 @@ import net.minecraft.network.chat.Component;
 
 import org.jetbrains.annotations.NotNull;
 import com.mojang.realmsclient.RealmsMainScreen;
+import org.nokarin.horizonui.core.gui.widget.ImageWidget;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -108,8 +110,9 @@ public class TitleScreen extends Screen {
 
     // TEXTURE: HorizonUI
     ResourceLocation BANNER_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/banner.png");
-    ResourceLocation BETA_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/beta.png");
+    ResourceLocation BETA_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/beta_icon.png");
     ResourceLocation FEEDBACK_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/feedback_icon.png");
+    ResourceLocation EXTENSION_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/extension_icon.png");
 
     public TitleScreen() {
         super(Component.literal("Title Screen"));
@@ -127,6 +130,63 @@ public class TitleScreen extends Screen {
 
         animatedWidgets.clear();
 
+        // UI: HorizonUI Banner
+        ImageWidget horizonuiBanner = new ImageWidget( 10, 10, 100, 33, BANNER_TEXTURE);
+
+        AnimatedWidget bannerAnimated = new AnimatedWidget(horizonuiBanner, AnimatedWidget.Direction.TOP);
+
+        if (isReturningFromSubscreen) {
+            bannerAnimated.opacity = 1.0f;
+            bannerAnimated.slideIn();
+        }
+
+        this.addRenderableWidget(bannerAnimated);
+        animatedWidgets.add(bannerAnimated);
+
+        // UI: Header Layout
+        FlexLayout headerLayout = new FlexLayout(
+                FlexLayout.Direction.ROW,
+                UIAnchor.TOP_RIGHT,
+                8,
+                FlexLayout.Alignment.START,
+                FlexLayout.Alignment.START
+        ).padding(Spacing.all(5));
+
+        if (BackgroundBuilder.isUsingExtension()) {
+            String bgName = BackgroundBuilder.getCurrentBackgroundName();
+            Component extensionTooltip = Component.literal("Extension Active: " + bgName);
+
+            headerLayout.add(new ImageWidget(0, 0, 75, 16, EXTENSION_TEXTURE,
+                    extensionTooltip
+            ));
+        }
+
+        headerLayout.add(new ImageButton(0,0,65,16, SUPPORT_TEXTURE, button -> {
+            Util.getPlatform().openUri("https://ko-fi.com/nokarin");
+        }, Component.translatable("horizonui.menu.support")));
+
+        headerLayout.add(new ImageButton(0,0,55,16, DISCORD_TEXTURE, button -> {
+            Util.getPlatform().openUri("https://discord.gg/PgfBrGrd9b");
+        }, Component.translatable("horizonui.menu.discord")));
+
+        headerLayout.add(new ImageButton(0,0,16,16, OPTIONS_TEXTURE,
+                button -> client.setScreen(new OptionsScreen(this, client.options)), Component.translatable("horizonui.menu.options")));
+
+        headerLayout.add(new ImageButton(0,0,16,16, EXIT_TEXTURE,
+                button -> client.stop(), Component.translatable("horizonui.menu.close")));
+
+        for (var widget : headerLayout.build(this.width, this.height)) {
+            AnimatedWidget animated = new AnimatedWidget(widget, AnimatedWidget.Direction.TOP);
+
+            if (isReturningFromSubscreen) {
+                animated.opacity = 1.0f;
+                animated.slideIn();
+            }
+
+            this.addRenderableWidget(animated);
+            animatedWidgets.add(animated);
+        }
+
         // UI: Menu Layout
         FlexLayout buttonLayout = new FlexLayout(
                 FlexLayout.Direction.COLUMN,
@@ -134,7 +194,7 @@ public class TitleScreen extends Screen {
                 10,
                 FlexLayout.Alignment.START,
                 FlexLayout.Alignment.START
-        ).padding(Spacing.horizontal(5));
+        ).padding(Spacing.horizontal(10));
 
         buttonLayout.add(new TextIconButton(0, 0, 120, 20, Component.translatable("horizonui.menu.play"), button -> {
             client.setScreen(new SelectWorldScreen(this));
@@ -173,55 +233,27 @@ public class TitleScreen extends Screen {
                 8,
                 FlexLayout.Alignment.START,
                 FlexLayout.Alignment.START
-        );
+        ).padding(Spacing.all(5));
 
-        footerLayout.add(new ImageButton(0, 0, 70, 16, BETA_TEXTURE,
-                button -> {}, Component.translatable("horizonui.menu.beta")));
+        ImageWidget betaButton = new ImageWidget(0, 0, 70, 16, BETA_TEXTURE, Component.translatable("horizonui.menu.beta"));
 
-        footerLayout.add(new ImageButton(0, 0, 65, 16, FEEDBACK_TEXTURE, button -> {
+        ImageButton feedbackButton = new ImageButton(0, 0, 65, 16, FEEDBACK_TEXTURE, button -> {
             Util.getPlatform().openUri("https://github.com/nokarin-dev/HorizonUI/issues");
-        }, Component.translatable("horizonui.menu.feedback")));
+        }, Component.translatable("horizonui.menu.feedback"));
 
-        footerLayout.add(new ImageButton(0, 0, 16, 16, CLEAN_TEXTURE,
-                button -> toggleCleanMode(), Component.translatable("horizonui.menu.clean_mode")));
+        ImageButton cleanButton = new ImageButton(0, 0, 16, 16, CLEAN_TEXTURE,
+                button -> toggleCleanMode(), Component.translatable("horizonui.menu.clean_mode"));
+
+        footerLayout.add(betaButton);
+        footerLayout.add(feedbackButton);
+        footerLayout.add(cleanButton);
 
         for (var widget : footerLayout.build(this.width, this.height)) {
-            AnimatedWidget animated = new AnimatedWidget(widget, AnimatedWidget.Direction.BOTTOM).cleanModeIgnore();
+            AnimatedWidget animated = new AnimatedWidget(widget, AnimatedWidget.Direction.BOTTOM);
 
-            if (isReturningFromSubscreen) {
-                animated.opacity = 1.0f;
-                animated.slideIn();
+            if (widget == cleanButton) {
+                animated.cleanModeIgnore();
             }
-
-            this.addRenderableWidget(animated);
-            animatedWidgets.add(animated);
-        }
-
-        // UI: Header Layout
-        FlexLayout headerLayout = new FlexLayout(
-                FlexLayout.Direction.ROW,
-                UIAnchor.TOP_RIGHT,
-                8,
-                FlexLayout.Alignment.START,
-                FlexLayout.Alignment.START
-        );
-
-        headerLayout.add(new ImageButton(0,0,65,16, SUPPORT_TEXTURE, button -> {
-            Util.getPlatform().openUri("https://ko-fi.com/nokarin");
-        }, Component.translatable("horizonui.menu.support")));
-
-        headerLayout.add(new ImageButton(0,0,55,16, DISCORD_TEXTURE, button -> {
-            Util.getPlatform().openUri("https://discord.gg/PgfBrGrd9b");
-        }, Component.translatable("horizonui.menu.discord")));
-
-        headerLayout.add(new ImageButton(0,0,16,16, OPTIONS_TEXTURE,
-                button -> client.setScreen(new OptionsScreen(this, client.options)), Component.translatable("horizonui.menu.options")));
-
-        headerLayout.add(new ImageButton(0,0,16,16, EXIT_TEXTURE,
-                button -> client.stop(), Component.translatable("horizonui.menu.close")));
-
-        for (var widget : headerLayout.build(this.width, this.height)) {
-            AnimatedWidget animated = new AnimatedWidget(widget, AnimatedWidget.Direction.TOP);
 
             if (isReturningFromSubscreen) {
                 animated.opacity = 1.0f;
@@ -256,12 +288,13 @@ public class TitleScreen extends Screen {
         }
 
         int gradientWidth = this.width / 3;
-        int visibleWidth = (int) (gradientWidth * gradientProgress);
         int height = this.height;
 
-        float maxOpacity = 100.0F * gradientProgress;
+        float t = gradientProgress;
+        float eased = t * t * (3 - 2 * t);
+        float maxOpacity = 100.0F * eased;
 
-        for (int x = 0; x < visibleWidth; x++) {
+        for (int x = 0; x < gradientWidth; x++) {
             float alphaProgress = x / (float) gradientWidth;
             int alpha = (int) ((1.0F - alphaProgress) * maxOpacity);
             int color = (alpha << 24);
@@ -285,9 +318,6 @@ public class TitleScreen extends Screen {
         int mcVersionX = UIAnchor.BOTTOM_LEFT.resolveX(this.width, 10);
         int mcVersionY = UIAnchor.BOTTOM_LEFT.resolveY(this.height, 10);
 
-        int bannerX = UIAnchor.TOP_LEFT.resolveX(this.width, 110);
-        int bannerY = UIAnchor.TOP_LEFT.resolveY(this.height, 35);
-
         float scale = 0.8F;
 
         if (versionAlphaProgress > 0.0f) {
@@ -301,9 +331,6 @@ public class TitleScreen extends Screen {
             int baseY = (int)(mcVersionY / scale);
             int lineHeight = client.font.lineHeight;
 
-            // UI: HorizonUI Banner
-            graphics.blit(BANNER_TEXTURE, bannerX + 5, bannerY + 5, 0, 0, 110, 35, 110, 35);
-
             // UI: Footer (Version)
             graphics.drawString(
                     client.font,
@@ -315,7 +342,7 @@ public class TitleScreen extends Screen {
 
             graphics.drawString(
                     client.font,
-                    "HorizonUI: Java " + Constants.VERSION_ID,
+                    "HorizonUI: Java " + Constants.VERSION_ID + "-" + Constants.VERSION_TYPE,
                     baseX + 5,
                     baseY + lineHeight,
                     whiteWithAlpha

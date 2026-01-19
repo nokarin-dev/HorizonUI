@@ -66,12 +66,13 @@ processResources {
 shadowJar {
     configurations = [project.configurations.shadowCommon]
     archiveClassifier = 'dev-shadow'
+    archiveVersion = ""
 }
 
 remapJar {
     inputFile.set shadowJar.archiveFile
     dependsOn shadowJar
-    archiveClassifier = ""
+    archiveClassifier = "fabric"
     archiveVersion = ""
     from rootProject.file("LICENSE")
 }
@@ -87,6 +88,12 @@ def versionRange = supportedVersions.size() == 1 ?
         supportedVersions[0] :
         "${supportedVersions.first()}–${supportedVersions.last()}"
 
+def rawVersionLabel = project.version_label.toString()
+
+def normalizedVersionType = rawVersionLabel.contains(".")
+        ? rawVersionLabel.split("\\.")[0]
+        : rawVersionLabel
+
 jar {
     manifest {
         attributes(
@@ -99,6 +106,8 @@ jar {
 }
 
 publisher {
+    setDebug(false)
+
     List<String> mcVersions = project.minecraft_supported_version.split(",")
 
     apiKeys {
@@ -107,15 +116,12 @@ publisher {
         github project.hasProperty("GITHUB_TOKEN") ? project.property("GITHUB_TOKEN") : System.getenv("GITHUB_TOKEN")
     }
 
-    setDebug(true)
-
     setCurseID project.curseforge_id
     setModrinthID project.modrinth_id
-    setGithubRepo("https://github.com/nokarin-dev/HorizonUI")
 
-    setDisplayName "HorizonUI v${project.version_id} (Fabric ${versionRange})"
+    setDisplayName "HorizonUI v${project.version_id} (Fabric/Quilt ${versionRange})"
     setVersion "v$project.version_id-fabric"
-    setVersionType project.version_label
+    setVersionType normalizedVersionType
     setGameVersions mcVersions
 
     setLoaders("fabric", "quilt")
@@ -124,6 +130,15 @@ publisher {
 
     setArtifact(tasks.remapJar)
     setChangelog currentChangelog
+
+    github {
+        repo "https://github.com/nokarin-dev/HorizonUI"
+        tag "v$project.version_id-$project.version_label"
+        createTag true
+        createRelease true
+        updateRelease true
+        displayName "HorizonUI v${project.version_id} (${versionRange})"
+    }
 
     modrinthDepends {
         required "fabric-api", "modmenu"
