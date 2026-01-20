@@ -176,11 +176,11 @@ public class BackgroundBuilder extends TitleScreen {
 	public static void renderStaticBackground(@NotNull GuiGraphics graphics, int width, int height) {
 		if (cachedBackground == null) return;
 		ResourceLocation[] frames = cachedBackground.getFramePaths();
+		if (frames.length == 0) return;
 
-        ResourceLocation registeredId = BackgroundCache.registerTexture(frames[0]);
-		if (registeredId == null) return;
+        ResourceLocation registeredId = BackgroundCache.getRegisterTexture(frames[0]);
 
-		// Render background image
+        // Render background image
 		RenderSystem.enableBlend();
 		RenderSystem.defaultBlendFunc();
 		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);

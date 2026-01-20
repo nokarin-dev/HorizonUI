@@ -107,7 +107,7 @@ public class BackgroundCache {
 
         if (!RenderSystem.isOnRenderThread()) {
             RenderSystem.recordRenderCall(() -> registerTexture(location));
-            return resourceKey;
+            return null;
         }
 
         try {

@@ -68,7 +68,6 @@ import org.nokarin.horizonui.core.background.BackgroundBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.resources.ResourceLocation;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 
@@ -79,13 +78,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Screen.class)
 public abstract class ScreenMixin {
-    @Inject(method = "renderMenuBackgroundTexture", at = @At("HEAD"), cancellable = true)
-    private static void horizonui$renderMenuBackgroundTexture(GuiGraphics graphics, ResourceLocation resourceLocation, int i, int j, float f, float g, int k, int l, CallbackInfo ci) {
+    @Inject(method = "renderMenuBackground", at = @At("HEAD"))
+    private void horizonui$renderMenuBackground(GuiGraphics graphics, CallbackInfo ci) {
+        Minecraft client = Minecraft.getInstance();
+
+        if (client.level != null) {
+            return;
+        }
+
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+
         BackgroundBuilder.renderStaticBackground(graphics,
-                Minecraft.getInstance().getWindow().getGuiScaledWidth(),
-                Minecraft.getInstance().getWindow().getGuiScaledHeight()
+                client.getWindow().getGuiScaledWidth(),
+                client.getWindow().getGuiScaledHeight()
         );
 
-        ci.cancel();
+        RenderSystem.disableBlend();
     }
 }
