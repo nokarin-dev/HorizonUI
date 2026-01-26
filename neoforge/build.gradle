@@ -125,7 +125,7 @@ publisher {
     setModrinthID project.modrinth_id
 
     setDisplayName "HorizonUI v${project.version_id} (NeoForge ${versionRange})"
-    setVersion "v$project.version_id-neoforge"
+    setVersion "v$project.version_id-$project.version_label-neoforge"
     setVersionType normalizedVersionType
     setGameVersions mcVersions
 

@@ -63,6 +63,8 @@
  */
 package org.nokarin.horizonui.core.gui.screens;
 
+import org.nokarin.horizonui.core.gui.screens.options.OptionsScreen;
+import org.nokarin.horizonui.core.gui.widget.ImageWidget;
 import org.nokarin.horizonui.core.Constants;
 import org.nokarin.horizonui.core.background.BackgroundBuilder;
 import org.nokarin.horizonui.core.config.Config;
@@ -73,7 +75,6 @@ import org.nokarin.horizonui.core.gui.widget.AnimatedWidget;
 
 import net.minecraft.Util;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
-import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
@@ -83,7 +84,6 @@ import net.minecraft.network.chat.Component;
 
 import org.jetbrains.annotations.NotNull;
 import com.mojang.realmsclient.RealmsMainScreen;
-import org.nokarin.horizonui.core.gui.widget.ImageWidget;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -115,7 +115,7 @@ public class TitleScreen extends Screen {
     ResourceLocation EXTENSION_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/extension_icon.png");
 
     public TitleScreen() {
-        super(Component.literal("Title Screen"));
+        super(Component.literal("Menu Screen"));
         isReturningFromSubscreen = hasInitialized;
     }
 
@@ -170,7 +170,7 @@ public class TitleScreen extends Screen {
         }, Component.translatable("horizonui.menu.discord")));
 
         headerLayout.add(new ImageButton(0,0,16,16, OPTIONS_TEXTURE,
-                button -> client.setScreen(new OptionsScreen(this, client.options)), Component.translatable("horizonui.menu.options")));
+                button -> client.setScreen(new OptionsScreen(this)), Component.translatable("horizonui.menu.options")));
 
         headerLayout.add(new ImageButton(0,0,16,16, EXIT_TEXTURE,
                 button -> client.stop(), Component.translatable("horizonui.menu.close")));
@@ -336,15 +336,15 @@ public class TitleScreen extends Screen {
                     client.font,
                     "Minecraft " + Constants.MCVersion + " © Mojang AB",
                     baseX + 5,
-                    baseY - 5,
+                    baseY - 10,
                     whiteWithAlpha
             );
 
             graphics.drawString(
                     client.font,
                     "HorizonUI: Java " + Constants.VERSION_ID + "-" + Constants.VERSION_TYPE,
-                    baseX + 5,
-                    baseY + lineHeight,
+                    baseX + 5, 
+                    baseY + lineHeight - 5,
                     whiteWithAlpha
             );
 

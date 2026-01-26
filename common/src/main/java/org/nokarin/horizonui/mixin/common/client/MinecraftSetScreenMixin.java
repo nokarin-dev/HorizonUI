@@ -63,6 +63,8 @@
  */
 package org.nokarin.horizonui.mixin.common.client;
 
+import org.nokarin.horizonui.core.gui.screens.TitleScreen;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 
@@ -77,7 +79,7 @@ public class MinecraftSetScreenMixin {
     private void horizonui$replaceTitleScreen(Screen screen, CallbackInfo ci) {
         if (screen instanceof net.minecraft.client.gui.screens.TitleScreen) {
             Minecraft mc = (Minecraft) (Object) this;
-            mc.screen = new org.nokarin.horizonui.core.gui.screens.TitleScreen();
+            mc.screen = new TitleScreen();
 
             ci.cancel();
         }
