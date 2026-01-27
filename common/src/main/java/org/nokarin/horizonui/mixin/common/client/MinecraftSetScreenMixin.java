@@ -79,8 +79,9 @@ public class MinecraftSetScreenMixin {
     private void horizonui$replaceTitleScreen(Screen screen, CallbackInfo ci) {
         if (screen instanceof net.minecraft.client.gui.screens.TitleScreen) {
             Minecraft mc = (Minecraft) (Object) this;
-            mc.screen = new TitleScreen();
-
+            if (!(mc.screen instanceof TitleScreen)) {
+                mc.setScreen(new TitleScreen());
+            }
             ci.cancel();
         }
     }
