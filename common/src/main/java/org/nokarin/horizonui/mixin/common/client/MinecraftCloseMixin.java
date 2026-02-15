@@ -63,6 +63,7 @@
  */
 package org.nokarin.horizonui.mixin.common.client;
 
+import org.nokarin.horizonui.core.Constants;
 import org.nokarin.horizonui.core.background.BackgroundBuilder;
 import org.nokarin.horizonui.core.rpc.DiscordRpc;
 
@@ -77,6 +78,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MinecraftCloseMixin {
     @Inject(method = "close", at = @At("HEAD"))
     private void horizonui$onClose(CallbackInfo ci) {
+        Constants.IS_GAME_CLOSING = true;
         BackgroundBuilder.shutdown();
         DiscordRpc.shutdown();
     }

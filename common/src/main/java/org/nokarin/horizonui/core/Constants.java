@@ -79,7 +79,7 @@ public class Constants {
     // Mod Information
     public static final String MOD_NAME = "HorizonUI";
     public static final String VERSION_ID = "v1.0.0";
-    public static final String VERSION_TYPE = "beta.3";
+    public static final String VERSION_TYPE = "beta.4";
     public static final String MOD_ID = "horizonui";
     public static final String APP_ID = "horizonui";
     public static final String MOD_NAMESPACE = "horizonui";

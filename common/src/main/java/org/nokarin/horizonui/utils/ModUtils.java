@@ -63,6 +63,7 @@
  */
 package org.nokarin.horizonui.utils;
 
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 
 import java.util.function.Supplier;
@@ -76,5 +77,9 @@ public class ModUtils {
 
 	public static Minecraft getMinecraft() {
 		return getMinecraftSupplier().get();
+	}
+
+	public static boolean isModLoaded(String modId) {
+		return FabricLoader.getInstance().isModLoaded(modId);
 	}
 }

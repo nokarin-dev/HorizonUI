@@ -72,6 +72,7 @@ import org.nokarin.horizonui.core.gui.button.ImageButton;
 import org.nokarin.horizonui.core.gui.button.TextIconButton;
 import org.nokarin.horizonui.core.gui.layout.*;
 import org.nokarin.horizonui.core.gui.widget.AnimatedWidget;
+import org.nokarin.horizonui.utils.ModUtils;
 
 import net.minecraft.Util;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
@@ -85,6 +86,7 @@ import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 import com.mojang.realmsclient.RealmsMainScreen;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -107,6 +109,7 @@ public class TitleScreen extends Screen {
     ResourceLocation SUPPORT_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/support_icon.png");
     ResourceLocation EXIT_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/exit_icon.png");
     ResourceLocation CLEAN_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/clean_icon.png");
+    ResourceLocation REPLAYMOD_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/replaymod_icon.png");
 
     // TEXTURE: HorizonUI
     ResourceLocation BANNER_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/banner.png");
@@ -168,6 +171,33 @@ public class TitleScreen extends Screen {
         headerLayout.add(new ImageButton(0,0,55,16, DISCORD_TEXTURE, button -> {
             Util.getPlatform().openUri("https://discord.gg/PgfBrGrd9b");
         }, Component.translatable("horizonui.menu.discord")));
+
+        if(ModUtils.isModLoaded("replaymod")) {
+            headerLayout.add(new ImageButton(0, 0, 16, 16, REPLAYMOD_TEXTURE, b -> {
+                try {
+                    Class<?> replayModReplayClass = Class.forName("com.replaymod.replay.ReplayModReplay");
+
+                    java.lang.reflect.Field instanceField = replayModReplayClass.getField("instance");
+                    Object replayModInstance = instanceField.get(null);
+
+                    if (replayModInstance == null) {
+                        Constants.LOG.error("ReplayModReplay instance is null - mod may not be loaded properly");
+                        return;
+                    }
+
+                    Class<?> guiReplayViewerClass = Class.forName("com.replaymod.replay.gui.screen.GuiReplayViewer");
+                    Object replayViewer = guiReplayViewerClass
+                            .getConstructor(replayModReplayClass)
+                            .newInstance(replayModInstance);
+
+                    Method displayMethod = guiReplayViewerClass.getMethod("display");
+                    displayMethod.invoke(replayViewer);
+                } catch (Throwable e) {
+                    Constants.LOG.error("Failed to open ReplayMod viewer", e);
+                    e.printStackTrace();
+                }
+            }, Component.translatable("horizonui.menu.replaymod")));
+        }
 
         headerLayout.add(new ImageButton(0,0,16,16, OPTIONS_TEXTURE,
                 button -> client.setScreen(new OptionsScreen(this)), Component.translatable("horizonui.menu.options")));
