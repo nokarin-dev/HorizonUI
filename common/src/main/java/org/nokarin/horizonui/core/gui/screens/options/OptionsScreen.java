@@ -64,9 +64,6 @@
 package org.nokarin.horizonui.core.gui.screens.options;
 
 import org.nokarin.horizonui.core.gui.button.TextButton;
-import org.nokarin.horizonui.core.gui.layout.FlexLayout;
-import org.nokarin.horizonui.core.gui.layout.Spacing;
-import org.nokarin.horizonui.core.gui.layout.UIAnchor;
 
 import net.minecraft.client.gui.screens.options.controls.ControlsScreen;
 import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
@@ -80,142 +77,259 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 
 import org.jetbrains.annotations.NotNull;
+import org.nokarin.horizonui.utils.ModUtils;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class OptionsScreen extends Screen {
-    private static final int SIDEBAR_WIDTH = 150;
-    private static final int BUTTON_HEIGHT = 15;
-    private static final int BUTTON_SPACING = 10;
-    private static final int SIDEBAR_PADDING = 10;
-    private static final int CONTENT_PADDING = 20;
-    private static final int OPTION_HEIGHT = 25;
-    private static final int OPTION_SPACING = 5;
+    private static final float sidebarWidth_PERCENT = 0.10f;
+    private static final int SIDEBAR_MIN_WIDTH = 180;
+    private static final int SIDEBAR_MAX_WIDTH = 250;
+
+    private static final float buttonHeight_SCALE = 0.020f;
+    private static final int BUTTON_MIN_HEIGHT = 24;
+    private static final int BUTTON_MAX_HEIGHT = 40;
+
+    private static final int BUTTON_SPACING = 2;
+    private static final int SIDEBAR_PADDING = 8;
+
+    private static final float contentPadding_SCALE = 0.015f;
+    private static final int CONTENT_MIN_PADDING = 12;
+    private static final int CONTENT_MAX_PADDING = 30;
+
+    private static final float optionHeight_SCALE = 0.022f;
+    private static final int OPTION_MIN_HEIGHT = 20;
+    private static final int OPTION_MAX_HEIGHT = 32;
+
+    private static final int OPTION_SPACING = 6;
+    private static final int SECTION_SPACING = 20;
+
+    private static final float headerHeight_SCALE = 0.04f;
+    private static final int HEADER_MIN_HEIGHT = 40;
+    private static final int HEADER_MAX_HEIGHT = 60;
+
+    private static final int SIDEBAR_BG = 0xFF0E0E10;
+    private static final int SIDEBAR_DIVIDER = 0xFF1A1A1F;
+    private static final int CONTENT_BG = 0xFF14141A;
+    private static final int SELECTED_CATEGORY_BG = 0xFF2B5278;
+    private static final int HOVER_CATEGORY_BG = 0xFF1A3A52;
+    private static final int SECTION_TITLE_COLOR = 0xFFFFFFFF;
+    private static final int SECTION_SUBTITLE_COLOR = 0xFFAAAAAA;
+    private static final int SCROLLBAR_TRACK = 0x30FFFFFF;
+    private static final int SCROLLBAR_THUMB = 0x80FFFFFF;
+    private static final int ACCENT_COLOR = 0xFF4A9EFF;
+    private static final int HEADER_BG = 0xFF0E0E10;
 
     private final Screen parent;
     private final List<OptionCategory> categories = new ArrayList<>();
     private OptionCategory selectedCategory;
+    private OptionCategory hoveredCategory;
 
-    // Content area
+    private int sidebarWidth;
+    private int buttonHeight;
+    private int contentPadding;
+    private int optionHeight;
+    private int headerHeight;
+
     private int contentAreaX;
     private int contentAreaY;
     private int contentAreaWidth;
     private int contentAreaHeight;
 
-    // Sidebar Scrolling
     private double sidebarScrollOffset = 0;
-    private double sidebarTargetScrollOffset = 0;
     private int sidebarTotalHeight = 0;
     private int sidebarVisibleHeight = 0;
 
-    // Content scrolling
     private double contentScrollOffset = 0;
-    private double contentTargetScrollOffset = 0;
     private int contentTotalHeight = 0;
     private int contentVisibleHeight = 0;
 
-    // Widgets
     private final List<AbstractWidget> sidebarButtons = new ArrayList<>();
     private final List<AbstractWidget> contentWidgets = new ArrayList<>();
 
+    private final List<SectionHeader> sectionHeaders = new ArrayList<>();
+
     public OptionsScreen(Screen parent) {
-        super(Component.literal("Options"));
+        super(Component.translatable("options.title"));
         this.parent = parent;
         initializeCategories();
     }
 
+    private void openSodiumScreen() {
+        try {
+            assert this.minecraft != null;
+            Class<?> sodiumClass;
+
+            try {
+                sodiumClass = Class.forName("net.caffeinemc.mods.sodium.client.gui.SodiumOptionsGUI");
+            } catch (ClassNotFoundException e2) {
+                System.err.println("Could not find Sodium class");
+                return;
+            }
+
+            try {
+                java.lang.reflect.Method createMethod = sodiumClass.getMethod("createScreen", Screen.class);
+                Object sodiumScreen = createMethod.invoke(null, this.parent);
+                this.minecraft.setScreen((Screen) sodiumScreen);
+                return;
+            } catch (NoSuchMethodException ignored) {}
+
+            Object sodiumScreen = sodiumClass.getConstructor(Screen.class).newInstance(this.parent);
+            this.minecraft.setScreen((Screen) sodiumScreen);
+        } catch (Exception e) {
+            System.err.println("Failed to open Sodium screen:");
+            e.printStackTrace();
+        }
+    }
+
     private void initializeCategories() {
-        categories.add(new OptionCategory("Video Settings", CategoryType.VIDEO));
-        categories.add(new OptionCategory("Controls", CategoryType.CONTROLS));
-        categories.add(new OptionCategory("Language", CategoryType.LANGUAGE));
-        categories.add(new OptionCategory("Chat Settings", CategoryType.CHAT));
-        categories.add(new OptionCategory("Resource Packs", CategoryType.RESOURCE_PACKS));
-        categories.add(new OptionCategory("Accessibility", CategoryType.ACCESSIBILITY));
-        categories.add(new OptionCategory("Skin Customization", CategoryType.SKIN));
-        categories.add(new OptionCategory("Music & Sounds", CategoryType.SOUNDS));
-        categories.add(new OptionCategory("Online Settings", CategoryType.ONLINE));
+        categories.add(new OptionCategory("Video Settings", "Graphics and rendering", CategoryType.VIDEO, "video"));
+        categories.add(new OptionCategory("Controls", "Keyboard and mouse", CategoryType.CONTROLS, "controls"));
+        categories.add(new OptionCategory("Language", "Localization options", CategoryType.LANGUAGE, "language"));
+        categories.add(new OptionCategory("Chat Settings", "Chat appearance and behavior", CategoryType.CHAT, "chat"));
+        categories.add(new OptionCategory("Resource Packs", "Texture and asset packs", CategoryType.RESOURCE_PACKS, "resources"));
+        categories.add(new OptionCategory("Accessibility", "Accessibility features", CategoryType.ACCESSIBILITY, "accessibility"));
+        categories.add(new OptionCategory("Skin Customization", "Player appearance", CategoryType.SKIN, "skin"));
+        categories.add(new OptionCategory("Music & Sounds", "Audio settings", CategoryType.SOUNDS, "sounds"));
+        categories.add(new OptionCategory("Online Settings", "Multiplayer options", CategoryType.ONLINE, "online"));
 
         selectedCategory = categories.getFirst();
     }
-
 
     @Override
     protected void init() {
         super.init();
 
-        contentAreaX = SIDEBAR_WIDTH;
-        contentAreaY = 0;
-        contentAreaWidth = this.width - SIDEBAR_WIDTH;
-        contentAreaHeight = this.height;
+        calculateResponsiveDimensions();
+
+        contentAreaX = sidebarWidth;
+        contentAreaY = headerHeight;
+        contentAreaWidth = this.width - sidebarWidth;
+        contentAreaHeight = this.height - headerHeight;
 
         initSidebar();
         loadCategoryContent(selectedCategory);
     }
 
-    private void initSidebar() {
-        sidebarButtons.clear();
-        sidebarVisibleHeight = this.height - (SIDEBAR_PADDING * 2);
+    private void calculateResponsiveDimensions() {
+        sidebarWidth = Mth.clamp(
+                (int)(this.width * sidebarWidth_PERCENT),
+                SIDEBAR_MIN_WIDTH,
+                SIDEBAR_MAX_WIDTH
+        );
 
-        FlexLayout sidebarLayout = new FlexLayout(
-                FlexLayout.Direction.COLUMN,
-                UIAnchor.TOP_LEFT,
-                BUTTON_SPACING
-        ).padding(Spacing.all(SIDEBAR_PADDING));
+        buttonHeight = Mth.clamp(
+                (int)(this.height * buttonHeight_SCALE),
+                BUTTON_MIN_HEIGHT,
+                BUTTON_MAX_HEIGHT
+        );
+
+        contentPadding = Mth.clamp(
+                (int)(this.width * contentPadding_SCALE),
+                CONTENT_MIN_PADDING,
+                CONTENT_MAX_PADDING
+        );
+
+        optionHeight = Mth.clamp(
+                (int)(this.height * optionHeight_SCALE),
+                OPTION_MIN_HEIGHT,
+                OPTION_MAX_HEIGHT
+        );
+
+        headerHeight = Mth.clamp(
+                (int)(this.height * headerHeight_SCALE),
+                HEADER_MIN_HEIGHT,
+                HEADER_MAX_HEIGHT
+        );
+    }
+
+    private void initSidebar() {
+        for (AbstractWidget widget : sidebarButtons) {
+            this.removeWidget(widget);
+        }
+        sidebarButtons.clear();
+        sidebarVisibleHeight = this.height - headerHeight - (SIDEBAR_PADDING * 2) - buttonHeight - BUTTON_SPACING;
+
+        int yPos = headerHeight + SIDEBAR_PADDING;
 
         for (OptionCategory category : categories) {
             TextButton button = new TextButton(
-                    0, 0,
-                    SIDEBAR_WIDTH - (SIDEBAR_PADDING * 2),
-                    BUTTON_HEIGHT,
+                    SIDEBAR_PADDING,
+                    yPos,
+                    sidebarWidth - (SIDEBAR_PADDING * 2),
+                    buttonHeight,
                     Component.literal(category.name()),
                     btn -> selectCategory(category),
                     TextButton.TextAlign.LEFT
             );
-            sidebarLayout.add(button);
             sidebarButtons.add(button);
+            this.addRenderableWidget(button);
+            yPos += buttonHeight + BUTTON_SPACING;
+
+            if (ModUtils.isModLoaded("sodium") && category.type() == CategoryType.VIDEO) {
+                int subButtonIndent = 10;
+                TextButton sodiumButton = new TextButton(
+                        SIDEBAR_PADDING + subButtonIndent,
+                        yPos,
+                        sidebarWidth - (SIDEBAR_PADDING * 2) - subButtonIndent,
+                        buttonHeight - 4,
+                        Component.literal("└── Open Sodium Screen"),
+                        btn -> openSodiumScreen(),
+                        TextButton.TextAlign.LEFT
+                );
+                sidebarButtons.add(sodiumButton);
+                this.addRenderableWidget(sodiumButton);
+                yPos += (buttonHeight - 4) + BUTTON_SPACING;
+            }
         }
 
-        // Back Button
         TextButton backButton = new TextButton(
-                UIAnchor.BOTTOM_LEFT.resolveX(this.width, SIDEBAR_WIDTH - (SIDEBAR_PADDING * 2)),
-                UIAnchor.BOTTOM_LEFT.resolveY(this.height, BUTTON_HEIGHT),
-                SIDEBAR_WIDTH - (SIDEBAR_PADDING * 2),
-                BUTTON_HEIGHT,
-                Component.literal("Back"),
+                SIDEBAR_PADDING,
+                this.height - SIDEBAR_PADDING - buttonHeight,
+                sidebarWidth - (SIDEBAR_PADDING * 2),
+                buttonHeight,
+                Component.translatable("gui.done"),
                 btn -> {
                     assert this.minecraft != null;
                     this.minecraft.setScreen(parent);
                 },
-                TextButton.TextAlign.LEFT
+                TextButton.TextAlign.CENTER
         );
         sidebarButtons.add(backButton);
+        this.addRenderableWidget(backButton);
 
-        List<AbstractWidget> layoutWidgets = sidebarLayout.build(SIDEBAR_WIDTH, this.height);
-
-        if (!layoutWidgets.isEmpty()) {
-            AbstractWidget lastButton = layoutWidgets.getLast();
-            sidebarTotalHeight = lastButton.getY() + lastButton.getHeight() + SIDEBAR_PADDING;
-        }
+        sidebarTotalHeight = yPos + SIDEBAR_PADDING;
     }
 
     private void selectCategory(OptionCategory category) {
         this.selectedCategory = category;
         contentScrollOffset = 0;
-        contentTargetScrollOffset = 0;
+
+        for (AbstractWidget widget : contentWidgets) {
+            this.removeWidget(widget);
+        }
+        contentWidgets.clear();
+        sectionHeaders.clear();
+
         loadCategoryContent(category);
     }
 
     private void loadCategoryContent(OptionCategory category) {
+        for (AbstractWidget widget : contentWidgets) {
+            this.removeWidget(widget);
+        }
         contentWidgets.clear();
-        contentVisibleHeight = this.height - (CONTENT_PADDING * 2);
+        sectionHeaders.clear();
+        contentVisibleHeight = this.height - headerHeight - (contentPadding * 2);
 
         assert this.minecraft != null;
-        int yPos = CONTENT_PADDING;
-        int xPos = CONTENT_PADDING;
-        int widgetWidth = contentAreaWidth - (CONTENT_PADDING * 2);
+        int yPos = contentAreaY + contentPadding;
+        int xPos = contentAreaX + contentPadding;
+        int widgetWidth = contentAreaWidth - (contentPadding * 2) - 16;
 
         switch (category.type()) {
             case VIDEO -> yPos = createVideoSettings(xPos, yPos, widgetWidth);
@@ -229,71 +343,94 @@ public class OptionsScreen extends Screen {
             case ONLINE -> yPos = createOnlineSettings(xPos, yPos, widgetWidth);
         }
 
-        contentTotalHeight = yPos + CONTENT_PADDING;
+        contentTotalHeight = yPos + contentPadding - contentAreaY;
+
+        for (AbstractWidget widget : contentWidgets) {
+            this.addRenderableWidget(widget);
+        }
     }
 
-    // Category Content
     private int createVideoSettings(int x, int y, int width) {
         assert this.minecraft != null;
 
-        y = addCategoryTitle("Video Settings", x, y, width);
+        y = addSectionTitle("Graphics", "Rendering quality settings", y);
 
-        OptionInstance<?>[] videoOptions = new OptionInstance<?>[]{
-                this.minecraft.options.graphicsMode(),
-                this.minecraft.options.renderDistance(),
-                this.minecraft.options.prioritizeChunkUpdates(),
-                this.minecraft.options.simulationDistance(),
-                this.minecraft.options.ambientOcclusion(),
-                this.minecraft.options.framerateLimit(),
-                this.minecraft.options.enableVsync(),
-                this.minecraft.options.bobView(),
-                this.minecraft.options.guiScale(),
-                this.minecraft.options.attackIndicator(),
-                this.minecraft.options.gamma(),
-                this.minecraft.options.cloudStatus(),
-                this.minecraft.options.fullscreen(),
-                this.minecraft.options.particles(),
-                this.minecraft.options.mipmapLevels(),
-                this.minecraft.options.entityShadows(),
-                this.minecraft.options.screenEffectScale(),
-                this.minecraft.options.entityDistanceScaling(),
-                this.minecraft.options.fovEffectScale(),
-                this.minecraft.options.showAutosaveIndicator(),
-                this.minecraft.options.glintSpeed(),
-                this.minecraft.options.glintStrength(),
-        };
+        y = addOptionWidget(this.minecraft.options.graphicsMode(), x, y, width);
+        y = addOptionWidget(this.minecraft.options.renderDistance(), x, y, width);
+        y = addOptionWidget(this.minecraft.options.simulationDistance(), x, y, width);
+        y = addOptionWidget(this.minecraft.options.prioritizeChunkUpdates(), x, y, width);
 
-        for (OptionInstance<?> option : videoOptions) {
-            y = addOptionWidget(option, x, y, width);
-        }
+        y += SECTION_SPACING;
+        y = addSectionTitle("Quality", "Visual quality options", y);
+
+        y = addOptionWidget(this.minecraft.options.ambientOcclusion(), x, y, width);
+        y = addOptionWidget(this.minecraft.options.particles(), x, y, width);
+        y = addOptionWidget(this.minecraft.options.cloudStatus(), x, y, width);
+        y = addOptionWidget(this.minecraft.options.entityShadows(), x, y, width);
+        y = addOptionWidget(this.minecraft.options.entityDistanceScaling(), x, y, width);
+        y = addOptionWidget(this.minecraft.options.mipmapLevels(), x, y, width);
+
+        y += SECTION_SPACING;
+        y = addSectionTitle("Performance", "Frame rate and optimization", y);
+
+        y = addOptionWidget(this.minecraft.options.framerateLimit(), x, y, width);
+        y = addOptionWidget(this.minecraft.options.enableVsync(), x, y, width);
+
+        y += SECTION_SPACING;
+        y = addSectionTitle("Display", "Screen and interface settings", y);
+
+        y = addOptionWidget(this.minecraft.options.guiScale(), x, y, width);
+        y = addOptionWidget(this.minecraft.options.fullscreen(), x, y, width);
+        y = addOptionWidget(this.minecraft.options.gamma(), x, y, width);
+        y = addOptionWidget(this.minecraft.options.bobView(), x, y, width);
+        y = addOptionWidget(this.minecraft.options.attackIndicator(), x, y, width);
+
+        y += SECTION_SPACING;
+        y = addSectionTitle("Effects", "Visual effect settings", y);
+
+        y = addOptionWidget(this.minecraft.options.screenEffectScale(), x, y, width);
+        y = addOptionWidget(this.minecraft.options.fovEffectScale(), x, y, width);
+        y = addOptionWidget(this.minecraft.options.showAutosaveIndicator(), x, y, width);
+        y = addOptionWidget(this.minecraft.options.glintSpeed(), x, y, width);
+        y = addOptionWidget(this.minecraft.options.glintStrength(), x, y, width);
 
         return y;
     }
 
     private int createControlsSettings(int x, int y, int width) {
-        y = addCategoryTitle("Controls", x, y, width);
+        y = addSectionTitle("Keybindings", "Configure keyboard controls", y);
 
         y = addActionButton("Configure Controls...", x, y, width, btn -> {
             assert this.minecraft != null;
             this.minecraft.setScreen(new ControlsScreen(this, this.minecraft.options));
         });
 
+        y += SECTION_SPACING;
+        y = addSectionTitle("Mouse Settings", "Mouse sensitivity and behavior", y);
+
         assert this.minecraft != null;
         y = addOptionWidget(this.minecraft.options.sensitivity(), x, y, width);
         y = addOptionWidget(this.minecraft.options.invertYMouse(), x, y, width);
         y = addOptionWidget(this.minecraft.options.touchscreen(), x, y, width);
+
+        y += SECTION_SPACING;
+        y = addSectionTitle("Movement", "Movement options", y);
+
         y = addOptionWidget(this.minecraft.options.autoJump(), x, y, width);
 
         return y;
     }
 
     private int createLanguageSettings(int x, int y, int width) {
-        y = addCategoryTitle("Language", x, y, width);
+        y = addSectionTitle("Language", "Select game language", y);
 
         y = addActionButton("Select Language...", x, y, width, btn -> {
             assert this.minecraft != null;
             this.minecraft.setScreen(new LanguageSelectScreen(this, this.minecraft.options, this.minecraft.getLanguageManager()));
         });
+
+        y += SECTION_SPACING;
+        y = addSectionTitle("Font Settings", "Text rendering options", y);
 
         assert this.minecraft != null;
         y = addOptionWidget(this.minecraft.options.forceUnicodeFont(), x, y, width);
@@ -302,22 +439,35 @@ public class OptionsScreen extends Screen {
     }
 
     private int createChatSettings(int x, int y, int width) {
-        y = addCategoryTitle("Chat Settings", x, y, width);
-
         assert this.minecraft != null;
+
+        y = addSectionTitle("Chat Display", "Visibility and links", y);
+
         y = addOptionWidget(this.minecraft.options.chatVisibility(), x, y, width);
         y = addOptionWidget(this.minecraft.options.chatColors(), x, y, width);
         y = addOptionWidget(this.minecraft.options.chatLinks(), x, y, width);
         y = addOptionWidget(this.minecraft.options.chatLinksPrompt(), x, y, width);
+
+        y += SECTION_SPACING;
+        y = addSectionTitle("Appearance", "Visual customization", y);
+
         y = addOptionWidget(this.minecraft.options.chatOpacity(), x, y, width);
         y = addOptionWidget(this.minecraft.options.textBackgroundOpacity(), x, y, width);
         y = addOptionWidget(this.minecraft.options.backgroundForChatOnly(), x, y, width);
         y = addOptionWidget(this.minecraft.options.chatScale(), x, y, width);
         y = addOptionWidget(this.minecraft.options.chatLineSpacing(), x, y, width);
-        y = addOptionWidget(this.minecraft.options.chatDelay(), x, y, width);
+
+        y += SECTION_SPACING;
+        y = addSectionTitle("Dimensions", "Chat window size", y);
+
         y = addOptionWidget(this.minecraft.options.chatWidth(), x, y, width);
         y = addOptionWidget(this.minecraft.options.chatHeightFocused(), x, y, width);
         y = addOptionWidget(this.minecraft.options.chatHeightUnfocused(), x, y, width);
+
+        y += SECTION_SPACING;
+        y = addSectionTitle("Features", "Chat functionality", y);
+
+        y = addOptionWidget(this.minecraft.options.chatDelay(), x, y, width);
         y = addOptionWidget(this.minecraft.options.narrator(), x, y, width);
         y = addOptionWidget(this.minecraft.options.autoSuggestions(), x, y, width);
         y = addOptionWidget(this.minecraft.options.hideMatchedNames(), x, y, width);
@@ -328,11 +478,12 @@ public class OptionsScreen extends Screen {
     }
 
     private int createResourcePacksSettings(int x, int y, int width) {
-        y = addCategoryTitle("Resource Packs", x, y, width);
+        y = addSectionTitle("Resource Packs", "Manage texture and asset packs", y);
 
         y = addActionButton("Open Resource Pack Folder...", x, y, width, btn -> {
             assert this.minecraft != null;
-            this.minecraft.setScreen(new PackSelectionScreen(this.minecraft.getResourcePackRepository(),
+            this.minecraft.setScreen(new PackSelectionScreen(
+                    this.minecraft.getResourcePackRepository(),
                     packRepository -> {
                         this.minecraft.options.updateResourcePacks(packRepository);
                         this.minecraft.setScreen(this);
@@ -346,45 +497,63 @@ public class OptionsScreen extends Screen {
     }
 
     private int createAccessibilitySettings(int x, int y, int width) {
-        y = addCategoryTitle("Accessibility", x, y, width);
-
         assert this.minecraft != null;
+
+        y = addSectionTitle("Audio", "Narrator and subtitles", y);
+
         y = addOptionWidget(this.minecraft.options.narrator(), x, y, width);
         y = addOptionWidget(this.minecraft.options.showSubtitles(), x, y, width);
+
+        y += SECTION_SPACING;
+        y = addSectionTitle("Visual", "Display accessibility", y);
+
         y = addOptionWidget(this.minecraft.options.backgroundForChatOnly(), x, y, width);
         y = addOptionWidget(this.minecraft.options.chatOpacity(), x, y, width);
         y = addOptionWidget(this.minecraft.options.textBackgroundOpacity(), x, y, width);
         y = addOptionWidget(this.minecraft.options.hideLightningFlash(), x, y, width);
         y = addOptionWidget(this.minecraft.options.darkMojangStudiosBackground(), x, y, width);
         y = addOptionWidget(this.minecraft.options.hideSplashTexts(), x, y, width);
+        y = addOptionWidget(this.minecraft.options.highContrast(), x, y, width);
+
+        y += SECTION_SPACING;
+        y = addSectionTitle("Controls", "Input accessibility", y);
+
         y = addOptionWidget(this.minecraft.options.autoJump(), x, y, width);
         y = addOptionWidget(this.minecraft.options.toggleCrouch(), x, y, width);
         y = addOptionWidget(this.minecraft.options.toggleSprint(), x, y, width);
+        y = addOptionWidget(this.minecraft.options.narratorHotkey(), x, y, width);
+
+        y += SECTION_SPACING;
+        y = addSectionTitle("Effects", "Motion and screen effects", y);
+
         y = addOptionWidget(this.minecraft.options.screenEffectScale(), x, y, width);
         y = addOptionWidget(this.minecraft.options.fovEffectScale(), x, y, width);
         y = addOptionWidget(this.minecraft.options.darknessEffectScale(), x, y, width);
         y = addOptionWidget(this.minecraft.options.damageTiltStrength(), x, y, width);
-        y = addOptionWidget(this.minecraft.options.highContrast(), x, y, width);
-        y = addOptionWidget(this.minecraft.options.narratorHotkey(), x, y, width);
 
         return y;
     }
 
     private int createSkinSettings(int x, int y, int width) {
-        y = addCategoryTitle("Skin Customization", x, y, width);
+        y = addSectionTitle("Skin Layers", "Toggle visible skin parts", y);
 
         assert this.minecraft != null;
 
         for (PlayerModelPart modelPart : PlayerModelPart.values()) {
-            CycleButton<Boolean> button = CycleButton.onOffBuilder(this.minecraft.options.isModelPartEnabled(modelPart)).create(
+            CycleButton<Boolean> button = CycleButton.onOffBuilder(
+                    this.minecraft.options.isModelPartEnabled(modelPart)
+            ).create(
                     x, y, width, 20,
                     modelPart.getName(),
                     (cycleButton, enabled) -> this.minecraft.options.toggleModelPart(modelPart, enabled)
             );
             button.active = true;
             contentWidgets.add(button);
-            y += OPTION_HEIGHT + OPTION_SPACING;
+            y += optionHeight + OPTION_SPACING;
         }
+
+        y += SECTION_SPACING;
+        y = addSectionTitle("Player Model", "Main hand preference", y);
 
         y = addOptionWidget(this.minecraft.options.mainHand(), x, y, width);
 
@@ -392,19 +561,36 @@ public class OptionsScreen extends Screen {
     }
 
     private int createSoundSettings(int x, int y, int width) {
-        y = addCategoryTitle("Music & Sounds", x, y, width);
-
         assert this.minecraft != null;
+
+        y = addSectionTitle("Master Volume", "Overall audio control", y);
+
         y = addOptionWidget(this.minecraft.options.getSoundSourceOptionInstance(SoundSource.MASTER), x, y, width);
+
+        y += SECTION_SPACING;
+        y = addSectionTitle("Music & Ambience", "Background audio", y);
+
         y = addOptionWidget(this.minecraft.options.getSoundSourceOptionInstance(SoundSource.MUSIC), x, y, width);
-        y = addOptionWidget(this.minecraft.options.getSoundSourceOptionInstance(SoundSource.WEATHER), x, y, width);
         y = addOptionWidget(this.minecraft.options.getSoundSourceOptionInstance(SoundSource.RECORDS), x, y, width);
+        y = addOptionWidget(this.minecraft.options.getSoundSourceOptionInstance(SoundSource.AMBIENT), x, y, width);
+
+        y += SECTION_SPACING;
+        y = addSectionTitle("Environment", "World sounds", y);
+
+        y = addOptionWidget(this.minecraft.options.getSoundSourceOptionInstance(SoundSource.WEATHER), x, y, width);
         y = addOptionWidget(this.minecraft.options.getSoundSourceOptionInstance(SoundSource.BLOCKS), x, y, width);
+
+        y += SECTION_SPACING;
+        y = addSectionTitle("Entities", "Creature and player sounds", y);
+
         y = addOptionWidget(this.minecraft.options.getSoundSourceOptionInstance(SoundSource.HOSTILE), x, y, width);
         y = addOptionWidget(this.minecraft.options.getSoundSourceOptionInstance(SoundSource.NEUTRAL), x, y, width);
         y = addOptionWidget(this.minecraft.options.getSoundSourceOptionInstance(SoundSource.PLAYERS), x, y, width);
-        y = addOptionWidget(this.minecraft.options.getSoundSourceOptionInstance(SoundSource.AMBIENT), x, y, width);
         y = addOptionWidget(this.minecraft.options.getSoundSourceOptionInstance(SoundSource.VOICE), x, y, width);
+
+        y += SECTION_SPACING;
+        y = addSectionTitle("Audio Features", "Advanced audio settings", y);
+
         y = addOptionWidget(this.minecraft.options.showSubtitles(), x, y, width);
         y = addOptionWidget(this.minecraft.options.directionalAudio(), x, y, width);
 
@@ -412,7 +598,7 @@ public class OptionsScreen extends Screen {
     }
 
     private int createOnlineSettings(int x, int y, int width) {
-        y = addCategoryTitle("Online Settings", x, y, width);
+        y = addSectionTitle("Online Settings", "Multiplayer preferences", y);
 
         assert this.minecraft != null;
         y = addOptionWidget(this.minecraft.options.realmsNotifications(), x, y, width);
@@ -421,9 +607,9 @@ public class OptionsScreen extends Screen {
         return y;
     }
 
-    // Widget Helpers
-    private int addCategoryTitle(String title, int x, int y, int width) {
-        return y + 30;
+    private int addSectionTitle(String title, String subtitle, int y) {
+        sectionHeaders.add(new SectionHeader(title, subtitle, y));
+        return y + 40;
     }
 
     private int addOptionWidget(OptionInstance<?> option, int x, int y, int width) {
@@ -431,7 +617,7 @@ public class OptionsScreen extends Screen {
         AbstractWidget widget = option.createButton(this.minecraft.options, x, y, width);
         widget.active = true;
         contentWidgets.add(widget);
-        return y + OPTION_HEIGHT + OPTION_SPACING;
+        return y + optionHeight + OPTION_SPACING;
     }
 
     private int addActionButton(String text, int x, int y, int width, Button.OnPress onPress) {
@@ -440,177 +626,257 @@ public class OptionsScreen extends Screen {
                 .build();
         button.active = true;
         contentWidgets.add(button);
-        return y + OPTION_HEIGHT + OPTION_SPACING;
+        return y + optionHeight + OPTION_SPACING;
     }
 
-    // Rendering
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         this.renderBackground(graphics, mouseX, mouseY, delta);
 
-        sidebarScrollOffset += (sidebarTargetScrollOffset - sidebarScrollOffset) * 0.3;
-        contentScrollOffset += (contentTargetScrollOffset - contentScrollOffset) * 0.3;
-
         renderSidebar(graphics, mouseX, mouseY, delta);
+        renderHeader(graphics);
         renderContentArea(graphics, mouseX, mouseY, delta);
+
+        for (AbstractWidget widget : contentWidgets) {
+            widget.setY((int)(widget.getY() - contentScrollOffset));
+        }
+
+        graphics.enableScissor(contentAreaX, contentAreaY, this.width, this.height);
+        super.render(graphics, mouseX, mouseY, delta);
+        graphics.disableScissor();
+
+        for (AbstractWidget widget : contentWidgets) {
+            widget.setY((int)(widget.getY() + contentScrollOffset));
+        }
+    }
+
+    private void renderHeader(GuiGraphics graphics) {
+        graphics.fill(sidebarWidth, 0, this.width, headerHeight, HEADER_BG);
+
+        graphics.fill(sidebarWidth, headerHeight - 1, this.width, headerHeight, SIDEBAR_DIVIDER);
+
+        if (selectedCategory != null) {
+            int titleY = (headerHeight - this.font.lineHeight * 2 - 2) / 2;
+
+            graphics.drawString(
+                    this.font,
+                    selectedCategory.name(),
+                    sidebarWidth + contentPadding,
+                    titleY,
+                    SECTION_TITLE_COLOR,
+                    false
+            );
+
+            graphics.drawString(
+                    this.font,
+                    selectedCategory.subtitle(),
+                    sidebarWidth + contentPadding,
+                    titleY + this.font.lineHeight + 2,
+                    SECTION_SUBTITLE_COLOR,
+                    false
+            );
+        }
     }
 
     private void renderSidebar(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        graphics.fill(0, 0, SIDEBAR_WIDTH, this.height, 0xAA000000);
+        graphics.fill(0, 0, sidebarWidth, this.height, SIDEBAR_BG);
 
-        graphics.fill(SIDEBAR_WIDTH, 0, SIDEBAR_WIDTH + 2, this.height, 0xFF444444);
+        graphics.fill(sidebarWidth - 1, 0, sidebarWidth, this.height, SIDEBAR_DIVIDER);
 
-        graphics.enableScissor(0, SIDEBAR_PADDING, SIDEBAR_WIDTH, this.height - SIDEBAR_PADDING);
+        graphics.fill(0, 0, sidebarWidth, headerHeight, HEADER_BG);
+        graphics.fill(0, headerHeight - 1, sidebarWidth, headerHeight, SIDEBAR_DIVIDER);
+
+        graphics.drawString(
+                this.font,
+                this.title,
+                SIDEBAR_PADDING,
+                (headerHeight - this.font.lineHeight) / 2,
+                SECTION_TITLE_COLOR,
+                false
+        );
+
+        int scissorY = headerHeight;
+        int scissorHeight = this.height - headerHeight - buttonHeight - BUTTON_SPACING - (SIDEBAR_PADDING * 2);
+        graphics.enableScissor(0, scissorY, sidebarWidth, scissorY + scissorHeight);
 
         graphics.pose().pushPose();
         graphics.pose().translate(0, -sidebarScrollOffset, 0);
 
-        double adjustedMouseY = mouseY + sidebarScrollOffset;
+        hoveredCategory = null;
 
         for (AbstractWidget button : sidebarButtons) {
-            // Highlight selected category
-            if (button.getMessage().getString().equals(selectedCategory.name())) {
+            String buttonText = button.getMessage().getString();
+            if (buttonText.equals(Component.translatable("gui.done").getString())) continue;
+
+            boolean isSodiumSubButton = buttonText.startsWith("└──");
+
+            boolean isHovered = mouseX < sidebarWidth &&
+                    mouseY >= button.getY() - sidebarScrollOffset &&
+                    mouseY < button.getY() + button.getHeight() - sidebarScrollOffset &&
+                    mouseY >= scissorY && mouseY < scissorY + scissorHeight;
+
+            boolean isSelected = false;
+
+            if (!isSodiumSubButton) {
+                for (OptionCategory cat : categories) {
+                    if (cat.name().equals(buttonText)) {
+                        if (isHovered) hoveredCategory = cat;
+                        if (cat == selectedCategory) isSelected = true;
+                        break;
+                    }
+                }
+            }
+
+            if (isSodiumSubButton) {
+                if (isHovered) {
+                    graphics.fill(
+                            button.getX() - 2,
+                            button.getY(),
+                            button.getX() + button.getWidth() + 2,
+                            button.getY() + button.getHeight(),
+                            0x40FFFFFF
+                    );
+                }
+
+                int lineX = button.getX() - 8;
+                int lineY1 = button.getY() - 4;
+                int lineY2 = button.getY() + (button.getHeight() / 2);
+                graphics.fill(lineX, lineY1, lineX + 1, lineY2, 0xFF4A9EFF);
+                graphics.fill(lineX, lineY2, button.getX(), lineY2 + 1, 0xFF4A9EFF);
+            } else if (isSelected) {
                 graphics.fill(
-                        button.getX() - 2,
-                        button.getY() - 2,
-                        button.getX() + button.getWidth() + 2,
-                        button.getY() + button.getHeight() + 2,
-                        0x8800AAFF
+                        button.getX(),
+                        button.getY(),
+                        button.getX() + button.getWidth(),
+                        button.getY() + button.getHeight(),
+                        SELECTED_CATEGORY_BG
+                );
+
+                graphics.fill(
+                        button.getX(),
+                        button.getY(),
+                        button.getX() + 3,
+                        button.getY() + button.getHeight(),
+                        ACCENT_COLOR
+                );
+            } else if (isHovered) {
+                graphics.fill(
+                        button.getX(),
+                        button.getY(),
+                        button.getX() + button.getWidth(),
+                        button.getY() + button.getHeight(),
+                        HOVER_CATEGORY_BG
                 );
             }
-            button.render(graphics, mouseX, (int) adjustedMouseY, delta);
+
+            button.render(graphics, mouseX, (int)(mouseY + sidebarScrollOffset), delta);
         }
 
         graphics.pose().popPose();
         graphics.disableScissor();
 
+        for (AbstractWidget button : sidebarButtons) {
+            if (button.getMessage().getString().equals(Component.translatable("gui.done").getString())) {
+                button.render(graphics, mouseX, mouseY, delta);
+            }
+        }
+
         if (sidebarTotalHeight > sidebarVisibleHeight) {
-            drawScrollbar(graphics, SIDEBAR_WIDTH - 6, SIDEBAR_PADDING,
-                    sidebarVisibleHeight, sidebarTotalHeight, sidebarScrollOffset);
+            drawScrollbar(graphics, sidebarWidth - 8, scissorY, scissorHeight,
+                    sidebarTotalHeight, sidebarScrollOffset);
         }
     }
 
     private void renderContentArea(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        if (contentAreaWidth <= 0 || contentAreaHeight <= 0) {
-            return;
-        }
+        if (contentAreaWidth <= 0 || contentAreaHeight <= 0) return;
 
-        graphics.enableScissor(
-                contentAreaX,
-                contentAreaY,
-                contentAreaX + contentAreaWidth,
-                contentAreaY + contentAreaHeight
-        );
+        graphics.fill(contentAreaX, contentAreaY, this.width, this.height, CONTENT_BG);
+
+        graphics.enableScissor(contentAreaX, contentAreaY, this.width, this.height);
 
         graphics.pose().pushPose();
-        graphics.pose().translate(contentAreaX, contentAreaY - contentScrollOffset, 0);
+        graphics.pose().translate(0, -contentScrollOffset, 0);
 
-        if (selectedCategory != null) {
+        for (SectionHeader header : sectionHeaders) {
+            int headerY = header.y;
+
             graphics.drawString(
                     this.font,
-                    selectedCategory.name(),
-                    CONTENT_PADDING,
-                    CONTENT_PADDING,
-                    0xFFFFFF
+                    header.title,
+                    contentAreaX + contentPadding,
+                    headerY,
+                    SECTION_TITLE_COLOR,
+                    false
             );
-        }
 
-        double adjustedMouseX = mouseX - contentAreaX;
-        double adjustedMouseY = mouseY - contentAreaY + contentScrollOffset;
+            graphics.drawString(
+                    this.font,
+                    header.subtitle,
+                    contentAreaX + contentPadding,
+                    headerY + 12,
+                    SECTION_SUBTITLE_COLOR,
+                    false
+            );
 
-        for (AbstractWidget widget : contentWidgets) {
-            if (widget != null) {
-                widget.render(graphics, (int) adjustedMouseX, (int) adjustedMouseY, delta);
-            }
+            graphics.fill(
+                    contentAreaX + contentPadding,
+                    headerY + 26,
+                    contentAreaX + contentPadding + this.font.width(header.title),
+                    headerY + 27,
+                    0x40FFFFFF
+            );
         }
 
         graphics.pose().popPose();
         graphics.disableScissor();
 
         if (contentTotalHeight > contentVisibleHeight) {
-            int scrollbarX = contentAreaX + contentAreaWidth - 10;
-            drawScrollbar(graphics, scrollbarX, CONTENT_PADDING,
-                    contentVisibleHeight, contentTotalHeight, contentScrollOffset);
+            int scrollbarX = this.width - 10;
+            drawScrollbar(graphics, scrollbarX, contentAreaY + contentPadding,
+                    contentVisibleHeight - (contentPadding * 2),
+                    contentTotalHeight, contentScrollOffset);
         }
     }
 
-    private void drawScrollbar(GuiGraphics graphics, int x, int yStart, int visibleHeight, int totalHeight, double scrollOffset) {
+    private void drawScrollbar(GuiGraphics graphics, int x, int yStart, int visibleHeight,
+                               int totalHeight, double scrollOffset) {
         int scrollbarWidth = 4;
 
         float contentRatio = (float) visibleHeight / totalHeight;
-        int thumbHeight = Math.max(20, (int) (visibleHeight * contentRatio));
+        int thumbHeight = Math.max(30, (int) (visibleHeight * contentRatio));
 
-        float scrollRatio = (float) scrollOffset / (totalHeight - visibleHeight);
+        float scrollRatio = totalHeight > visibleHeight ?
+                (float) scrollOffset / (totalHeight - visibleHeight) : 0;
         int thumbY = yStart + (int) ((visibleHeight - thumbHeight) * scrollRatio);
 
-        graphics.fill(x, yStart, x + scrollbarWidth, yStart + visibleHeight, 0x40FFFFFF);
+        graphics.fill(x, yStart, x + scrollbarWidth, yStart + visibleHeight, SCROLLBAR_TRACK);
 
-        graphics.fill(x, thumbY, x + scrollbarWidth, thumbY + thumbHeight, 0xAAFFFFFF);
+        graphics.fill(
+                x + 1,
+                thumbY + 2,
+                x + scrollbarWidth - 1,
+                thumbY + thumbHeight - 2,
+                SCROLLBAR_THUMB
+        );
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        int maxScroll;
-        if (mouseX < SIDEBAR_WIDTH) {
-            maxScroll = Math.max(0, sidebarTotalHeight - sidebarVisibleHeight);
-            sidebarTargetScrollOffset = Math.max(0, Math.min(maxScroll, sidebarTargetScrollOffset - scrollY * 20));
+        double scrollAmount = scrollY * 30;
+
+        if (mouseX < sidebarWidth) {
+            int maxScroll = Math.max(0, sidebarTotalHeight - sidebarVisibleHeight);
+            sidebarScrollOffset = Mth.clamp(sidebarScrollOffset - scrollAmount, 0, maxScroll);
         } else {
-            maxScroll = Math.max(0, contentTotalHeight - contentVisibleHeight);
-            contentTargetScrollOffset = Math.max(0, Math.min(maxScroll, contentTargetScrollOffset - scrollY * 20));
+            int maxScroll = Math.max(0, contentTotalHeight - contentVisibleHeight);
+            contentScrollOffset = Mth.clamp(contentScrollOffset - scrollAmount, 0, maxScroll);
         }
         return true;
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (mouseX < SIDEBAR_WIDTH) {
-            double adjustedY = mouseY + sidebarScrollOffset;
-            for (AbstractWidget widget : sidebarButtons) {
-                if (widget.isMouseOver(mouseX, adjustedY)) {
-                    return widget.mouseClicked(mouseX, adjustedY, button);
-                }
-            }
-        } else {
-            double adjustedX = mouseX - contentAreaX;
-            double adjustedY = mouseY - contentAreaY + contentScrollOffset;
-
-            for (AbstractWidget widget : contentWidgets) {
-                if (widget.isMouseOver(adjustedX, adjustedY)) {
-                    widget.mouseClicked(adjustedX, adjustedY, button);
-                    return true;
-                }
-            }
-        }
-
         return super.mouseClicked(mouseX, mouseY, button);
-    }
-
-    @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        double adjustedX = mouseX - contentAreaX;
-        double adjustedY = mouseY - contentAreaY + contentScrollOffset;
-
-        for (AbstractWidget widget : contentWidgets) {
-            if (widget.mouseDragged(adjustedX, adjustedY, button, dragX, dragY)) {
-                return true;
-            }
-        }
-
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
-    }
-
-    @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        double adjustedX = mouseX - contentAreaX;
-        double adjustedY = mouseY - contentAreaY + contentScrollOffset;
-
-        for (AbstractWidget widget : contentWidgets) {
-            if (widget.mouseReleased(adjustedX, adjustedY, button)) {
-                return true;
-            }
-        }
-
-        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
@@ -620,11 +886,12 @@ public class OptionsScreen extends Screen {
         }
     }
 
-
     private enum CategoryType {
         VIDEO, CONTROLS, LANGUAGE, CHAT, RESOURCE_PACKS,
         ACCESSIBILITY, SKIN, SOUNDS, ONLINE
     }
 
-    private record OptionCategory(String name, CategoryType type) { }
+    private record OptionCategory(String name, String subtitle, CategoryType type, String id) {}
+
+    private record SectionHeader(String title, String subtitle, int y) {}
 }
