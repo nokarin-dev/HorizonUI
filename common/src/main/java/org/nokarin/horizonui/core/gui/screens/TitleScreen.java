@@ -63,7 +63,6 @@
  */
 package org.nokarin.horizonui.core.gui.screens;
 
-import org.nokarin.horizonui.core.gui.screens.options.OptionsScreen;
 import org.nokarin.horizonui.core.gui.widget.ImageWidget;
 import org.nokarin.horizonui.core.Constants;
 import org.nokarin.horizonui.core.background.BackgroundBuilder;
@@ -75,6 +74,7 @@ import org.nokarin.horizonui.core.gui.widget.AnimatedWidget;
 import org.nokarin.horizonui.utils.ModUtils;
 
 import net.minecraft.Util;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.Minecraft;
@@ -200,7 +200,7 @@ public class TitleScreen extends Screen {
         }
 
         headerLayout.add(new ImageButton(0,0,16,16, OPTIONS_TEXTURE,
-                button -> client.setScreen(new OptionsScreen(this)), Component.translatable("horizonui.menu.options")));
+                button -> client.setScreen(new OptionsScreen(this, client.options)), Component.translatable("horizonui.menu.options")));
 
         headerLayout.add(new ImageButton(0,0,16,16, EXIT_TEXTURE,
                 button -> client.stop(), Component.translatable("horizonui.menu.close")));

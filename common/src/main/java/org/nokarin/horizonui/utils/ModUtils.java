@@ -80,6 +80,30 @@ public class ModUtils {
 	}
 
 	public static boolean isModLoaded(String modId) {
-		return FabricLoader.getInstance().isModLoaded(modId);
+		// Fabric & Quilt
+		try {
+			Class<?> fabricLoader = Class.forName("net.fabricmc.loader.api.FabricLoader");
+			Object instance = fabricLoader.getMethod("getInstance").invoke(null);
+			return (boolean) fabricLoader.getMethod("isModLoaded", String.class).invoke(instance, modId);
+		} catch (ClassNotFoundException ignored) {}
+		catch (Exception e) { e.printStackTrace(); }
+
+		// Forge
+		try {
+			Class<?> modList = Class.forName("net.minecraftforge.fml.ModList");
+			Object instance = modList.getMethod("get").invoke(null);
+			return (boolean) modList.getMethod("isLoaded", String.class).invoke(instance, modId);
+		} catch (ClassNotFoundException ignored) {}
+		catch (Exception e) { e.printStackTrace(); }
+
+		// NeoForge
+		try {
+			Class<?> modList = Class.forName("net.neoforged.fml.ModList");
+			Object instance = modList.getMethod("get").invoke(null);
+			return (boolean) modList.getMethod("isLoaded", String.class).invoke(instance, modId);
+		} catch (ClassNotFoundException ignored) {}
+		catch (Exception e) { e.printStackTrace(); }
+
+		return false;
 	}
 }

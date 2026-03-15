@@ -66,10 +66,6 @@ package org.nokarin.horizonui.core.config.screen;
 import org.nokarin.horizonui.core.Constants;
 import org.nokarin.horizonui.core.background.cache.BackgroundCache;
 import org.nokarin.horizonui.core.config.Config;
-import org.nokarin.horizonui.core.gui.button.ImageButton;
-import org.nokarin.horizonui.core.gui.button.TextButton;
-import org.nokarin.horizonui.core.gui.slider.ConfigSlider;
-import org.nokarin.horizonui.core.gui.widget.AnimatedWidget;
 import org.nokarin.horizonui.core.background.Background;
 
 import net.minecraft.client.Minecraft;
@@ -85,268 +81,520 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ConfigScreen extends Screen {
-	private static final Minecraft client = Minecraft.getInstance();
-	private final Screen parent;
-	private int selectedBackgroundIndex = 0;
-	private List<String> animatedBackgrounds;
-	private static final int BUTTON_WIDTH = 200;
-	private static final int BUTTON_HEIGHT = 20;
-	private static final int PADDING = 10;
-	private static final float PREVIEW_WIDTH_RATIO = 0.4f;
-	private static final float PREVIEW_HEIGHT_RATIO = 0.4f;
-	private static final float CAROUSEL_RADIUS = 400f;
-	private float currentRotation = 0f;
-	private float targetRotation = 0f;
-	private final long startTime;
+	private static final int NAVBAR_WIDTH = 110;
+	private static final int HEADER_HEIGHT = 30;
+	private static final int PADDING = 12;
+	private static final int ITEM_HEIGHT = 22;
+	private static final int SECTION_GAP = 6;
 
-	ResourceLocation BACK_ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/back_icon.png");
-	ResourceLocation NEXT_ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/next_icon.png");
-	ResourceLocation PREV_ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/prev_icon.png");
+	// Nav sections
+	private static final int TAB_BACKGROUND = 0;
+	private static final int TAB_PERFORMANCE = 1;
+	private static final int TAB_UPDATER = 2;
+	private static final String[] TAB_LABELS = {"Background", "Performance", "Updater"};
+
+	private final Screen parent;
+	private int activeTab = TAB_BACKGROUND;
+
+	// Background tab
+	private List<String> backgrounds = new ArrayList<>();
+	private int selectedBgIndex = 0;
+	private int bgScrollOffset = 0;
+	private static final int BG_LIST_VISIBLE = 6;
+
+	// Performance tab
+	private int fpsValue;
+	private boolean draggingFps = false;
+
+	// Updater tab
+	private boolean autoUpdater;
+
+	// Hover tracking
+	private int hoveredNavTab = -1;
+	private int hoveredBgItem = -1;
+	private boolean hoverApply = false;
+	private boolean hoverBack = false;
+	private boolean hoverUpdaterToggle = false;
+
+	private static final Minecraft MC = Minecraft.getInstance();
 
 	public ConfigScreen(Screen parent) {
-		super(Component.literal("Background Settings"));
+		super(Component.literal("HorizonUI Settings"));
 		this.parent = parent;
-		this.startTime = System.currentTimeMillis();
 	}
 
 	@Override
 	protected void init() {
-		animatedBackgrounds = getAvailableAnimatedBackgrounds();
-		if (!animatedBackgrounds.contains("default")) {
-			animatedBackgrounds.addFirst("default");
+		backgrounds = loadBackgrounds();
+
+		fpsValue = Config.getInstance().getBackgroundFrame();
+		autoUpdater = Config.getInstance().getAutoUpdater();
+
+		// Restore selected background
+		String currentBg = Config.getInstance().getBackground();
+		selectedBgIndex = Math.max(0, backgrounds.indexOf(currentBg));
+		ensureBgVisible(selectedBgIndex);
+	}
+
+	private List<String> loadBackgrounds() {
+		List<String> list = new ArrayList<>();
+		list.add("default");
+		for (String name : Background.getAvailableBackgrounds()) {
+			if (!name.equals("default")) {
+				ResourceLocation[] frames = Background.loadAnimatedFramePaths(name);
+				if (frames != null && frames.length > 0) list.add(name);
+			}
+		}
+		return list;
+	}
+
+	private void ensureBgVisible(int index) {
+		if (index < bgScrollOffset) bgScrollOffset = index;
+		if (index >= bgScrollOffset + BG_LIST_VISIBLE) bgScrollOffset = index - BG_LIST_VISIBLE + 1;
+	}
+
+	private int contentX() {
+		return NAVBAR_WIDTH;
+	}
+
+	private int contentW() {
+		return width - NAVBAR_WIDTH;
+	}
+
+	private int contentStartY() {
+		return HEADER_HEIGHT + PADDING;
+	}
+
+	private int getPerformanceSliderY() {
+		return contentStartY() + font.lineHeight + 8 + font.lineHeight + 8;
+	}
+
+	private int getPerformancePresetY() {
+		return getPerformanceSliderY() + 24;
+	}
+
+	// Navbar tab rect
+	private int navTabY(int tab) {
+		return HEADER_HEIGHT + PADDING + tab * (ITEM_HEIGHT + SECTION_GAP);
+	}
+
+	private int sliderWidth() {
+		return Math.min(contentW() - PADDING * 2, 200);
+	}
+
+	private int applyX() {
+		return contentX() + PADDING;
+	}
+
+	private int applyY() {
+		return height - PADDING - ITEM_HEIGHT;
+	}
+
+	private int applyW() {
+		return 80;
+	}
+
+	private int backX() {
+		return applyX() + applyW() + 6;
+	}
+
+	@Override
+	public void render(@NotNull GuiGraphics g, int mx, int my, float pt) {
+		renderBackground(g, mx, my, pt);
+
+		// Background
+		g.fill(0, 0, width, height, 0xFF0D0D0F);
+
+		// Navbar panel
+		g.fill(0, 0, NAVBAR_WIDTH, height, 0xFF141416);
+
+		// Subtle right border
+		g.fill(NAVBAR_WIDTH - 1, 0, NAVBAR_WIDTH, height, 0xFF2A2A2E);
+
+		// Header stripe
+		g.fill(0, 0, width, HEADER_HEIGHT, 0xFF101012);
+		g.fill(0, HEADER_HEIGHT - 1, width, HEADER_HEIGHT, 0xFF2A2A2E);
+
+		// Title
+		g.drawString(font, Constants.MOD_NAME, PADDING, (HEADER_HEIGHT - font.lineHeight) / 2, 0xFFFFFFFF);
+
+		// Mod version
+		String ver = Constants.VERSION_ID + " " + Constants.VERSION_TYPE;
+		int verW = font.width(ver);
+		drawSmallString(g, ver, width - verW - PADDING, (HEADER_HEIGHT - 6) / 2, 0xFF555560);
+
+		// Nav tabs
+		for (int i = 0; i < TAB_LABELS.length; i++) {
+			int ty = navTabY(i);
+			boolean active = (i == activeTab);
+			boolean hovered = (i == hoveredNavTab);
+
+			if (active) {
+				// Active indicator bar
+				g.fill(0, ty, 2, ty + ITEM_HEIGHT, 0xFF7B9FFF);
+				g.fill(2, ty, NAVBAR_WIDTH - 1, ty + ITEM_HEIGHT, 0xFF1E1E28);
+			} else if (hovered) {
+				g.fill(0, ty, NAVBAR_WIDTH - 1, ty + ITEM_HEIGHT, 0xFF191921);
+			}
+
+			int textColor = active ? 0xFFDDDDFF : hovered ? 0xFFAAAAAA : 0xFF666672;
+			g.drawString(font, TAB_LABELS[i], PADDING + 6, ty + (ITEM_HEIGHT - font.lineHeight) / 2, textColor);
 		}
 
-		// Back button
-		int backSize = Math.min(16, height / 20);
-		this.addRenderableWidget(new AnimatedWidget(new ImageButton(PADDING, PADDING, backSize, backSize,
-				BACK_ICON_TEXTURE, button -> client.setScreen(parent),
-				Component.translatable("horizonui.config.back")), AnimatedWidget.Direction.LEFT));
+		switch (activeTab) {
+			case TAB_BACKGROUND -> renderBackgroundTab(g, mx, my);
+			case TAB_PERFORMANCE -> renderPerformanceTab(g, mx, my);
+			case TAB_UPDATER -> renderUpdaterTab(g, mx, my);
+		}
 
-		// Calculate preview dimensions for navigation button positioning
-		int previewWidth = (int)(width * PREVIEW_WIDTH_RATIO);
-		int centerX = this.width / 2;
-		int centerY = this.height / 2;
+		int ay = applyY();
 
-		// Navigation buttons
-		int navButtonSize = Math.min(16, width / 15);
+		// Apply
+		int applyBg = hoverApply ? 0xFF4A6ADA : 0xFF303048;
+		g.fill(applyX(), ay, applyX() + applyW(), ay + ITEM_HEIGHT, applyBg);
+		centerString(g, "Apply", applyX(), ay, applyW(), 0xFFEEEEFF);
 
-		// Previous butto
-		this.addRenderableWidget(new AnimatedWidget(new ImageButton(
-				centerX - previewWidth / 2 - navButtonSize - PADDING * 2,
-				centerY - navButtonSize / 4,
-				navButtonSize, navButtonSize,
-				PREV_ICON_TEXTURE,
-				button -> switchBackground(-1),
-				Component.translatable("horizonui.config.prev")), AnimatedWidget.Direction.LEFT));
-
-		// Next button
-		this.addRenderableWidget(new AnimatedWidget(new ImageButton(
-				centerX + previewWidth / 2 + PADDING * 2,
-				centerY - navButtonSize / 4,
-				navButtonSize, navButtonSize,
-				NEXT_ICON_TEXTURE,
-				button -> switchBackground(1),
-				Component.translatable("horizonui.config.next")), AnimatedWidget.Direction.RIGHT));
-
-		// Background frame slider
-		this.addRenderableWidget(new ConfigSlider(
-				width / 2 - BUTTON_WIDTH / 2,
-				height - BUTTON_HEIGHT * 2 - PADDING * 3,
-				BUTTON_WIDTH,
-				BUTTON_HEIGHT,
-				1, 60,
-				Config.getInstance().getBackgroundFrame(),
-				val -> {
-					Config.getInstance().setBackgroundFrame(val);
-					Config.getInstance().save();
-				}
-		));
-
-		// Apply button
-		int buttonWidth = Math.min(BUTTON_WIDTH, width - PADDING * 4);
-		this.addRenderableWidget(new TextButton(
-				width / 2 - buttonWidth / 2,
-				height - BUTTON_HEIGHT - PADDING * 2,
-				buttonWidth,
-				BUTTON_HEIGHT,
-				Component.translatable("horizonui.config.background.apply"),
-				button -> {
-					String selected = animatedBackgrounds.get(selectedBackgroundIndex);
-					Config.getInstance().setBackground(selected);
-					Config.getInstance().save();
-					client.setScreen(parent);
-				},
-				TextButton.TextAlign.CENTER
-		));
-
-		// Initialize selected index based on current config
-		String currentBg = Config.getInstance().getBackground();
-		selectedBackgroundIndex = Math.max(0, animatedBackgrounds.indexOf(currentBg));
-		targetRotation = selectedBackgroundIndex * (360f / Math.max(1, animatedBackgrounds.size()));
-		currentRotation = targetRotation;
+		// Back
+		int backBg = hoverBack ? 0xFF333340 : 0xFF222228;
+		g.fill(backX(), ay, backX() + applyW(), ay + ITEM_HEIGHT, backBg);
+		centerString(g, "Back", backX(), ay, applyW(), 0xFF888899);
 	}
 
-	private void switchBackground(int delta) {
-		if (animatedBackgrounds.isEmpty()) return;
-		selectedBackgroundIndex = (selectedBackgroundIndex + delta + animatedBackgrounds.size()) % animatedBackgrounds.size();
-		targetRotation = selectedBackgroundIndex * (360f / animatedBackgrounds.size());
-	}
+	private void renderBackgroundTab(GuiGraphics g, int mx, int my) {
+		int cx = contentX() + PADDING;
+		int cy = contentStartY();
 
-	private List<String> getAvailableAnimatedBackgrounds() {
-		List<String> validBackgrounds = new ArrayList<>();
-		String[] backgrounds = Background.getAvailableBackgrounds();
+		drawLabel(g, "Active Background", cx, cy);
+		cy += font.lineHeight + 6;
 
-		for (String name : backgrounds) {
+		if (backgrounds.isEmpty()) {
+			g.drawString(font, "No backgrounds found.", cx, cy, 0xFF555566);
+			return;
+		}
+
+		// List
+		for (int vi = 0; vi < BG_LIST_VISIBLE; vi++) {
+			int dataIdx = vi + bgScrollOffset;
+			if (dataIdx >= backgrounds.size()) break;
+
+			String name = backgrounds.get(dataIdx);
+			int iy = cy + vi * (ITEM_HEIGHT + 3);
+			boolean sel = (dataIdx == selectedBgIndex);
+			boolean hov = (vi == hoveredBgItem);
+
+			int rowBg = sel ? 0xFF252535 : hov ? 0xFF1A1A24 : 0xFF161618;
+			g.fill(cx, iy, cx + contentW() - PADDING * 2, iy + ITEM_HEIGHT, rowBg);
+
+			if (sel) {
+				// Left accent
+				g.fill(cx, iy, cx + 2, iy + ITEM_HEIGHT, 0xFF7B9FFF);
+			}
+
+			// Tiny preview swatch
 			ResourceLocation[] frames = Background.loadAnimatedFramePaths(name);
 			if (frames != null && frames.length > 0) {
-				validBackgrounds.add(name);
+				ResourceLocation tex = BackgroundCache.getRegisterTexture(frames[0]);
+				RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+				g.blit(tex, cx + 4, iy + 3, 0, 0, 28, ITEM_HEIGHT - 6, 28, ITEM_HEIGHT - 6);
 			}
+
+			int nameColor = sel ? 0xFFDDDDFF : hov ? 0xFFAAAAAA : 0xFF777788;
+			g.drawString(font, formatName(name), cx + 38, iy + (ITEM_HEIGHT - font.lineHeight) / 2, nameColor);
 		}
 
-		return validBackgrounds;
+		// Scroll hint
+		if (backgrounds.size() > BG_LIST_VISIBLE) {
+			int total = backgrounds.size();
+			drawSmallString(g, (bgScrollOffset + 1) + "–" +
+							Math.min(bgScrollOffset + BG_LIST_VISIBLE, total) + " / " + total,
+					cx, cy + BG_LIST_VISIBLE * (ITEM_HEIGHT + 3) + 2, 0xFF444455);
+		}
+	}
+
+	private void renderPerformanceTab(GuiGraphics g, int mx, int my) {
+		int cx = contentX() + PADDING;
+		int cy = contentStartY();
+
+		drawLabel(g, "Background FPS", cx, cy);
+		cy += font.lineHeight + 8;
+
+		// Value display
+		String fpsStr = fpsValue + " fps";
+		int fpsColor = fpsValue <= 10 ? 0xFF88FF99 : fpsValue <= 30 ? 0xFFFFDD88 : 0xFFFF9966;
+		g.drawString(font, fpsStr, cx, cy, fpsColor);
+		cy += font.lineHeight + 8;
+
+		// Slider track
+		int sw = sliderWidth();
+		int sy = cy;
+		g.fill(cx, sy + 4, cx + sw, sy + 8, 0xFF252530);
+
+		// Fill
+		int fillW = (int) ((fpsValue - 1) / 59f * sw);
+		g.fill(cx, sy + 4, cx + fillW, sy + 8, 0xFF4A6ADA);
+
+		// Thumb
+		int thumbX = cx + fillW;
+		boolean thumbHov = mx >= thumbX - 4 && mx <= thumbX + 4 && my >= sy && my <= sy + 16;
+		int thumbColor = (draggingFps || thumbHov) ? 0xFFAEBEFF : 0xFF7B9FFF;
+		g.fill(thumbX - 3, sy, thumbX + 3, sy + 16, thumbColor);
+
+		cy += 24;
+
+		int[] presets = {20, 30, 60};
+		String[] labels = {"Low (20)", "Medium (30)", "High (60)"};
+		int bw = 68, bx = cx;
+		for (int i = 0; i < presets.length; i++) {
+			boolean sel = (fpsValue == presets[i]);
+			g.fill(bx, cy, bx + bw, cy + ITEM_HEIGHT, sel ? 0xFF303048 : 0xFF1A1A22);
+			centerString(g, labels[i], bx, cy, bw, sel ? 0xFFDDDDFF : 0xFF666677);
+			bx += bw + 4;
+		}
+
+		cy += ITEM_HEIGHT + 16;
+		drawLabel(g, "Keyboard: [ − ]  [ + ] to adjust", cx, cy);
+		drawSmallString(g, "Lower FPS reduces CPU/GPU load on the menu screen.", cx, cy + font.lineHeight + 4, 0xFF444455);
+	}
+
+	private void renderUpdaterTab(GuiGraphics g, int mx, int my) {
+		int cx = contentX() + PADDING;
+		int cy = contentStartY();
+
+		drawLabel(g, Component.translatable("horizonui.config.autoupdater").getString(), cx, cy);
+		cy += font.lineHeight + 8;
+
+		// Toggle
+		int tw = 44, th = 18;
+		boolean hov = hoverUpdaterToggle;
+		int toggleBg = autoUpdater ? (hov ? 0xFF4060CC : 0xFF3A56C0) : (hov ? 0xFF2A2A38 : 0xFF222230);
+		g.fill(cx, cy, cx + tw, cy + th, toggleBg);
+
+		// Thumb
+		int thumbOff = autoUpdater ? (tw - 14) : 2;
+		g.fill(cx + thumbOff, cy + 2, cx + thumbOff + 12, cy + th - 2,
+				autoUpdater ? 0xFFAEBEFF : 0xFF555566);
+
+		Component stateLabel = autoUpdater
+				? Component.translatable("horizonui.config.autoupdater.on")
+				: Component.translatable("horizonui.config.autoupdater.off");
+		int stateColor = autoUpdater ? 0xFF88AAFF : 0xFF555566;
+		g.drawString(font, stateLabel, cx + tw + 8, cy + (th - font.lineHeight) / 2, stateColor);
+
+		cy += th + 16;
+		drawSmallString(g, Component.translatable("horizonui.config.autoupdater.description").getString(), cx, cy, 0xFF444455);
 	}
 
 	@Override
-	public boolean mouseClicked(double mouseX, double mouseY, int button) {
-		// Handle preview clicking
-		int centerX = this.width / 2;
-		int centerY = this.height / 2;
+	public boolean mouseClicked(double mx, double my, int btn) {
+		int imx = (int) mx, imy = (int) my;
 
-		if (!animatedBackgrounds.isEmpty()) {
-			float angleStep = 360f / animatedBackgrounds.size();
+		// Nav tabs
+		for (int i = 0; i < TAB_LABELS.length; i++) {
+			int ty = navTabY(i);
+			if (imx >= 0 && imx < NAVBAR_WIDTH && imy >= ty && imy < ty + ITEM_HEIGHT) {
+				activeTab = i;
+				return true;
+			}
+		}
 
-			for (int i = 0; i < animatedBackgrounds.size(); i++) {
-				float angle = (float) Math.toRadians(i * angleStep - currentRotation);
-				float x = centerX + (float) Math.sin(angle) * CAROUSEL_RADIUS;
-				float z = (float) Math.cos(angle) * CAROUSEL_RADIUS;
-				float scale = 0.5f + 0.5f * (z + CAROUSEL_RADIUS) / (2 * CAROUSEL_RADIUS);
+		// Apply
+		int ay = applyY();
+		if (imx >= applyX() && imx < applyX() + applyW() && imy >= ay && imy < ay + ITEM_HEIGHT) {
+			applyAndClose();
+			return true;
+		}
+		// Back
+		if (imx >= backX() && imx < backX() + applyW() && imy >= ay && imy < ay + ITEM_HEIGHT) {
+			MC.setScreen(parent);
+			return true;
+		}
 
-				if (z > 0) {
-					int previewWidth = (int)(width * PREVIEW_WIDTH_RATIO * scale);
-					int previewHeight = (int)(height * PREVIEW_HEIGHT_RATIO * scale);
-					int previewX = (int)x - previewWidth/2;
-					int previewY = centerY - previewHeight/2;
-
-					if (mouseX >= previewX && mouseX <= previewX + previewWidth &&
-							mouseY >= previewY && mouseY <= previewY + previewHeight) {
-						selectedBackgroundIndex = i;
-						targetRotation = i * angleStep;
-						return true;
-					}
+		// Background list
+		if (activeTab == TAB_BACKGROUND) {
+			int cx = contentX() + PADDING;
+			int cy = contentStartY() + font.lineHeight + 6;
+			for (int vi = 0; vi < BG_LIST_VISIBLE; vi++) {
+				int di = vi + bgScrollOffset;
+				if (di >= backgrounds.size()) break;
+				int iy = cy + vi * (ITEM_HEIGHT + 3);
+				if (imx >= cx && imx < cx + contentW() - PADDING * 2 && imy >= iy && imy < iy + ITEM_HEIGHT) {
+					selectedBgIndex = di;
+					return true;
 				}
 			}
 		}
 
-		return super.mouseClicked(mouseX, mouseY, button);
+		// Performance tab
+		if (activeTab == TAB_PERFORMANCE) {
+			// Slider
+			int cx = contentX() + PADDING;
+			int sw = sliderWidth();
+			int sy = getPerformanceSliderY();
+
+			if (imy >= sy && imy <= sy + 16 && imx >= cx && imx <= cx + sw) {
+				draggingFps = true;
+				fpsValue = sliderValueFromX(imx);
+				return true;
+			}
+
+			// Presets
+			int pcy = getPerformancePresetY();
+			int[] presets = {20, 30, 60};
+			int bw = 68, bx = cx;
+			for (int preset : presets) {
+				if (imx >= bx && imx < bx + bw && imy >= pcy && imy < pcy + ITEM_HEIGHT) {
+					fpsValue = preset;
+					return true;
+				}
+				bx += bw + 4;
+			}
+		}
+
+		// Updater toggle
+		if (activeTab == TAB_UPDATER) {
+			int cx = contentX() + PADDING;
+			int cy = contentStartY() + font.lineHeight + 8;
+			if (imx >= cx && imx < cx + 44 && imy >= cy && imy < cy + 18) {
+				autoUpdater = !autoUpdater;
+				return true;
+			}
+		}
+
+		return super.mouseClicked(mx, my, btn);
 	}
 
 	@Override
-	public void tick() {
-		super.tick();
+	public boolean mouseReleased(double mx, double my, int btn) {
+		draggingFps = false;
+		return super.mouseReleased(mx, my, btn);
+	}
 
-		// Smooth rotation animation
-		float rotationDiff = targetRotation - currentRotation;
-		if (Math.abs(rotationDiff) > 0.01f) {
-			currentRotation += rotationDiff * 0.15f;
+	@Override
+	public boolean mouseDragged(double mx, double my, int btn, double dx, double dy) {
+		if (draggingFps && activeTab == TAB_PERFORMANCE) {
+			fpsValue = sliderValueFromX((int) mx);
+			return true;
 		}
+		return super.mouseDragged(mx, my, btn, dx, dy);
+	}
+
+	@Override
+	public boolean mouseScrolled(double mx, double my, double hScroll, double vScroll) {
+		if (activeTab == TAB_BACKGROUND && (int) mx > NAVBAR_WIDTH) {
+			if (vScroll < 0)
+				bgScrollOffset = Math.min(bgScrollOffset + 1, Math.max(0, backgrounds.size() - BG_LIST_VISIBLE));
+			else bgScrollOffset = Math.max(bgScrollOffset - 1, 0);
+			return true;
+		}
+		return super.mouseScrolled(mx, my, hScroll, vScroll);
+	}
+
+	@Override
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		if (keyCode == 256) {
+			MC.setScreen(parent);
+			return true;
+		}
+
+		if (activeTab == TAB_PERFORMANCE) {
+			if (keyCode == 45 || keyCode == 333 || keyCode == 263) {
+				fpsValue = Math.max(1, fpsValue - 1);
+				return true;
+			}
+			if (keyCode == 61 || keyCode == 521 || keyCode == 334 || keyCode == 262) {
+				fpsValue = Math.min(60, fpsValue + 1);
+				return true;
+			}
+		}
+		return super.keyPressed(keyCode, scanCode, modifiers);
+	}
+
+	@Override
+	public void mouseMoved(double mx, double my) {
+		int imx = (int) mx, imy = (int) my;
+
+		// Nav hover
+		hoveredNavTab = -1;
+		for (int i = 0; i < TAB_LABELS.length; i++) {
+			int ty = navTabY(i);
+			if (imx >= 0 && imx < NAVBAR_WIDTH && imy >= ty && imy < ty + ITEM_HEIGHT) {
+				hoveredNavTab = i;
+			}
+		}
+
+		// BG list hover
+		hoveredBgItem = -1;
+		if (activeTab == TAB_BACKGROUND) {
+			int cx = contentX() + PADDING;
+			int cy = contentStartY() + font.lineHeight + 6;
+			for (int vi = 0; vi < BG_LIST_VISIBLE; vi++) {
+				int iy = cy + vi * (ITEM_HEIGHT + 3);
+				if (imx >= cx && imx < cx + contentW() - PADDING * 2 && imy >= iy && imy < iy + ITEM_HEIGHT) {
+					hoveredBgItem = vi;
+				}
+			}
+		}
+
+		// Apply / Back hover
+		int ay = applyY();
+		hoverApply = imx >= applyX() && imx < applyX() + applyW() && imy >= ay && imy < ay + ITEM_HEIGHT;
+		hoverBack = imx >= backX() && imx < backX() + applyW() && imy >= ay && imy < ay + ITEM_HEIGHT;
+
+		// Updater toggle hover
+		if (activeTab == TAB_UPDATER) {
+			int cx = contentX() + PADDING;
+			int cy = contentStartY() + font.lineHeight + 8;
+			hoverUpdaterToggle = imx >= cx && imx < cx + 44 && imy >= cy && imy < cy + 18;
+		} else {
+			hoverUpdaterToggle = false;
+		}
+	}
+
+	private void applyAndClose() {
+		// Background
+		if (!backgrounds.isEmpty()) {
+			String chosen = backgrounds.get(selectedBgIndex);
+			Config.getInstance().setBackground(chosen);
+		}
+		// FPS
+		Config.getInstance().setBackgroundFrame(fpsValue);
+		// Updater
+		Config.getInstance().setAutoUpdater(autoUpdater);
+
+		Config.getInstance().save();
+		MC.setScreen(parent);
+	}
+
+	private void drawLabel(GuiGraphics g, String text, int x, int y) {
+		g.drawString(font, text, x, y, 0xFF9999BB);
+	}
+
+	private void drawSmallString(GuiGraphics g, String text, int x, int y, int color) {
+		g.pose().pushPose();
+		g.pose().scale(0.75f, 0.75f, 1f);
+		g.drawString(font, text, (int) (x / 0.75f), (int) (y / 0.75f), color);
+		g.pose().popPose();
+	}
+
+	private void centerString(GuiGraphics g, String text, int x, int y, int w, int color) {
+		int tw = font.width(text);
+		g.drawString(font, text, x + (w - tw) / 2, y + (ITEM_HEIGHT - font.lineHeight) / 2, color);
+	}
+
+	private String formatName(String raw) {
+		if (raw == null || raw.isEmpty()) return raw;
+		String s = raw.replace("_", " ").replace("-", " ");
+		return Character.toUpperCase(s.charAt(0)) + s.substring(1);
+	}
+
+	private int sliderValueFromX(int mx) {
+		int cx = contentX() + PADDING;
+		int sw = sliderWidth();
+		float t = Math.max(0f, Math.min(1f, (mx - cx) / (float) sw));
+		return Math.round(1 + t * 59);
 	}
 
 	@Override
 	public void renderBackground(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-		// Render dark overlay with gradient
-		graphics.fillGradient(0, 0, width, height, 0xDD000000, 0xEE000000);
-
-		if (animatedBackgrounds.isEmpty()) return;
-
-		int centerX = this.width / 2;
-		int centerY = this.height / 2;
-		float angleStep = 360f / animatedBackgrounds.size();
-
-		// Sort previews by Z for proper rendering order
-		List<PreviewItem> previewItems = new ArrayList<>();
-
-		for (int i = 0; i < animatedBackgrounds.size(); i++) {
-			float angle = (float) Math.toRadians(i * angleStep - currentRotation);
-			float x = centerX + (float) Math.sin(angle) * CAROUSEL_RADIUS;
-			float z = (float) Math.cos(angle) * CAROUSEL_RADIUS;
-
-			previewItems.add(new PreviewItem(i, x, z));
-		}
-
-		// Sort by Z (depth) for proper rendering
-		previewItems.sort((a, b) -> Float.compare(a.z, b.z));
-
-		// Render previews
-		for (PreviewItem item : previewItems) {
-			float scale = 0.5f + 0.5f * (item.z + CAROUSEL_RADIUS) / (2 * CAROUSEL_RADIUS);
-			float previewScaleFactor = 0.6f;
-			int previewWidth = (int)(width * PREVIEW_WIDTH_RATIO * scale * previewScaleFactor);
-			int previewHeight = (int)(height * PREVIEW_HEIGHT_RATIO * scale * previewScaleFactor);
-			int previewX = (int)item.x - previewWidth / 2;
-			int previewY = centerY - previewHeight / 2 - 60;
-
-			// Draw preview frame
-			if (item.z > 0) {
-				String currentBg = animatedBackgrounds.get(item.index);
-				ResourceLocation[] frames = Background.loadAnimatedFramePaths(currentBg);
-
-				if (frames != null && frames.length > 0) {
-					// Calculate alpha based on Z position
-					float alpha = (item.z + CAROUSEL_RADIUS) / (2 * CAROUSEL_RADIUS);
-
-					// Draw border with animation
-					if (item.index == selectedBackgroundIndex) {
-						float time = (System.currentTimeMillis() - startTime) / 1000.0f;
-						int borderColor = 0xFF000000 | ((int)(Math.sin(time * 2) * 32 + 223) << 16)
-								| ((int)(Math.sin(time * 2 + 2) * 32 + 223) << 8)
-								| (int)(Math.sin(time * 2 + 4) * 32 + 223);
-
-						graphics.fill(previewX - 2, previewY - 2,
-								previewX + previewWidth + 2, previewY + previewHeight + 2,
-								borderColor);
-					} else {
-						// Draw neutral border
-						graphics.fill(previewX - 2, previewY - 2,
-								previewX + previewWidth + 2, previewY + previewHeight + 2,
-								0xFF222222);
-					}
-
-					// Draw preview background
-					graphics.fill(previewX, previewY,
-							previewX + previewWidth, previewY + previewHeight,
-							0xFF2C2C2C);
-
-					ResourceLocation registeredId = BackgroundCache.getRegisterTexture(frames[0]);
-
-                    RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
-                    RenderSystem.setShaderTexture(0, registeredId);
-                    graphics.blit(registeredId, previewX, previewY, 0, 0,
-                            previewWidth, previewHeight, previewWidth, previewHeight);
-                    RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-
-					// Draw name if it's the selected preview
-					if (item.index == selectedBackgroundIndex) {
-                        int nameWidth = font.width(currentBg.toUpperCase());
-						graphics.drawString(font, currentBg.toUpperCase(),
-								previewX + (previewWidth - nameWidth) / 2,
-								previewY + previewHeight + 10,
-								0xFFFFFF);
-					}
-				}
-			}
-		}
-
-		// Draw title
-		String title = Constants.TRANSLATOR.translate("horizonui.config.title");
-		int titleWidth = font.width(title);
-		graphics.drawString(font, title, (width - titleWidth) / 2, PADDING * 2, 0xFFFFFF);
 	}
-
-	@Override
-	public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-		this.renderBackground(graphics, mouseX, mouseY, partialTicks);
-		super.render(graphics, mouseX, mouseY, partialTicks);
-	}
-
-	private record PreviewItem(int index, float x, float z) { }
 }

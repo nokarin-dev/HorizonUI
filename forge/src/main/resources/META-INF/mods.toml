@@ -12,7 +12,7 @@ modId = "${mod_id}"
 version = "${version}"
 displayName = "${mod_name}"
 description = '''
-Bring a fresh UI experience to Minecraft with HorizonUI and customizable backgrounds for endless variety.
+Bring a modern, clean, and customizable user interface to Minecraft. HorizonUI focuses on visual clarity, animated backgrounds, and layout refinement to deliver a fresh and immersive UI experience.
 '''
 updateJSONURL = "https://raw.githubusercontent.com/nokarin-dev/horizonui/main/update/update.json"
 

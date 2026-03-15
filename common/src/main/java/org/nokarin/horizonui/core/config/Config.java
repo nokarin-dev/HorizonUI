@@ -190,6 +190,15 @@ public class Config {
 		save();
 	}
 
+	public boolean getAutoUpdater() {
+		return data.autoUpdater;
+	}
+
+	public void setAutoUpdater(boolean autoUpdater) {
+		data.autoUpdater = autoUpdater;
+		save();
+	}
+
 	public DiscordRpcConfig getDiscordRpcConfig() {
 		return data.discordRpc;
 	}

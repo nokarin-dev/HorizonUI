@@ -18,6 +18,10 @@
   "horizonui.config.next": "Next",
   "horizonui.config.title": "Background Selection",
   "horizonui.config.background.apply": "Apply Background",
+  "horizonui.config.autoupdater": "Auto Updater",
+  "horizonui.config.autoupdater.description": "Automatically check for HorizonUI updates on startup.",
+  "horizonui.config.autoupdater.on": "On",
+  "horizonui.config.autoupdater.off": "Off",
 
   "horizonui.options.credits": "Credits",
   "horizonui.options.back": "Back",

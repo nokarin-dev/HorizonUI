@@ -61,69 +61,29 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.nokarin.horizonui.updater.downloader;
-
-import org.nokarin.horizonui.core.Constants;
-
-import net.minecraft.client.Minecraft;
+package org.nokarin.horizonui.update;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URI;
-import java.nio.file.Files;
 
-public class MavenJarDownloader {
-    private static final int MAX_RETRY = 3;
-    private static final File CACHE_DIR = new File(Minecraft.getInstance().gameDirectory, "horizonui/cache");
-
-    public static void downloadAndLaunch(String jarUrl, String filename, String... args) {
-        try {
-            if (!CACHE_DIR.exists()) CACHE_DIR.mkdirs();
-
-            File cachedJar = new File(CACHE_DIR, filename);
-            if (!cachedJar.exists()) {
-                Constants.UPDATE_LOG.info("Downloading: " + filename);
-                boolean success = false;
-
-                for (int i = 1; i <= MAX_RETRY && !success; i++) {
-                    try {
-                        Constants.UPDATE_LOG.info("Attempt " + i + "/" + MAX_RETRY);
-                        HttpURLConnection connection = (HttpURLConnection) new URI(jarUrl).toURL().openConnection();
-                        connection.setRequestProperty("User-Agent", "Java-Updater");
-                        try (InputStream in = connection.getInputStream()) {
-                            Files.copy(in, cachedJar.toPath());
-                            Constants.UPDATE_LOG.info("Download complete: " + cachedJar.getAbsolutePath());
-                            success = true;
-                        }
-                    } catch (IOException e) {
-                        Constants.UPDATE_LOG.warn("Attempt " + i + " failed: " + e.getMessage());
-                    }
-                }
-
-                if (!cachedJar.exists()) {
-                    Constants.UPDATE_LOG.error("Failed to download jar after " + MAX_RETRY + " attempts.");
-                    return;
-                }
-            } else {
-                Constants.UPDATE_LOG.info("Using cached JAR: " + cachedJar.getAbsolutePath());
-            }
-
-            // Run the JAR in a new process
-            ProcessBuilder processBuilder = new ProcessBuilder(buildCommand(cachedJar, args));
-            processBuilder.inheritIO(); // show output in console
-            processBuilder.start();
-        } catch (Exception e) {
-            Constants.UPDATE_LOG.error("Failed to launch update notifier: " + e.getMessage(), e);
-        }
-    }
-
-    private static String[] buildCommand(File jarFile, String... args) {
-        String[] base = new String[] { "java", "-jar", jarFile.getAbsolutePath() };
-        String[] combined = new String[base.length + args.length];
-        System.arraycopy(base, 0, combined, 0, base.length);
-        System.arraycopy(args, 0, combined, base.length, args.length);
-        return combined;
+public class UpdateLauncher {
+    public static void launch(
+            File updaterJar,
+            String currentVersion,
+            String mcVersion,
+            String loader,
+            String versionState,
+            String instancePath
+    ) throws IOException {
+        new ProcessBuilder(
+                "java",
+                "-jar",
+                updaterJar.getAbsolutePath(),
+                currentVersion,
+                mcVersion,
+                loader,
+                versionState,
+                instancePath
+        ).directory(updaterJar.getParentFile()).inheritIO().start();
     }
 }

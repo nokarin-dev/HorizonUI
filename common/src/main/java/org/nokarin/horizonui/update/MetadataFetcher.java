@@ -61,81 +61,85 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.nokarin.horizonui.updater;
+package org.nokarin.horizonui.update;
 
-import java.util.Comparator;
+import org.nokarin.horizonui.core.Constants;
 
-public class VersionComparator implements Comparator<String> {
-	@Override
-	public int compare(String v1, String v2) {
-		// Strip prefixes
-		v1 = normalizeVersion(v1);
-		v2 = normalizeVersion(v2);
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URI;
 
-		String[] v1Parts = v1.split("-");
-		String[] v2Parts = v2.split("-");
+public class MetadataFetcher {
+    public static UpdateMetadata fetch(String mcVersion) throws Exception {
+        HttpURLConnection conn = (HttpURLConnection) new URI(Constants.UPDATE_JSON).toURL().openConnection();
 
-		int coreCompare = compareVersionNumbers(v1Parts[0], v2Parts[0]);
-		if (coreCompare != 0) return coreCompare;
+        conn.setConnectTimeout(10000);
+        conn.setReadTimeout(10000);
 
-		// Compare suffix (e.g., beta, release, etc.)
-		String suffix1 = v1Parts.length > 1 ? v1Parts[1] : "";
-		String suffix2 = v2Parts.length > 1 ? v2Parts[1] : "";
+        if (conn.getResponseCode() != 200) {
+            throw new IOException("Failed to fetch update.json: " + conn.getResponseCode());
+        }
 
-		return compareSuffixes(suffix1, suffix2);
-	}
+        String json;
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) sb.append(line);
+            json = sb.toString();
+        }
 
-	private String normalizeVersion(String version) {
-		// Remove 'v' prefix, +mc suffix, etc
-		version = version.trim().toLowerCase();
+        return parse(json, mcVersion);
+    }
 
-		if (version.startsWith("v")) {
-			version = version.substring(1);
-		}
+    private static UpdateMetadata parse(String json, String mcVersion) {
+        String latestVersion = extractFromPromos(json, mcVersion + "-latest");
 
-		int plusIndex = version.indexOf('+');
-		if (plusIndex != -1) {
-			version = version.substring(0, plusIndex);
-		}
+        String changelog = "";
+        if (latestVersion != null) {
+            changelog = extractChangelog(json, mcVersion, latestVersion);
+        }
 
-		return version;
-	}
+        return new UpdateMetadata(latestVersion, changelog);
+    }
 
-	private int compareVersionNumbers(String v1, String v2) {
-		String[] parts1 = v1.split("\\.");
-		String[] parts2 = v2.split("\\.");
+    private static String extractFromPromos(String json, String key) {
+        int promosIdx = json.indexOf("\"promos\"");
+        if (promosIdx == -1) return null;
 
-		int length = Math.max(parts1.length, parts2.length);
-		for (int i = 0; i < length; i++) {
-			int num1 = i < parts1.length ? parseIntSafe(parts1[i]) : 0;
-			int num2 = i < parts2.length ? parseIntSafe(parts2[i]) : 0;
-			if (num1 != num2) return Integer.compare(num1, num2);
-		}
-		return 0;
-	}
+        String pattern = "\"" + key + "\"";
+        int keyIdx = json.indexOf(pattern, promosIdx);
+        if (keyIdx == -1) return null;
 
-	private int compareSuffixes(String s1, String s2) {
-		int rank1 = getSuffixRank(s1);
-		int rank2 = getSuffixRank(s2);
-		return Integer.compare(rank1, rank2);
-	}
+        int colonIdx = json.indexOf(":", keyIdx);
+        int valueStart = json.indexOf("\"", colonIdx) + 1;
+        int valueEnd = json.indexOf("\"", valueStart);
 
-	private int getSuffixRank(String suffix) {
-		return switch (suffix) {
-			case "alpha" -> 1;
-			case "beta" -> 2;
-			case "rc", "release-candidate" -> 3;
-			case "release" -> 4;
-			case "" -> 5; // Full or stable version
-			default -> 6; // Unknown suffix (treated as higher than stable)
-		};
-	}
+        return json.substring(valueStart, valueEnd);
+    }
 
-	private int parseIntSafe(String str) {
-		try {
-			return Integer.parseInt(str);
-		} catch (NumberFormatException e) {
-			return 0;
-		}
-	}
+    private static String extractChangelog(String json, String mcVersion, String version) {
+        String sectionKey = "\"" + mcVersion + "\"";
+
+        int promosEnd = json.indexOf("}", json.indexOf("\"promos\""));
+        int sectionIdx = json.indexOf(sectionKey, promosEnd);
+        if (sectionIdx == -1) return "";
+
+        int sectionStart = json.indexOf("{", sectionIdx);
+        int sectionEnd   = json.indexOf("}", sectionStart);
+        if (sectionStart == -1 || sectionEnd == -1) return "";
+
+        String section = json.substring(sectionStart, sectionEnd + 1);
+
+        String pattern = "\"" + version + "\"";
+        int keyIdx = section.indexOf(pattern);
+        if (keyIdx == -1) return "";
+
+        int colonIdx   = section.indexOf(":", keyIdx);
+        int valueStart = section.indexOf("\"", colonIdx) + 1;
+        int valueEnd   = section.indexOf("\"", valueStart);
+
+        return section.substring(valueStart, valueEnd);
+    }
 }

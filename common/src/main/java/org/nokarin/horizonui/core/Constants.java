@@ -79,7 +79,7 @@ public class Constants {
     // Mod Information
     public static final String MOD_NAME = "HorizonUI";
     public static final String VERSION_ID = "v1.0.0";
-    public static final String VERSION_TYPE = "beta.4";
+    public static final String VERSION_TYPE = "beta.5";
     public static final String MOD_ID = "horizonui";
     public static final String APP_ID = "horizonui";
     public static final String MOD_NAMESPACE = "horizonui";
@@ -97,6 +97,7 @@ public class Constants {
 
     // Logging
     public static final LoggingImpl LOG = new ApacheLogger(MOD_NAME);
+    public static final LoggingImpl INTEGRITY_LOG = new ApacheLogger(MOD_NAME + "/IntegrityVerifier");
     public static final LoggingImpl UPDATE_LOG = new ApacheLogger(MOD_NAME + "/UpdateChecker");
     public static final LoggingImpl RPC_LOG = new ApacheLogger(MOD_NAME + "/Discord RPC");
 
@@ -109,9 +110,7 @@ public class Constants {
 
     public static final TranslationUtils TRANSLATOR = new TranslationUtils(
             MOD_ID, true
-    )
-            .setDefaultLanguage(getDefaultLanguage())
-            .build();
+    ).setDefaultLanguage(getDefaultLanguage()).build();
 
     private static int DETECTED_MOD_COUNT = -1;
     private static final Function<Integer, String> DEFAULT_LANGUAGE_SUPPLIER = (protocol) -> protocol >= 315 ? "en_us" : "en_US";

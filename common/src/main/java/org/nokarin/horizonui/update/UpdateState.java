@@ -61,60 +61,15 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.nokarin.horizonui.updater;
+package org.nokarin.horizonui.update;
 
-public class VersionTokenizer {
-	private final String versionString;
-	private final int length;
-	private int position;
-	private int number;
-	private String suffix;
-
-	public VersionTokenizer(String versionString) {
-		if (versionString == null)
-			throw new IllegalArgumentException("versionString is null");
-
-		this.versionString = versionString;
-		length = versionString.length();
-	}
-
-	public int getNumber() {
-		return number;
-	}
-
-	public String getSuffix() {
-		return suffix;
-	}
-
-	public boolean next() {
-		number = 0;
-		suffix = "";
-		boolean hasValue = false;
-
-		if (position >= length)
-			return false;
-
-		hasValue = true;
-
-		while (position < length) {
-			char c = versionString.charAt(position);
-			if (c < '0' || c > '9') break;
-			number = number * 10 + (c - '0');
-			position++;
-		}
-
-		int suffixStart = position;
-
-		while (position < length) {
-			char c = versionString.charAt(position);
-			if (c == '.') break;
-			position++;
-		}
-
-		suffix = versionString.substring(suffixStart, position);
-
-		if (position < length) position++;
-
-		return true;
-	}
+public enum UpdateState {
+    IDLE,
+    CHECKING,
+    UP_TO_DATE,
+    OUTDATED,
+    DOWNLOADING,
+    VERIFYING,
+    READY,
+    FAILED
 }

@@ -77,11 +77,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class MinecraftSetScreenMixin {
     @Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
     private void horizonui$replaceTitleScreen(Screen screen, CallbackInfo ci) {
+        Minecraft mc = (Minecraft) (Object) this;
+
         if (screen instanceof net.minecraft.client.gui.screens.TitleScreen) {
-            Minecraft mc = (Minecraft) (Object) this;
             if (!(mc.screen instanceof TitleScreen)) {
                 mc.setScreen(new TitleScreen());
             }
+            ci.cancel();
+            return;
+        }
+
+        if (screen == null && mc.screen instanceof TitleScreen) {
             ci.cancel();
         }
     }

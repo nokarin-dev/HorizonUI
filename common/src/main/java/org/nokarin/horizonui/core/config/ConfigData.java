@@ -71,6 +71,7 @@ public class ConfigData {
     public int backgroundFrame = 20;
     public String background = "default";
     public boolean agreedToTerms = false;
+    public boolean autoUpdater = false;
 
     // Discord RPC settings
     public DiscordRpcConfig discordRpc = new DiscordRpcConfig();

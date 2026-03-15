@@ -65,7 +65,7 @@ package org.nokarin.horizonui;
 
 import org.nokarin.horizonui.core.config.Config;
 import org.nokarin.horizonui.core.Constants;
-import org.nokarin.horizonui.updater.ModVersionChecker;
+import org.nokarin.horizonui.update.UpdateService;
 import org.nokarin.horizonui.core.rpc.DiscordRpc;
 import org.nokarin.horizonui.utils.GameUtils;
 import org.nokarin.horizonui.utils.ModUtils;
@@ -89,13 +89,7 @@ public final class HorizonUI {
     public static String username;
     public static String uuid;
 
-    public static final ModVersionChecker UPDATER = new ModVersionChecker(
-            Constants.MOD_ID,
-            Constants.UPDATE_JSON,
-            Constants.VERSION_ID,
-            Constants.VERSION_TYPE,
-            Constants.MCVersion
-    );
+    public static final UpdateService UPDATER = new UpdateService();
 
     public HorizonUI(final Runnable callback) {
         initCallback = callback;
@@ -107,7 +101,11 @@ public final class HorizonUI {
     }
 
     public static void init() {
-//        UPDATER.checkForUpdates(() -> Constants.UPDATE_LOG.info("Update check completed."));
+        UPDATER.checkAsync(
+                Constants.VERSION_ID,
+                Constants.MCVersion,
+                Minecraft.getInstance().gameDirectory.getAbsoluteFile()
+        );
 
         if (Constants.isDebugging()) {
             Constants.LOG.setDebugMode(true);

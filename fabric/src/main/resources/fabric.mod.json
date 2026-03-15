@@ -3,7 +3,7 @@
   "id": "${mod_id}",
   "version": "${version}",
   "name": "HorizonUI",
-  "description": "Bring a fresh UI experience to Minecraft with HorizonUI and customizable backgrounds for endless variety.",
+  "description": "Bring a modern, clean, and customizable user interface to Minecraft. HorizonUI focuses on visual clarity, animated backgrounds, and layout refinement to deliver a fresh and immersive UI experience.",
   "authors": [
     "nokarin"
   ],

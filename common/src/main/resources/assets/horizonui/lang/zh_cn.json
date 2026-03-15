@@ -18,6 +18,10 @@
   "horizonui.config.next": "下一步",
   "horizonui.config.title": "背景选择",
   "horizonui.config.background.apply": "使用背景",
+  "horizonui.config.autoupdater": "Auto Updater",
+  "horizonui.config.autoupdater.description": "Automatically check for HorizonUI updates on startup.",
+  "horizonui.config.autoupdater.on": "On",
+  "horizonui.config.autoupdater.off": "Off",
 
   "horizonui.options.credits": "制作团队",
   "horizonui.options.back": "Back",
