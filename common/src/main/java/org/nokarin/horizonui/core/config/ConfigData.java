@@ -75,7 +75,6 @@ public class ConfigData {
 
     // Discord RPC settings
     public DiscordRpcConfig discordRpc = new DiscordRpcConfig();
-
     public static class DiscordRpcConfig {
         // Basic settings
         public boolean enabled = true;
@@ -166,7 +165,7 @@ public class ConfigData {
         public int autoDetection = 1000;
         public int afkTimeout = 300000; // 5 minutes
 
-        // Coordinate precision (0 = exact, 1 = 10s, 2 = 100s, 3 = 1000s)
+        // Coordinate precision
         public int coordinatePrecision = 2;
     }
 
@@ -175,6 +174,7 @@ public class ConfigData {
         public int maxReconnectAttempts = 5;
         public int reconnectDelay = 5000;
         public boolean debugMode = false;
+        public boolean verboseMode = false;
         public boolean useButtons = true;
         public String joinButtonText = "Join Server";
         public String spectateButtonText = "Spectate";
@@ -183,7 +183,7 @@ public class ConfigData {
         public Map<String, Integer> activityPriorities = new HashMap<>();
 
         public AdvancedOptions() {
-            // Default priorities (higher = more important)
+            // Default priorities
             activityPriorities.put("FIGHTING", 10);
             activityPriorities.put("MINING", 5);
             activityPriorities.put("BUILDING", 4);

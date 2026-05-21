@@ -79,7 +79,7 @@ public class Constants {
     // Mod Information
     public static final String MOD_NAME = "HorizonUI";
     public static final String VERSION_ID = "v1.0.0";
-    public static final String VERSION_TYPE = "beta.5";
+    public static final String VERSION_TYPE = "release";
     public static final String MOD_ID = "horizonui";
     public static final String APP_ID = "horizonui";
     public static final String MOD_NAMESPACE = "horizonui";
@@ -87,7 +87,7 @@ public class Constants {
     public static final String modsDir = OSUtils.USER_DIR + File.separator + "mods";
 
     // RPC
-    public static final long CLIENT_ID = 1274305909698461789L;
+    public static final String CLIENT_ID = "1274305909698461789";
 
     // Minecraft Information
     public static final String MCVersion = SharedConstants.getCurrentVersion().getName();
@@ -137,10 +137,10 @@ public class Constants {
         return Math.max(1, modCount);
     }
 
-    public static void scheduleTickEvent(final String name, final Runnable event) {
+    public static void scheduleTickEvent(final String name, final Runnable event, int delay, int period) {
         if (!IS_GAME_CLOSING) {
             FileUtils.getThreadPool(name).scheduleAtFixedRate(
-                    event, 0, 50, TimeUtils.getTimeUnitFrom("MILLISECONDS")
+                    event, delay, period, TimeUtils.getTimeUnitFrom("MILLISECONDS")
             );
         }
     }

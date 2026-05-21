@@ -8,7 +8,7 @@ dependencies {
     implementation "net.lenni0451:Reflect:$project.reflect_version"
     implementation "com.kohlschutter.junixsocket:junixsocket-common:$project.junixsocket_version"
     implementation "com.kohlschutter.junixsocket:junixsocket-native-common:$project.junixsocket_version"
-    implementation "com.moandjiezana.toml:toml4j:$project.toml_version"
+    implementation "io.hotmoka:toml4j:$project.toml_version"
 
     // ImageIO Implementation
     implementation "com.twelvemonkeys.common:common-image:$project.imageio_version"
@@ -18,8 +18,8 @@ dependencies {
     implementation "com.twelvemonkeys.imageio:imageio-metadata:$project.imageio_version"
     implementation "com.twelvemonkeys.imageio:imageio-jpeg:$project.imageio_version"
 
-    // Discord Game SDK Implementation
-    implementation "com.github.JnCrMx:discord-game-sdk4j:$project.discord_sdk"
+    // DiscordRPC Implementation
+    implementation "io.github.cdagaming:DiscordIPC:$project.discord_ipc"
 }
 
 java {

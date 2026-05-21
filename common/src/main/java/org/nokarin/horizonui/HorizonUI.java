@@ -82,6 +82,7 @@ public final class HorizonUI {
     private static boolean initialized = false;
     private static Runnable initCallback;
 
+    public static final DiscordRpc DISCORD_RPC = new DiscordRpc();
     public static boolean isDataLoaded = false;
     public static Minecraft instance;
     public static User session;
@@ -120,13 +121,13 @@ public final class HorizonUI {
 
         isDataLoaded = true;
 
-        DiscordRpc.init();
+        DISCORD_RPC.init();
         Config.getInstance();
         initialized = true;
     }
 
     private void scheduleTick() {
-        Constants.scheduleTickEvent(Constants.MOD_NAME, this::clientTick);
+        Constants.scheduleTickEvent(Constants.MOD_NAME, this::clientTick, 0 ,50);
     }
 
     private void clientTick() {
@@ -139,6 +140,8 @@ public final class HorizonUI {
 
                     username = GameUtils.getUsername();
                     uuid = GameUtils.getUuid();
+
+                    DISCORD_RPC.tick();
                 } else if (session != null) {
                     init();
                 }

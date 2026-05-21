@@ -95,7 +95,6 @@ public class TitleScreen extends Screen {
     private float gradientProgress = 1.0F;
     private float versionAlphaProgress = 1.0F;
     private final List<AnimatedWidget> animatedWidgets = new ArrayList<>();
-
     private static boolean hasInitialized = false;
     private final boolean isReturningFromSubscreen;
 
@@ -265,7 +264,10 @@ public class TitleScreen extends Screen {
                 FlexLayout.Alignment.START
         ).padding(Spacing.all(5));
 
-        ImageWidget betaButton = new ImageWidget(0, 0, 70, 16, BETA_TEXTURE, Component.translatable("horizonui.menu.beta"));
+        if(Constants.VERSION_TYPE.contains("beta")) {
+            ImageWidget betaButton = new ImageWidget(0, 0, 70, 16, BETA_TEXTURE, Component.translatable("horizonui.menu.beta"));
+            footerLayout.add(betaButton);
+        }
 
         ImageButton feedbackButton = new ImageButton(0, 0, 65, 16, FEEDBACK_TEXTURE, button -> {
             Util.getPlatform().openUri("https://github.com/nokarin-dev/HorizonUI/issues");
@@ -274,7 +276,6 @@ public class TitleScreen extends Screen {
         ImageButton cleanButton = new ImageButton(0, 0, 16, 16, CLEAN_TEXTURE,
                 button -> toggleCleanMode(), Component.translatable("horizonui.menu.clean_mode"));
 
-        footerLayout.add(betaButton);
         footerLayout.add(feedbackButton);
         footerLayout.add(cleanButton);
 

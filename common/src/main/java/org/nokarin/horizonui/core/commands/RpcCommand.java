@@ -454,6 +454,11 @@ public class RpcCommand {
                 advanced.debugMode = debug;
                 sendMessage("§6Debug mode " + (debug ? "§aenabled" : "§cdisabled"));
                 break;
+            case "verbose":
+                boolean verbose = parseBoolean(args[1]);
+                advanced.verboseMode = verbose;
+                sendMessage("§6Verbose mode " + (verbose ? "§aenabled" : "§cdisabled"));
+                break;
             case "buttons":
                 boolean buttons = parseBoolean(args[1]);
                 advanced.useButtons = buttons;
@@ -471,7 +476,7 @@ public class RpcCommand {
                 break;
             default:
                 sendMessage("§cUnknown advanced option: " + option, true);
-                sendMessage("§6Available options: autoreconnect, maxreconnect, reconnectdelay, debug, buttons, jointext, spectatetext");
+                sendMessage("§6Available options: autoreconnect, maxreconnect, reconnectdelay, debug, verbose, buttons, jointext, spectatetext");
                 return;
         }
 
@@ -493,6 +498,7 @@ public class RpcCommand {
 
         AdvancedOptions advanced = config.getDiscordAdvancedOptions();
         sendMessage("§6Debug Mode: " + (advanced.debugMode ? "§aEnabled" : "§cDisabled"));
+        sendMessage("§6Verbose Mode: " + (advanced.verboseMode ? "§aEnabled" : "§cDisabled"));
     }
 
     private static void handleReload() {
@@ -624,6 +630,7 @@ public class RpcCommand {
         sendMessage("§6Max Reconnect Attempts: §b" + advanced.maxReconnectAttempts);
         sendMessage("§6Reconnect Delay: §b" + advanced.reconnectDelay + "ms");
         sendMessage("§6Debug Mode: " + formatBoolean(advanced.debugMode));
+        sendMessage("§6Verbose Mode: " + formatBoolean(advanced.verboseMode));
         sendMessage("§6Use Buttons: " + formatBoolean(advanced.useButtons));
         sendMessage("§6Join Button Text: §f" + advanced.joinButtonText);
         sendMessage("§6Spectate Button Text: §f" + advanced.spectateButtonText);
@@ -747,6 +754,9 @@ public class RpcCommand {
             case "debug":
                 sendMessage("§6Debug Mode: " + formatBoolean(advanced.debugMode));
                 break;
+            case "verbose":
+                sendMessage("§6Verbose Mode: " + formatBoolean(advanced.verboseMode));
+                break;
             case "buttons":
                 sendMessage("§6Use Buttons: " + formatBoolean(advanced.useButtons));
                 break;
@@ -866,9 +876,12 @@ public class RpcCommand {
             case "advanced":
                 if (args.length == 2) {
                     return Arrays.asList("autoreconnect", "maxreconnect", "reconnectdelay",
-                            "debug", "buttons", "jointext", "spectatetext");
-                } else if (args.length == 3 && (args[1].equals("autoreconnect") ||
-                        args[1].equals("debug") || args[1].equals("buttons"))) {
+                            "debug", "verbose", "buttons", "jointext", "spectatetext");
+                } else if (args.length == 4 && (args[1].equals("autoreconnect") ||
+                        args[1].equals("debug") ||
+                        args[1].equals("verbose") ||
+                        args[1].equals("buttons")
+                )) {
                     return Arrays.asList("true", "false");
                 }
                 break;

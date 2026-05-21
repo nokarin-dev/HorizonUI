@@ -19,6 +19,9 @@ All notable changes to HorizonUI will be documented here.
 - **v1.0.0-beta - 2026-01-18** - Initial beta release. Fixed Forge mixin-related crash. Implemented ImageSTB rendering. Introduced new title screen UI. Added auto-update toggle. Added update notification system.
 
 ## Stable Release Versions
+## HorizonUI 1.0.0 - 2026-03-28
+### Fixed
+- Discord Rich Presence not working properly.
 
 ## Beta Release Versions
 ## HorizonUI 1.0.0-BETA.5 - 2026-03-15

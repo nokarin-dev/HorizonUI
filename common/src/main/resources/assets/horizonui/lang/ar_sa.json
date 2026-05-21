@@ -25,9 +25,13 @@
 
   "horizonui.options.credits": "Credits",
   "horizonui.options.back": "Back",
-  
+
+  "horizonui.log.error.verbose": "Please enable verbose mode to view more details.",
+
+  "horizonui.rpc.init": "Initializing Discord RPC",
+  "horizonui.rpc.connecting": "Connecting to Discord (%1$s/%2$s)",
   "horizonui.rpc.connect": "تم الاتصال بـ Discord RPC.",
-  "horizonui.rpc.loaded": "تم تحميل Discord RPC (تم تسجيل الدخول كـ %2$s)",
+  "horizonui.rpc.loaded": "تم تحميل Discord RPC (تم تسجيل الدخول كـ %1$s)",
   "horizonui.rpc.error.update": "لا يمكن تحديث الحالة، غير متصل بـ Discord.",
   "horizonui.rpc.error.connection": "فشل في الاتصال بـ Discord RPC.",
   "horizonui.rpc.error.client": "لم يتم اكتشاف عميل Discord.",

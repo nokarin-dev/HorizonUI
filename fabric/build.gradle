@@ -25,7 +25,7 @@ dependencies {
     implementation(include("net.lenni0451:Reflect:$project.reflect_version"))
     implementation(include("com.kohlschutter.junixsocket:junixsocket-common:$project.junixsocket_version"))
     implementation(include("com.kohlschutter.junixsocket:junixsocket-native-common:$project.junixsocket_version"))
-    implementation(include("com.moandjiezana.toml:toml4j:$project.toml_version"))
+    implementation(include("io.hotmoka:toml4j:$project.toml_version"))
 
     // ImageIO Implementation
     implementation(include("com.twelvemonkeys.common:common-image:$project.imageio_version"))
@@ -35,8 +35,8 @@ dependencies {
     implementation(include("com.twelvemonkeys.imageio:imageio-metadata:$project.imageio_version"))
     implementation(include("com.twelvemonkeys.imageio:imageio-jpeg:$project.imageio_version"))
 
-    // Discord Game SDK Implementation
-    implementation(include("com.github.JnCrMx:discord-game-sdk4j:$project.discord_sdk"))
+    // DiscordRPC Implementation
+    implementation(include("io.github.cdagaming:DiscordIPC:$project.discord_ipc"))
 
     modImplementation "com.terraformersmc:modmenu:${project.mod_menu}", {
         exclude module: 'fabric-api'

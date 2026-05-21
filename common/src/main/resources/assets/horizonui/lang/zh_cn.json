@@ -26,8 +26,12 @@
   "horizonui.options.credits": "制作团队",
   "horizonui.options.back": "Back",
 
+  "horizonui.log.error.verbose": "Please enable verbose mode to view more details.",
+
+  "horizonui.rpc.init": "Initializing Discord RPC",
+  "horizonui.rpc.connecting": "Connecting to Discord (%1$s/%2$s)",
   "horizonui.rpc.connect": "Discord RPC 已连接。",
-  "horizonui.rpc.loaded": "已加载 Discord RPC (以 %2$s 身份登录)",
+  "horizonui.rpc.loaded": "已加载 Discord RPC (以 %1$s 身份登录)",
   "horizonui.rpc.error.update": "无法更新状态，未连接到 Discord。",
   "horizonui.rpc.error.connection": "无法连接到 Discord RPC。",
   "horizonui.rpc.error.client": "未检测到 Discord 客户端。",

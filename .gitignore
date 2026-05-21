@@ -20,6 +20,9 @@ atlassian-ide-plugin.xml
 # Signature file
 *.keystore
 
+# Enviroment file
+.env
+
 # Log file
 *.log
 

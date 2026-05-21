@@ -26,8 +26,12 @@
   "horizonui.options.credits": "Credits",
   "horizonui.options.back": "Back",
 
+  "horizonui.log.error.verbose": "Please enable verbose mode to view more details.",
+
+  "horizonui.rpc.init": "Initializing Discord RPC",
+  "horizonui.rpc.connecting": "Connecting to Discord (%1$s/%2$s)",
   "horizonui.rpc.connect": "Discord RPC conectado.",
-  "horizonui.rpc.loaded": "Discord RPC carregado (Logado como %2$s)",
+  "horizonui.rpc.loaded": "Discord RPC carregado (Logado como %1$s)",
   "horizonui.rpc.error.update": "Não é possível atualizar presença, não conectado ao Discord.",
   "horizonui.rpc.error.connection": "Falha ao conectar ao Discord RPC.",
   "horizonui.rpc.error.client": "Nenhum cliente Discord detectado.",

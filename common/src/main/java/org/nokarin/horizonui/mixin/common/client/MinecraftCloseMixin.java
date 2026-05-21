@@ -63,9 +63,9 @@
  */
 package org.nokarin.horizonui.mixin.common.client;
 
+import org.nokarin.horizonui.HorizonUI;
 import org.nokarin.horizonui.core.Constants;
 import org.nokarin.horizonui.core.background.BackgroundBuilder;
-import org.nokarin.horizonui.core.rpc.DiscordRpc;
 
 import net.minecraft.client.Minecraft;
 
@@ -80,6 +80,6 @@ public abstract class MinecraftCloseMixin {
     private void horizonui$onClose(CallbackInfo ci) {
         Constants.IS_GAME_CLOSING = true;
         BackgroundBuilder.shutdown();
-        DiscordRpc.shutdown();
+        HorizonUI.DISCORD_RPC.shutdown();
     }
 }
