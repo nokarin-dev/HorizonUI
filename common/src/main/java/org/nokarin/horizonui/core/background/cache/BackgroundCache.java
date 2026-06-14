@@ -66,44 +66,39 @@ package org.nokarin.horizonui.core.background.cache;
 import org.nokarin.horizonui.core.Constants;
 import org.nokarin.horizonui.utils.ImageUtils;
 
-import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.Resource;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
+import java.awt.image.BufferedImage;
 import java.io.InputStream;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class BackgroundCache {
     private static final Map<ResourceLocation, DynamicTexture> textureCache = new HashMap<>();
-    private static final ExecutorService preloadExecutor = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r);
-        t.setDaemon(true);
-        t.setName("BackgroundPreloader");
-        return t;
-    });
 
-    public static ResourceLocation registerTexture(ResourceLocation location) {
-        ResourceLocation resourceKey = ResourceLocation.fromNamespaceAndPath(
+    private static ResourceLocation toCacheKey(ResourceLocation location) {
+        return ResourceLocation.fromNamespaceAndPath(
                 Constants.MOD_ID,
                 "extension_bg/" + location.getNamespace() + "_" + location.getPath().replace('/', '_')
         );
+    }
 
-        if (!ImageUtils.isSupportedFormat(location.getPath())) {
-            Constants.LOG.error("Unsupported image format: " + location);
-            return null;
-        }
+    public static ResourceLocation registerTexture(ResourceLocation location) {
+        if (location == null || !ImageUtils.isSupportedFormat(location.getPath())) return null;
 
-        if (textureCache.containsKey(resourceKey)) {
-            return resourceKey;
-        }
+        ResourceLocation key = toCacheKey(location);
+        if (textureCache.containsKey(key)) return key;
 
         if (!RenderSystem.isOnRenderThread()) {
             RenderSystem.recordRenderCall(() -> registerTexture(location));
@@ -111,47 +106,79 @@ public class BackgroundCache {
         }
 
         try {
-            Optional<Resource> optional = Minecraft.getInstance().getResourceManager().getResource(location);
-            if (optional.isEmpty()) return null;
+            Optional<Resource> res = Minecraft.getInstance().getResourceManager().getResource(location);
+            if (res.isEmpty()) return null;
 
-            try (InputStream stream = optional.get().open()) {
-                NativeImage image = ImageUtils.loadNativeImage(stream, location.getPath());
-
-                DynamicTexture texture = new DynamicTexture(image);
-                Minecraft.getInstance().getTextureManager().register(resourceKey, texture);
-                textureCache.put(resourceKey, texture);
-
-                return resourceKey;
+            NativeImage img;
+            try (InputStream s = res.get().open()) {
+                if (location.getPath().toLowerCase().endsWith(".gif")) {
+                    img = extractFirstGifFrame(s);
+                } else {
+                    img = ImageUtils.loadNativeImage(s, location.getPath());
+                }
             }
+
+            if (img == null) return null;
+
+            DynamicTexture tex = new DynamicTexture(img);
+            Minecraft.getInstance().getTextureManager().register(key, tex);
+            textureCache.put(key, tex);
+            return key;
         } catch (Exception e) {
-            Constants.LOG.error("Failed to load texture: " + location);
-            Constants.LOG.printStackTrace(e, "Background: ", "Verbose Info");
+            Constants.LOG.error("Failed to load thumbnail texture for: " + location);
             return null;
         }
     }
 
-    public static ResourceLocation getRegisterTexture(ResourceLocation location) {
-        ResourceLocation extensionResource = ResourceLocation.fromNamespaceAndPath(
-                Constants.MOD_ID,
-                "extension_bg/" + location.getNamespace() + "_" + location.getPath().replace('/', '_')
-        );
+    private static NativeImage extractFirstGifFrame(InputStream stream) throws Exception {
+        Iterator<ImageReader> readers = ImageIO.getImageReadersByFormatName("gif");
+        if (!readers.hasNext()) return null;
 
-        if (!textureCache.containsKey(extensionResource)) {
-            registerTexture(location);
+        ImageReader reader = readers.next();
+        try (ImageInputStream iis = ImageIO.createImageInputStream(stream)) {
+            reader.setInput(iis);
+            BufferedImage src = reader.read(0);
+            if (src == null) return null;
+
+            int w = src.getWidth();
+            int h = src.getHeight();
+            NativeImage img = new NativeImage(w, h, true);
+
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    int argb = src.getRGB(x, y);
+                    int a = (argb >> 24) & 0xFF;
+                    int r = (argb >> 16) & 0xFF;
+                    int g = (argb >> 8) & 0xFF;
+                    int b = argb & 0xFF;
+                    img.setPixelRGBA(x, y, (a << 24) | (b << 16) | (g << 8) | r);
+                }
+            }
+            return img;
+        } finally {
+            reader.dispose();
         }
-
-        return extensionResource;
     }
 
-    public static void preload(ResourceLocation[] locations) {
-        for (ResourceLocation loc : locations) {
-            preloadExecutor.submit(() -> registerTexture(loc));
-        }
+    public static ResourceLocation getRegisterTexture(ResourceLocation location) {
+        ResourceLocation key = toCacheKey(location);
+        if (textureCache.containsKey(key)) return key;
+
+        ResourceLocation registered = registerTexture(location);
+
+        return registered != null ? key : null;
     }
 
     public static void clear() {
-        for (DynamicTexture tex : textureCache.values()) {
-            tex.close();
+        if (!RenderSystem.isOnRenderThread()) {
+            RenderSystem.recordRenderCall(BackgroundCache::clear);
+            return;
+        }
+
+        Minecraft mc = Minecraft.getInstance();
+        for (Map.Entry<ResourceLocation, DynamicTexture> entry : textureCache.entrySet()) {
+            mc.getTextureManager().release(entry.getKey());
+            entry.getValue().close();
         }
         textureCache.clear();
     }

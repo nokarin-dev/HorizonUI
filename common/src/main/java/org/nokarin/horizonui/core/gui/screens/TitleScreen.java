@@ -87,6 +87,7 @@ import org.jetbrains.annotations.NotNull;
 import com.mojang.realmsclient.RealmsMainScreen;
 
 import java.lang.reflect.Method;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -155,6 +156,8 @@ public class TitleScreen extends Screen {
         ).padding(Spacing.all(5));
 
         if (BackgroundBuilder.isUsingExtension()) {
+            Path metaPath = Path.of("path/to/your/pack.mcmeta");
+
             String bgName = BackgroundBuilder.getCurrentBackgroundName();
             Component extensionTooltip = Component.literal("Extension Active: " + bgName);
 

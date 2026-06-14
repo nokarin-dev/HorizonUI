@@ -64,15 +64,15 @@
 package org.nokarin.horizonui.core.config.screen;
 
 import org.nokarin.horizonui.core.Constants;
+import org.nokarin.horizonui.core.background.BackgroundRenderer;
 import org.nokarin.horizonui.core.background.cache.BackgroundCache;
 import org.nokarin.horizonui.core.config.Config;
-import org.nokarin.horizonui.core.background.Background;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import org.jetbrains.annotations.NotNull;
@@ -86,8 +86,7 @@ public class ConfigScreen extends Screen {
 	private static final int PADDING = 12;
 	private static final int ITEM_HEIGHT = 22;
 	private static final int SECTION_GAP = 6;
-
-	// Nav sections
+	private static final int BG_LIST_VISIBLE = 6;
 	private static final int TAB_BACKGROUND = 0;
 	private static final int TAB_PERFORMANCE = 1;
 	private static final int TAB_UPDATER = 2;
@@ -96,11 +95,16 @@ public class ConfigScreen extends Screen {
 	private final Screen parent;
 	private int activeTab = TAB_BACKGROUND;
 
+	// Updater Text
+	private String txtAutoUpdater;
+	private String txtAutoUpdaterOn;
+	private String txtAutoUpdaterOff;
+	private String txtAutoUpdaterDesc;
+
 	// Background tab
 	private List<String> backgrounds = new ArrayList<>();
 	private int selectedBgIndex = 0;
 	private int bgScrollOffset = 0;
-	private static final int BG_LIST_VISIBLE = 6;
 
 	// Performance tab
 	private int fpsValue;
@@ -130,19 +134,23 @@ public class ConfigScreen extends Screen {
 		fpsValue = Config.getInstance().getBackgroundFrame();
 		autoUpdater = Config.getInstance().getAutoUpdater();
 
-		// Restore selected background
 		String currentBg = Config.getInstance().getBackground();
 		selectedBgIndex = Math.max(0, backgrounds.indexOf(currentBg));
 		ensureBgVisible(selectedBgIndex);
+
+		this.txtAutoUpdater = Component.translatable("horizonui.config.autoupdater").getString();
+		this.txtAutoUpdaterOn = Component.translatable("horizonui.config.autoupdater.on").getString();
+		this.txtAutoUpdaterOff = Component.translatable("horizonui.config.autoupdater.off").getString();
+		this.txtAutoUpdaterDesc = Component.translatable("horizonui.config.autoupdater.description").getString();
 	}
 
 	private List<String> loadBackgrounds() {
 		List<String> list = new ArrayList<>();
 		list.add("default");
-		for (String name : Background.getAvailableBackgrounds()) {
-			if (!name.equals("default")) {
-				ResourceLocation[] frames = Background.loadAnimatedFramePaths(name);
-				if (frames != null && frames.length > 0) list.add(name);
+
+		for (String name : BackgroundRenderer.getAvailableBackgrounds()) {
+			if (!name.equalsIgnoreCase("default")) {
+				list.add(name);
 			}
 		}
 		return list;
@@ -153,17 +161,9 @@ public class ConfigScreen extends Screen {
 		if (index >= bgScrollOffset + BG_LIST_VISIBLE) bgScrollOffset = index - BG_LIST_VISIBLE + 1;
 	}
 
-	private int contentX() {
-		return NAVBAR_WIDTH;
-	}
-
-	private int contentW() {
-		return width - NAVBAR_WIDTH;
-	}
-
-	private int contentStartY() {
-		return HEADER_HEIGHT + PADDING;
-	}
+	private int contentX() { return NAVBAR_WIDTH; }
+	private int contentW() { return width - NAVBAR_WIDTH; }
+	private int contentStartY() { return HEADER_HEIGHT + PADDING; }
 
 	private int getPerformanceSliderY() {
 		return contentStartY() + font.lineHeight + 8 + font.lineHeight + 8;
@@ -173,64 +173,38 @@ public class ConfigScreen extends Screen {
 		return getPerformanceSliderY() + 24;
 	}
 
-	// Navbar tab rect
 	private int navTabY(int tab) {
 		return HEADER_HEIGHT + PADDING + tab * (ITEM_HEIGHT + SECTION_GAP);
 	}
 
-	private int sliderWidth() {
-		return Math.min(contentW() - PADDING * 2, 200);
-	}
-
-	private int applyX() {
-		return contentX() + PADDING;
-	}
-
-	private int applyY() {
-		return height - PADDING - ITEM_HEIGHT;
-	}
-
-	private int applyW() {
-		return 80;
-	}
-
-	private int backX() {
-		return applyX() + applyW() + 6;
-	}
+	private int sliderWidth() { return Math.min(contentW() - PADDING * 2, 200); }
+	private int applyX() { return contentX() + PADDING; }
+	private int applyY() { return height - PADDING - ITEM_HEIGHT; }
+	private int applyW() { return 80; }
+	private int backX() { return applyX() + applyW() + 6; }
 
 	@Override
 	public void render(@NotNull GuiGraphics g, int mx, int my, float pt) {
 		renderBackground(g, mx, my, pt);
 
-		// Background
 		g.fill(0, 0, width, height, 0xFF0D0D0F);
-
-		// Navbar panel
 		g.fill(0, 0, NAVBAR_WIDTH, height, 0xFF141416);
-
-		// Subtle right border
 		g.fill(NAVBAR_WIDTH - 1, 0, NAVBAR_WIDTH, height, 0xFF2A2A2E);
-
-		// Header stripe
 		g.fill(0, 0, width, HEADER_HEIGHT, 0xFF101012);
 		g.fill(0, HEADER_HEIGHT - 1, width, HEADER_HEIGHT, 0xFF2A2A2E);
 
-		// Title
 		g.drawString(font, Constants.MOD_NAME, PADDING, (HEADER_HEIGHT - font.lineHeight) / 2, 0xFFFFFFFF);
 
-		// Mod version
 		String ver = Constants.VERSION_ID + " " + Constants.VERSION_TYPE;
 		int verW = font.width(ver);
 		drawSmallString(g, ver, width - verW - PADDING, (HEADER_HEIGHT - 6) / 2, 0xFF555560);
 
-		// Nav tabs
 		for (int i = 0; i < TAB_LABELS.length; i++) {
 			int ty = navTabY(i);
 			boolean active = (i == activeTab);
 			boolean hovered = (i == hoveredNavTab);
 
 			if (active) {
-				// Active indicator bar
 				g.fill(0, ty, 2, ty + ITEM_HEIGHT, 0xFF7B9FFF);
 				g.fill(2, ty, NAVBAR_WIDTH - 1, ty + ITEM_HEIGHT, 0xFF1E1E28);
 			} else if (hovered) {
@@ -248,13 +222,10 @@ public class ConfigScreen extends Screen {
 		}
 
 		int ay = applyY();
-
-		// Apply
 		int applyBg = hoverApply ? 0xFF4A6ADA : 0xFF303048;
 		g.fill(applyX(), ay, applyX() + applyW(), ay + ITEM_HEIGHT, applyBg);
 		centerString(g, "Apply", applyX(), ay, applyW(), 0xFFEEEEFF);
 
-		// Back
 		int backBg = hoverBack ? 0xFF333340 : 0xFF222228;
 		g.fill(backX(), ay, backX() + applyW(), ay + ITEM_HEIGHT, backBg);
 		centerString(g, "Back", backX(), ay, applyW(), 0xFF888899);
@@ -272,41 +243,44 @@ public class ConfigScreen extends Screen {
 			return;
 		}
 
-		// List
 		for (int vi = 0; vi < BG_LIST_VISIBLE; vi++) {
-			int dataIdx = vi + bgScrollOffset;
-			if (dataIdx >= backgrounds.size()) break;
+			int di = vi + bgScrollOffset;
+			if (di >= backgrounds.size()) break;
 
-			String name = backgrounds.get(dataIdx);
+			String name = backgrounds.get(di);
 			int iy = cy + vi * (ITEM_HEIGHT + 3);
-			boolean sel = (dataIdx == selectedBgIndex);
+			boolean sel = (di == selectedBgIndex);
 			boolean hov = (vi == hoveredBgItem);
 
 			int rowBg = sel ? 0xFF252535 : hov ? 0xFF1A1A24 : 0xFF161618;
 			g.fill(cx, iy, cx + contentW() - PADDING * 2, iy + ITEM_HEIGHT, rowBg);
 
-			if (sel) {
-				// Left accent
-				g.fill(cx, iy, cx + 2, iy + ITEM_HEIGHT, 0xFF7B9FFF);
+			if (sel) g.fill(cx, iy, cx + 2, iy + ITEM_HEIGHT, 0xFF7B9FFF);
+
+			ResourceLocation thumbLoc = BackgroundRenderer.getThumbnailLoc(name);
+
+			if (thumbLoc != null) {
+				ResourceLocation tex = BackgroundCache.getRegisterTexture(thumbLoc);
+
+				if (tex != null) {
+					RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+					g.blit(tex, cx + 4, iy + 3, 0, 0, 28, ITEM_HEIGHT - 6, 28, ITEM_HEIGHT - 6);
+				}
 			}
 
-			// Tiny preview swatch
-			ResourceLocation[] frames = Background.loadAnimatedFramePaths(name);
-			if (frames != null && frames.length > 0) {
-				ResourceLocation tex = BackgroundCache.getRegisterTexture(frames[0]);
-				RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
-				g.blit(tex, cx + 4, iy + 3, 0, 0, 28, ITEM_HEIGHT - 6, 28, ITEM_HEIGHT - 6);
+			// GIF badge
+			if (di < backgrounds.size() && BackgroundRenderer.isGifBackground(name)) {
+				drawSmallString(g, "GIF", cx + 34, iy + ITEM_HEIGHT - 9, 0xFF7B9FFF);
 			}
 
 			int nameColor = sel ? 0xFFDDDDFF : hov ? 0xFFAAAAAA : 0xFF777788;
 			g.drawString(font, formatName(name), cx + 38, iy + (ITEM_HEIGHT - font.lineHeight) / 2, nameColor);
 		}
 
-		// Scroll hint
 		if (backgrounds.size() > BG_LIST_VISIBLE) {
 			int total = backgrounds.size();
-			drawSmallString(g, (bgScrollOffset + 1) + "–" +
-							Math.min(bgScrollOffset + BG_LIST_VISIBLE, total) + " / " + total,
+			drawSmallString(g,
+					(bgScrollOffset + 1) + "–" + Math.min(bgScrollOffset + BG_LIST_VISIBLE, total) + " / " + total,
 					cx, cy + BG_LIST_VISIBLE * (ITEM_HEIGHT + 3) + 2, 0xFF444455);
 		}
 	}
@@ -318,22 +292,17 @@ public class ConfigScreen extends Screen {
 		drawLabel(g, "Background FPS", cx, cy);
 		cy += font.lineHeight + 8;
 
-		// Value display
-		String fpsStr = fpsValue + " fps";
 		int fpsColor = fpsValue <= 10 ? 0xFF88FF99 : fpsValue <= 30 ? 0xFFFFDD88 : 0xFFFF9966;
-		g.drawString(font, fpsStr, cx, cy, fpsColor);
+		g.drawString(font, fpsValue + " fps", cx, cy, fpsColor);
 		cy += font.lineHeight + 8;
 
-		// Slider track
 		int sw = sliderWidth();
 		int sy = cy;
 		g.fill(cx, sy + 4, cx + sw, sy + 8, 0xFF252530);
 
-		// Fill
 		int fillW = (int) ((fpsValue - 1) / 59f * sw);
 		g.fill(cx, sy + 4, cx + fillW, sy + 8, 0xFF4A6ADA);
 
-		// Thumb
 		int thumbX = cx + fillW;
 		boolean thumbHov = mx >= thumbX - 4 && mx <= thumbX + 4 && my >= sy && my <= sy + 16;
 		int thumbColor = (draggingFps || thumbHov) ? 0xFFAEBEFF : 0xFF7B9FFF;
@@ -360,35 +329,30 @@ public class ConfigScreen extends Screen {
 		int cx = contentX() + PADDING;
 		int cy = contentStartY();
 
-		drawLabel(g, Component.translatable("horizonui.config.autoupdater").getString(), cx, cy);
+		drawLabel(g, this.txtAutoUpdater, cx, cy);
 		cy += font.lineHeight + 8;
 
-		// Toggle
 		int tw = 44, th = 18;
 		boolean hov = hoverUpdaterToggle;
 		int toggleBg = autoUpdater ? (hov ? 0xFF4060CC : 0xFF3A56C0) : (hov ? 0xFF2A2A38 : 0xFF222230);
 		g.fill(cx, cy, cx + tw, cy + th, toggleBg);
 
-		// Thumb
 		int thumbOff = autoUpdater ? (tw - 14) : 2;
 		g.fill(cx + thumbOff, cy + 2, cx + thumbOff + 12, cy + th - 2,
 				autoUpdater ? 0xFFAEBEFF : 0xFF555566);
 
-		Component stateLabel = autoUpdater
-				? Component.translatable("horizonui.config.autoupdater.on")
-				: Component.translatable("horizonui.config.autoupdater.off");
-		int stateColor = autoUpdater ? 0xFF88AAFF : 0xFF555566;
-		g.drawString(font, stateLabel, cx + tw + 8, cy + (th - font.lineHeight) / 2, stateColor);
+		String stateLabel = autoUpdater ? this.txtAutoUpdaterOn : this.txtAutoUpdaterOff;
+		g.drawString(font, stateLabel, cx + tw + 8, cy + (th - font.lineHeight) / 2,
+				autoUpdater ? 0xFF88AAFF : 0xFF555566);
 
 		cy += th + 16;
-		drawSmallString(g, Component.translatable("horizonui.config.autoupdater.description").getString(), cx, cy, 0xFF444455);
+		drawSmallString(g, this.txtAutoUpdaterDesc, cx, cy, 0xFF444455);
 	}
 
 	@Override
 	public boolean mouseClicked(double mx, double my, int btn) {
 		int imx = (int) mx, imy = (int) my;
 
-		// Nav tabs
 		for (int i = 0; i < TAB_LABELS.length; i++) {
 			int ty = navTabY(i);
 			if (imx >= 0 && imx < NAVBAR_WIDTH && imy >= ty && imy < ty + ITEM_HEIGHT) {
@@ -397,19 +361,16 @@ public class ConfigScreen extends Screen {
 			}
 		}
 
-		// Apply
 		int ay = applyY();
 		if (imx >= applyX() && imx < applyX() + applyW() && imy >= ay && imy < ay + ITEM_HEIGHT) {
 			applyAndClose();
 			return true;
 		}
-		// Back
 		if (imx >= backX() && imx < backX() + applyW() && imy >= ay && imy < ay + ITEM_HEIGHT) {
 			MC.setScreen(parent);
 			return true;
 		}
 
-		// Background list
 		if (activeTab == TAB_BACKGROUND) {
 			int cx = contentX() + PADDING;
 			int cy = contentStartY() + font.lineHeight + 6;
@@ -424,20 +385,15 @@ public class ConfigScreen extends Screen {
 			}
 		}
 
-		// Performance tab
 		if (activeTab == TAB_PERFORMANCE) {
-			// Slider
 			int cx = contentX() + PADDING;
 			int sw = sliderWidth();
 			int sy = getPerformanceSliderY();
-
 			if (imy >= sy && imy <= sy + 16 && imx >= cx && imx <= cx + sw) {
 				draggingFps = true;
 				fpsValue = sliderValueFromX(imx);
 				return true;
 			}
-
-			// Presets
 			int pcy = getPerformancePresetY();
 			int[] presets = {20, 30, 60};
 			int bw = 68, bx = cx;
@@ -450,7 +406,6 @@ public class ConfigScreen extends Screen {
 			}
 		}
 
-		// Updater toggle
 		if (activeTab == TAB_UPDATER) {
 			int cx = contentX() + PADDING;
 			int cy = contentStartY() + font.lineHeight + 8;
@@ -483,7 +438,8 @@ public class ConfigScreen extends Screen {
 		if (activeTab == TAB_BACKGROUND && (int) mx > NAVBAR_WIDTH) {
 			if (vScroll < 0)
 				bgScrollOffset = Math.min(bgScrollOffset + 1, Math.max(0, backgrounds.size() - BG_LIST_VISIBLE));
-			else bgScrollOffset = Math.max(bgScrollOffset - 1, 0);
+			else
+				bgScrollOffset = Math.max(bgScrollOffset - 1, 0);
 			return true;
 		}
 		return super.mouseScrolled(mx, my, hScroll, vScroll);
@@ -491,10 +447,7 @@ public class ConfigScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-		if (keyCode == 256) {
-			MC.setScreen(parent);
-			return true;
-		}
+		if (keyCode == 256) { MC.setScreen(parent); return true; }
 
 		if (activeTab == TAB_PERFORMANCE) {
 			if (keyCode == 45 || keyCode == 333 || keyCode == 263) {
@@ -513,34 +466,28 @@ public class ConfigScreen extends Screen {
 	public void mouseMoved(double mx, double my) {
 		int imx = (int) mx, imy = (int) my;
 
-		// Nav hover
 		hoveredNavTab = -1;
 		for (int i = 0; i < TAB_LABELS.length; i++) {
 			int ty = navTabY(i);
-			if (imx >= 0 && imx < NAVBAR_WIDTH && imy >= ty && imy < ty + ITEM_HEIGHT) {
+			if (imx >= 0 && imx < NAVBAR_WIDTH && imy >= ty && imy < ty + ITEM_HEIGHT)
 				hoveredNavTab = i;
-			}
 		}
 
-		// BG list hover
 		hoveredBgItem = -1;
 		if (activeTab == TAB_BACKGROUND) {
 			int cx = contentX() + PADDING;
 			int cy = contentStartY() + font.lineHeight + 6;
 			for (int vi = 0; vi < BG_LIST_VISIBLE; vi++) {
 				int iy = cy + vi * (ITEM_HEIGHT + 3);
-				if (imx >= cx && imx < cx + contentW() - PADDING * 2 && imy >= iy && imy < iy + ITEM_HEIGHT) {
+				if (imx >= cx && imx < cx + contentW() - PADDING * 2 && imy >= iy && imy < iy + ITEM_HEIGHT)
 					hoveredBgItem = vi;
-				}
 			}
 		}
 
-		// Apply / Back hover
 		int ay = applyY();
 		hoverApply = imx >= applyX() && imx < applyX() + applyW() && imy >= ay && imy < ay + ITEM_HEIGHT;
 		hoverBack = imx >= backX() && imx < backX() + applyW() && imy >= ay && imy < ay + ITEM_HEIGHT;
 
-		// Updater toggle hover
 		if (activeTab == TAB_UPDATER) {
 			int cx = contentX() + PADDING;
 			int cy = contentStartY() + font.lineHeight + 8;
@@ -551,16 +498,11 @@ public class ConfigScreen extends Screen {
 	}
 
 	private void applyAndClose() {
-		// Background
 		if (!backgrounds.isEmpty()) {
-			String chosen = backgrounds.get(selectedBgIndex);
-			Config.getInstance().setBackground(chosen);
+			Config.getInstance().setBackground(backgrounds.get(selectedBgIndex));
 		}
-		// FPS
 		Config.getInstance().setBackgroundFrame(fpsValue);
-		// Updater
 		Config.getInstance().setAutoUpdater(autoUpdater);
-
 		Config.getInstance().save();
 		MC.setScreen(parent);
 	}
@@ -595,6 +537,5 @@ public class ConfigScreen extends Screen {
 	}
 
 	@Override
-	public void renderBackground(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-	}
+	public void renderBackground(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {}
 }

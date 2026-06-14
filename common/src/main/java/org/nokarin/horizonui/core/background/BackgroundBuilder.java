@@ -63,140 +63,48 @@
  */
 package org.nokarin.horizonui.core.background;
 
-import org.nokarin.horizonui.utils.GameUtils;
-import org.nokarin.horizonui.core.Constants;
-import org.nokarin.horizonui.core.background.cache.BackgroundCache;
 import org.nokarin.horizonui.core.config.Config;
 
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.gui.GuiGraphics;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.TimerTask;
-import java.util.Timer;
 
 public class BackgroundBuilder extends TitleScreen {
 	public static String selectedBackground = Config.getInstance().getBackground();
 
-	private static Timer animationTimer;
-	private static int currentFrame = 0;
-	private static final long FRAME_DURATION = 1000 / Config.getInstance().getBackgroundFrame();
-	private static Background cachedBackground;
-
 	static {
-		selectBackground(selectedBackground);
-		startFrameTimer();
+		BackgroundRenderer.selectBackground(selectedBackground);
 	}
 
 	public static void selectBackground(@NotNull String background) {
 		selectedBackground = background;
-		currentFrame = 0;
-		cachedBackground = loadBackground(background);
-	}
-
-	private static Background loadBackground(String name) {
-		ResourceLocation[] frames = Background.loadAnimatedFramePaths(name);
-		if (frames != null && frames.length > 0) {
-			return new Background.AnimatedBackground(name, frames);
-		}
-		return new Background.DefaultBackground();
-	}
-
-	public static Background getBackground() {
-		return cachedBackground;
+		BackgroundRenderer.selectBackground(background);
 	}
 
 	public static boolean isUsingExtension() {
-		if (cachedBackground == null) return false;
-		return !cachedBackground.getName().equalsIgnoreCase("DEFAULT");
+		return BackgroundRenderer.isUsingExtension();
 	}
 
 	public static String getCurrentBackgroundName() {
-		if (cachedBackground == null) return "default";
-		return cachedBackground.getName().toLowerCase();
-	}
-
-	private static void startFrameTimer() {
-		if (animationTimer != null) return;
-		animationTimer = new Timer();
-		animationTimer.scheduleAtFixedRate(new TimerTask() {
-			@Override
-			public void run() {
-				updateFrame();
-			}
-		}, 0, FRAME_DURATION);
-	}
-
-	private static void stopFrameTimer() {
-		if (animationTimer != null) {
-			animationTimer.cancel();
-			animationTimer = null;
-		}
-	}
-
-	private static void updateFrame() {
-		if (!GameUtils.getMinecraft().isWindowActive()) return;
-
-		if (cachedBackground != null && cachedBackground.isAnimated()) {
-			currentFrame = (currentFrame + 1) % cachedBackground.getFramePaths().length;
-		}
+		return BackgroundRenderer.getActiveName();
 	}
 
 	@Override
-	public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-		if (cachedBackground == null || cachedBackground.getFramePaths().length == 0) {
-			selectBackground(selectedBackground);
-		}
-
-		renderBackground(graphics, this.width, this.height);
-		super.render(graphics, mouseX, mouseY, partialTicks);
+	public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+		renderAnimatedBackground(graphics, this.width, this.height, delta);
+		super.render(graphics, mouseX, mouseY, delta);
 	}
 
-	public static void renderBackground(@NotNull GuiGraphics graphics, int width, int height) {
-		if (cachedBackground == null) return;
-		ResourceLocation[] frames = cachedBackground.getFramePaths();
-		if (frames.length == 0) return;
-
-		ResourceLocation registeredId = BackgroundCache.registerTexture(frames[currentFrame]);
-		if (registeredId == null) return;
-
-		// Render background image
-		RenderSystem.enableBlend();
-		RenderSystem.defaultBlendFunc();
-		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-
-		graphics.blit(registeredId, 0, 0, 0, 0, width, height, width, height);
-
-		RenderSystem.disableBlend();
+	public static void renderAnimatedBackground(@NotNull GuiGraphics graphics, int width, int height, float delta) {
+		BackgroundRenderer.renderBackground(graphics, width, height, delta);
 	}
 
 	public static void renderStaticBackground(@NotNull GuiGraphics graphics, int width, int height) {
-		if (cachedBackground == null) return;
-		ResourceLocation[] frames = cachedBackground.getFramePaths();
-		if (frames.length == 0) return;
-
-        ResourceLocation registeredId = BackgroundCache.getRegisterTexture(frames[0]);
-
-        // Render background image
-		RenderSystem.enableBlend();
-		RenderSystem.defaultBlendFunc();
-		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-
-		graphics.blit(registeredId, 0, 0, 0, 0, width, height, width, height);
-
-		RenderSystem.disableBlend();
-	}
-
-	@Override
-	public void removed() {
-		super.removed();
+		BackgroundRenderer.renderBackground(graphics, width, height, 0f);
 	}
 
 	public static void shutdown() {
-		stopFrameTimer();
-		BackgroundCache.clear();
+		BackgroundRenderer.releaseAll();
 	}
 }

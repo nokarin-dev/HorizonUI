@@ -66,7 +66,6 @@ package org.nokarin.horizonui.utils;
 import com.mojang.blaze3d.platform.NativeImage;
 
 import org.lwjgl.stb.STBImage;
-import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
 import java.io.IOException;
@@ -80,69 +79,55 @@ public class ImageUtils {
             try {
                 return NativeImage.read(stream);
             } catch (IOException e) {
-                throw new IOException("Failed to load PNG image: " + path, e);
+                throw new IOException("Failed to load PNG: " + path, e);
             }
         }
 
-        ByteBuffer imageBuffer = null;
-        ByteBuffer imageData = null;
-
+        byte[] bytes = stream.readAllBytes();
+        ByteBuffer buf = MemoryUtil.memAlloc(bytes.length);
+        ByteBuffer decoded = null;
         try {
-            byte[] imageBytes = stream.readAllBytes();
+            buf.put(bytes).flip();
+            long[] widthArr = new long[1], heightArr = new long[1], chanArr = new long[1];
+            IntBuffer w = MemoryUtil.memAllocInt(1);
+            IntBuffer h = MemoryUtil.memAllocInt(1);
+            IntBuffer c = MemoryUtil.memAllocInt(1);
+            try {
+                decoded = STBImage.stbi_load_from_memory(buf, w, h, c, 4);
+                if (decoded == null) throw new IOException("STB decode failed: " + STBImage.stbi_failure_reason());
 
-            imageBuffer = MemoryUtil.memAlloc(imageBytes.length);
-            imageBuffer.put(imageBytes);
-            imageBuffer.flip();
-
-            try(MemoryStack stack = MemoryStack.stackPush()) {
-                IntBuffer width = stack.mallocInt(1);
-                IntBuffer height = stack.mallocInt(1);
-                IntBuffer channels = stack.mallocInt(1);
-
-                imageData = STBImage.stbi_load_from_memory(imageBuffer, width, height, channels, 4);
-
-                if(imageData == null) {
-                    throw new IOException("Failed to load image: " + STBImage.stbi_failure_reason());
-                }
-
-                int imageWidth = width.get(0);
-                int imageHeight = height.get(0);
-
-                NativeImage nativeImage = new NativeImage(imageWidth, imageHeight, true);
-
+                int iw = w.get(0), ih = h.get(0);
+                NativeImage img = new NativeImage(iw, ih, true);
                 int i = 0;
-                for (int y = 0; y < imageHeight; y++) {
-                    for (int x = 0; x < imageWidth; x++) {
-                        int r = imageData.get(i++) & 0xFF;
-                        int g = imageData.get(i++) & 0xFF;
-                        int b = imageData.get(i++) & 0xFF;
-                        int a = imageData.get(i++) & 0xFF;
-
-                        nativeImage.setPixelRGBA(
-                                x,
-                                y,
-                                (a << 24) | (b << 16) | (g << 8) | r
-                        );
+                for (int y = 0; y < ih; y++) {
+                    for (int x = 0; x < iw; x++) {
+                        int r = decoded.get(i++) & 0xFF;
+                        int g = decoded.get(i++) & 0xFF;
+                        int b = decoded.get(i++) & 0xFF;
+                        int a = decoded.get(i++) & 0xFF;
+                        img.setPixelRGBA(x, y, (a << 24) | (b << 16) | (g << 8) | r);
                     }
                 }
-                return nativeImage;
+                return img;
+            } finally {
+                MemoryUtil.memFree(w);
+                MemoryUtil.memFree(h);
+                MemoryUtil.memFree(c);
             }
         } finally {
-            if (imageData != null) STBImage.stbi_image_free(imageData);
-
-            if (imageBuffer != null) MemoryUtil.memFree(imageBuffer);
+            if (decoded != null) STBImage.stbi_image_free(decoded);
+            MemoryUtil.memFree(buf);
         }
     }
 
     public static boolean isSupportedFormat(String path) {
-        if (path == null || path.isEmpty()) {
-            return false;
-        }
+        if (path == null || path.isEmpty()) return false;
+        String p = path.toLowerCase();
+        return p.endsWith(".png") || p.endsWith(".jpg") || p.endsWith(".jpeg") || p.endsWith(".gif");
+    }
 
-        String lower = path.toLowerCase();
-        return lower.endsWith(".png")
-                || lower.endsWith(".jpg")
-                || lower.endsWith(".jpeg");
+    public static boolean isGif(String path) {
+        return path != null && path.toLowerCase().endsWith(".gif");
     }
 
     public static boolean isPNG(String path) {

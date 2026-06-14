@@ -66,9 +66,6 @@ package org.nokarin.horizonui.mixin.common.client;
 import org.nokarin.horizonui.core.background.BackgroundBuilder;
 import org.nokarin.horizonui.core.gui.screens.TitleScreen;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.resources.ResourceLocation;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -81,9 +78,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class TitleScreenMixin {
     @Inject(method = "render", at = @At("HEAD"))
     private void horizonui$onRenderTitleScreen(GuiGraphics graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-        BackgroundBuilder.renderBackground(graphics,
+        BackgroundBuilder.renderAnimatedBackground(
+                graphics,
                 Minecraft.getInstance().getWindow().getGuiScaledWidth(),
-                Minecraft.getInstance().getWindow().getGuiScaledHeight()
+                Minecraft.getInstance().getWindow().getGuiScaledHeight(),
+                delta
         );
     }
 }

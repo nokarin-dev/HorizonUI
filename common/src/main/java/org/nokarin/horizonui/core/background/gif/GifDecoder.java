@@ -61,134 +61,83 @@
  * <p>
  * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
-package org.nokarin.horizonui.core.background;
+package org.nokarin.horizonui.core.background.gif;
 
 import org.nokarin.horizonui.core.Constants;
-import org.nokarin.horizonui.core.background.cache.BackgroundCache;
-import org.nokarin.horizonui.utils.ImageUtils;
 
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
-
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.metadata.IIOMetadata;
+import javax.imageio.stream.ImageInputStream;
+import java.awt.image.BufferedImage;
 import java.io.InputStream;
-import java.util.*;
-import java.util.regex.Matcher;
+import java.util.Iterator;
 
-public class Background {
-    private final String name;
-    private final ResourceLocation[] framePaths;
+import org.w3c.dom.NamedNodeMap;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 
-    protected Background(String name, ResourceLocation[] framePaths) {
-        this.name = name;
-        this.framePaths = framePaths;
+public class GifDecoder {
+    private static final int DEFAULT_DELAY_MS = 50;
+
+    public record GifData(int[][] frames, int[] delaysMs, int width, int height) {
+        public int frameCount() { return frames.length; }
     }
 
-    public static class DefaultBackground extends Background {
-        public DefaultBackground() {
-            super("DEFAULT", createFramePaths("background/default/default", 1));
-        }
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public ResourceLocation[] getFramePaths() {
-        return framePaths;
-    }
-
-    public boolean isAnimated() {
-        return framePaths.length > 1;
-    }
-
-    public static class AnimatedBackground extends Background {
-        public AnimatedBackground(String name, ResourceLocation[] framePaths) {
-            super(name, framePaths);
-            BackgroundCache.preload(framePaths);
-        }
-    }
-
-    public static ResourceLocation[] createFramePaths(String basePath, int frameCount) {
-        ResourceLocation[] paths = new ResourceLocation[frameCount];
-        for (int i = 0; i < frameCount; i++) {
-            String path = basePath + (i + 1) + ".png";
-            paths[i] = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, path);
-        }
-        return paths;
-    }
-
-    public static String[] getAvailableBackgrounds() {
-        ResourceManager resourceManager = Minecraft.getInstance().getResourceManager();
-        Set<String> backgrounds = new HashSet<>();
-
-        // Get all resources under the background directory
-        resourceManager.listResources("background", location -> {
-            String path = location.getPath().toLowerCase();
-            return path.endsWith(".png") || path.endsWith(".jpg") || path.endsWith(".jpeg");
-        }).forEach((location, resource) -> {
-            String path = location.getPath();
-            String[] parts = path.split("/");
-            if (parts.length >= 2) {
-                String bgName = parts[1].toLowerCase();
-                backgrounds.add(bgName);
+    public static GifData decode(InputStream stream) {
+        try {
+            Iterator<ImageReader> readers = ImageIO.getImageReadersByFormatName("gif");
+            if (!readers.hasNext()) {
+                Constants.LOG.error("No GIF ImageReader in this JVM");
+                return null;
             }
-        });
+            ImageReader reader = readers.next();
+            try (ImageInputStream iis = ImageIO.createImageInputStream(stream)) {
+                reader.setInput(iis);
+                int count = reader.getNumImages(true);
+                if (count <= 0) return null;
 
-        return backgrounds.toArray(new String[0]);
+                int w = 0, h = 0;
+                int[][] frames = new int[count][];
+                int[] delays = new int[count];
+
+                for (int i = 0; i < count; i++) {
+                    BufferedImage src = reader.read(i);
+                    if (i == 0) { w = src.getWidth(); h = src.getHeight(); }
+                    int[] px = new int[w * h];
+                    src.getRGB(0, 0, w, h, px, 0, w);
+                    frames[i] = px;
+                    delays[i] = readDelay(reader.getImageMetadata(i));
+                    src.flush();
+                }
+                return new GifData(frames, delays, w, h);
+            } finally {
+                reader.dispose();
+            }
+        } catch (Exception e) {
+            Constants.LOG.error("GIF decode failed");
+            Constants.LOG.printStackTrace(e, "GifDecoder: ", "Verbose Info");
+            return null;
+        }
     }
 
-    public static ResourceLocation[] loadAnimatedFramePaths(String backgroundName) {
-        if (backgroundName == null || backgroundName.isEmpty()) {
-            Constants.LOG.warn("Background name is null or empty. Falling back to default background.");
-            return new Background.DefaultBackground().getFramePaths();
-        }
-
-        ResourceManager resourceManager = Minecraft.getInstance().getResourceManager();
-        List<ResourceLocation> frameList = new ArrayList<>();
-
-        String folder = "background/" + backgroundName.toLowerCase();
-
-        // Collect all frames
-        resourceManager.listResources(folder, location ->
-                ImageUtils.isSupportedFormat(location.getPath())
-        ).forEach((location, resource) -> {
-            if (location.getPath().startsWith(folder)) {
-                frameList.add(location);
+    private static int readDelay(IIOMetadata meta) {
+        if (meta == null) return DEFAULT_DELAY_MS;
+        try {
+            Node root = meta.getAsTree("javax_imageio_gif_image_1.0");
+            NodeList ch = root.getChildNodes();
+            for (int i = 0; i < ch.getLength(); i++) {
+                Node c = ch.item(i);
+                if ("GraphicControlExtension".equals(c.getNodeName())) {
+                    NamedNodeMap a = c.getAttributes();
+                    Node dn = a.getNamedItem("delayTime");
+                    if (dn != null) {
+                        int centis = Integer.parseInt(dn.getNodeValue());
+                        return centis <= 1 ? 100 : centis * 10;
+                    }
+                }
             }
-        });
-
-        if (frameList.isEmpty()) {
-            Constants.LOG.warn("No frames found in '%1$s'. Falling back to default background.", folder);
-            return new Background.DefaultBackground().getFramePaths();
-        }
-
-        // Sort frames numerically based on digits in file name
-        frameList.sort(Comparator.comparingInt(location -> {
-            String filename = location.getPath().substring(location.getPath().lastIndexOf('/') + 1);
-            String digits = filename.replaceAll("\\D+", "");
-            try {
-                return Integer.parseInt(digits);
-            } catch (NumberFormatException e) {
-                return Integer.MAX_VALUE;
-            }
-        }));
-
-        // Filter only valid frames (those with a number)
-        List<ResourceLocation> validFrames = new ArrayList<>();
-        for (ResourceLocation loc : frameList) {
-            String filename = loc.getPath().substring(loc.getPath().lastIndexOf('/') + 1);
-            if (filename.matches(".*\\d+.*")) {
-                validFrames.add(loc);
-            }
-        }
-
-        if (validFrames.isEmpty()) {
-            Constants.LOG.warn("No numbered frames found in '%1$s'. Ignoring non-numeric files. Using default background.", folder);
-            return new Background.DefaultBackground().getFramePaths();
-        }
-
-        return frameList.toArray(new ResourceLocation[0]);
+        } catch (Exception ignored) {}
+        return DEFAULT_DELAY_MS;
     }
 }
