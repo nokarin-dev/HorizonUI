@@ -64,6 +64,9 @@
 package org.nokarin.horizonui.core.background.gif;
 
 import org.nokarin.horizonui.core.Constants;
+import org.nokarin.horizonui.core.background.BackgroundRenderer;
+
+import com.mojang.blaze3d.platform.NativeImage;
 
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
@@ -72,6 +75,7 @@ import javax.imageio.stream.ImageInputStream;
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
 import java.util.Iterator;
+import java.util.function.Consumer;
 
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
@@ -80,45 +84,73 @@ import org.w3c.dom.NodeList;
 public class GifDecoder {
     private static final int DEFAULT_DELAY_MS = 50;
 
-    public record GifData(int[][] frames, int[] delaysMs, int width, int height) {
-        public int frameCount() { return frames.length; }
+    public static void decodeStreaming(InputStream stream, Consumer<BackgroundRenderer.FrameSlot> sink)
+            throws InterruptedException {
+        ImageReader reader = getGifReader();
+        try (ImageInputStream iis = ImageIO.createImageInputStream(stream)) {
+            reader.setInput(iis);
+            int count = reader.getNumImages(true);
+            if (count <= 0) return;
+
+            int w = 0, h = 0;
+            for (int i = 0; i < count; i++) {
+                if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
+
+                BufferedImage src = reader.read(i);
+                if (i == 0) { w = src.getWidth(); h = src.getHeight(); }
+
+                NativeImage img = toNativeImage(src, w, h);
+                src.flush();
+
+                int delay = readDelay(reader.getImageMetadata(i));
+                sink.accept(new BackgroundRenderer.FrameSlot(img, delay));
+
+                if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
+            }
+        } catch (InterruptedException e) {
+            throw e;
+        } catch (Exception e) {
+            Constants.LOG.error("GIF stream decode failed");
+            Constants.LOG.printStackTrace(e, "GifDecoder: ", "Verbose Info");
+        } finally {
+            reader.dispose();
+        }
     }
 
-    public static GifData decode(InputStream stream) {
-        try {
-            Iterator<ImageReader> readers = ImageIO.getImageReadersByFormatName("gif");
-            if (!readers.hasNext()) {
-                Constants.LOG.error("No GIF ImageReader in this JVM");
-                return null;
-            }
-            ImageReader reader = readers.next();
-            try (ImageInputStream iis = ImageIO.createImageInputStream(stream)) {
-                reader.setInput(iis);
-                int count = reader.getNumImages(true);
-                if (count <= 0) return null;
-
-                int w = 0, h = 0;
-                int[][] frames = new int[count][];
-                int[] delays = new int[count];
-
-                for (int i = 0; i < count; i++) {
-                    BufferedImage src = reader.read(i);
-                    if (i == 0) { w = src.getWidth(); h = src.getHeight(); }
-                    int[] px = new int[w * h];
-                    src.getRGB(0, 0, w, h, px, 0, w);
-                    frames[i] = px;
-                    delays[i] = readDelay(reader.getImageMetadata(i));
-                    src.flush();
-                }
-                return new GifData(frames, delays, w, h);
-            } finally {
-                reader.dispose();
-            }
+    public static NativeImage decodeFirstFrame(InputStream stream) {
+        ImageReader reader = getGifReader();
+        try (ImageInputStream iis = ImageIO.createImageInputStream(stream)) {
+            reader.setInput(iis, true, true);
+            BufferedImage src = reader.read(0);
+            NativeImage img = toNativeImage(src, src.getWidth(), src.getHeight());
+            src.flush();
+            return img;
         } catch (Exception e) {
-            Constants.LOG.error("GIF decode failed");
-            Constants.LOG.printStackTrace(e, "GifDecoder: ", "Verbose Info");
+            Constants.LOG.error("GIF first-frame decode failed");
             return null;
+        } finally {
+            reader.dispose();
         }
+    }
+
+    private static ImageReader getGifReader() {
+        Iterator<ImageReader> readers = ImageIO.getImageReadersByFormatName("gif");
+        if (!readers.hasNext()) throw new IllegalStateException("No GIF ImageReader in this JVM");
+        return readers.next();
+    }
+
+    private static NativeImage toNativeImage(BufferedImage src, int w, int h) {
+        NativeImage img = new NativeImage(w, h, false);
+        int[] px = new int[w * h];
+        src.getRGB(0, 0, w, h, px, 0, w);
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int c = px[y * w + x];
+                int abgr = (c & 0xFF00FF00) | ((c & 0xFF) << 16) | ((c >> 16) & 0xFF);
+                img.setPixelRGBA(x, y, abgr);
+            }
+        }
+        return img;
     }
 
     private static int readDelay(IIOMetadata meta) {

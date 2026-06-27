@@ -64,6 +64,7 @@
 package org.nokarin.horizonui.core.background.cache;
 
 import org.nokarin.horizonui.core.Constants;
+import org.nokarin.horizonui.core.background.gif.GifDecoder;
 import org.nokarin.horizonui.utils.ImageUtils;
 
 import net.minecraft.client.Minecraft;
@@ -74,18 +75,35 @@ import net.minecraft.server.packs.resources.Resource;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 
-import javax.imageio.ImageIO;
-import javax.imageio.ImageReader;
-import javax.imageio.stream.ImageInputStream;
-import java.awt.image.BufferedImage;
 import java.io.InputStream;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class BackgroundCache {
-    private static final Map<ResourceLocation, DynamicTexture> textureCache = new HashMap<>();
+    private static final int MAX_CACHE_SIZE = 12;
+
+    private static final Map<ResourceLocation, DynamicTexture> lruCache =
+            new LinkedHashMap<>(16, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<ResourceLocation, DynamicTexture> eldest) {
+                    if (size() <= MAX_CACHE_SIZE) return false;
+                    evicting.add(eldest.getKey());
+                    final ResourceLocation key = eldest.getKey();
+                    final DynamicTexture  tex = eldest.getValue();
+                    RenderSystem.recordRenderCall(() -> {
+                        Minecraft.getInstance().getTextureManager().release(key);
+                        tex.close();
+                        evicting.remove(key);
+                    });
+                    return true;
+                }
+            };
+
+    private static final Set<ResourceLocation> pending =
+            Collections.newSetFromMap(new ConcurrentHashMap<>());
+
+    private static final Set<ResourceLocation> evicting =
+            Collections.newSetFromMap(new ConcurrentHashMap<>());
 
     private static ResourceLocation toCacheKey(ResourceLocation location) {
         return ResourceLocation.fromNamespaceAndPath(
@@ -98,12 +116,19 @@ public class BackgroundCache {
         if (location == null || !ImageUtils.isSupportedFormat(location.getPath())) return null;
 
         ResourceLocation key = toCacheKey(location);
-        if (textureCache.containsKey(key)) return key;
+        if (lruCache.containsKey(key)) return key;
 
         if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(() -> registerTexture(location));
+            if (pending.add(key)) {
+                RenderSystem.recordRenderCall(() -> registerTexture(location));
+            }
             return null;
         }
+
+        pending.remove(key);
+
+        if (lruCache.containsKey(key)) return key;
+        if (evicting.contains(key))     return null;
 
         try {
             Optional<Resource> res = Minecraft.getInstance().getResourceManager().getResource(location);
@@ -111,8 +136,8 @@ public class BackgroundCache {
 
             NativeImage img;
             try (InputStream s = res.get().open()) {
-                if (location.getPath().toLowerCase().endsWith(".gif")) {
-                    img = extractFirstGifFrame(s);
+                if (ImageUtils.isGif(location.getPath())) {
+                    img = GifDecoder.decodeFirstFrame(s);
                 } else {
                     img = ImageUtils.loadNativeImage(s, location.getPath());
                 }
@@ -122,7 +147,7 @@ public class BackgroundCache {
 
             DynamicTexture tex = new DynamicTexture(img);
             Minecraft.getInstance().getTextureManager().register(key, tex);
-            textureCache.put(key, tex);
+            lruCache.put(key, tex);
             return key;
         } catch (Exception e) {
             Constants.LOG.error("Failed to load thumbnail texture for: " + location);
@@ -130,43 +155,10 @@ public class BackgroundCache {
         }
     }
 
-    private static NativeImage extractFirstGifFrame(InputStream stream) throws Exception {
-        Iterator<ImageReader> readers = ImageIO.getImageReadersByFormatName("gif");
-        if (!readers.hasNext()) return null;
-
-        ImageReader reader = readers.next();
-        try (ImageInputStream iis = ImageIO.createImageInputStream(stream)) {
-            reader.setInput(iis);
-            BufferedImage src = reader.read(0);
-            if (src == null) return null;
-
-            int w = src.getWidth();
-            int h = src.getHeight();
-            NativeImage img = new NativeImage(w, h, true);
-
-            for (int y = 0; y < h; y++) {
-                for (int x = 0; x < w; x++) {
-                    int argb = src.getRGB(x, y);
-                    int a = (argb >> 24) & 0xFF;
-                    int r = (argb >> 16) & 0xFF;
-                    int g = (argb >> 8) & 0xFF;
-                    int b = argb & 0xFF;
-                    img.setPixelRGBA(x, y, (a << 24) | (b << 16) | (g << 8) | r);
-                }
-            }
-            return img;
-        } finally {
-            reader.dispose();
-        }
-    }
-
     public static ResourceLocation getRegisterTexture(ResourceLocation location) {
         ResourceLocation key = toCacheKey(location);
-        if (textureCache.containsKey(key)) return key;
-
-        ResourceLocation registered = registerTexture(location);
-
-        return registered != null ? key : null;
+        if (lruCache.containsKey(key)) return key;
+        return registerTexture(location);
     }
 
     public static void clear() {
@@ -174,12 +166,13 @@ public class BackgroundCache {
             RenderSystem.recordRenderCall(BackgroundCache::clear);
             return;
         }
-
         Minecraft mc = Minecraft.getInstance();
-        for (Map.Entry<ResourceLocation, DynamicTexture> entry : textureCache.entrySet()) {
+        for (Map.Entry<ResourceLocation, DynamicTexture> entry : lruCache.entrySet()) {
             mc.getTextureManager().release(entry.getKey());
             entry.getValue().close();
         }
-        textureCache.clear();
+        lruCache.clear();
+        pending.clear();
+        evicting.clear();
     }
 }

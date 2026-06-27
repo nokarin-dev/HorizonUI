@@ -63,6 +63,13 @@
  */
 package org.nokarin.horizonui.core.gui.screens;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.*;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.renderer.GameRenderer;
+import org.joml.Matrix4f;
+import org.nokarin.horizonui.core.background.BackgroundRenderer;
 import org.nokarin.horizonui.core.gui.widget.ImageWidget;
 import org.nokarin.horizonui.core.Constants;
 import org.nokarin.horizonui.core.background.BackgroundBuilder;
@@ -77,7 +84,6 @@ import net.minecraft.Util;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
-import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -87,11 +93,26 @@ import org.jetbrains.annotations.NotNull;
 import com.mojang.realmsclient.RealmsMainScreen;
 
 import java.lang.reflect.Method;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
 public class TitleScreen extends Screen {
+    private static final ResourceLocation SINGLEPLAYER_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/sword_icon.png");
+    private static final ResourceLocation MULTIPLAYER_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/network_icon.png");
+    private static final ResourceLocation REALMS_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/realms_icon.png");
+    private static final ResourceLocation MODS_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/mods_icon.png");
+    private static final ResourceLocation OPTIONS_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/options_icon.png");
+    private static final ResourceLocation DISCORD_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/discord_icon.png");
+    private static final ResourceLocation SUPPORT_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/support_icon.png");
+    private static final ResourceLocation EXIT_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/exit_icon.png");
+    private static final ResourceLocation CLEAN_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/clean_icon.png");
+    private static final ResourceLocation REPLAYMOD_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/replaymod_icon.png");
+
+    private static final ResourceLocation BANNER_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/banner.png");
+    private static final ResourceLocation BETA_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/beta_icon.png");
+    private static final ResourceLocation FEEDBACK_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/feedback_icon.png");
+    private static final ResourceLocation EXTENSION_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/extension_icon.png");
+
     private boolean cleanMode = false;
     private float gradientProgress = 1.0F;
     private float versionAlphaProgress = 1.0F;
@@ -99,52 +120,44 @@ public class TitleScreen extends Screen {
     private static boolean hasInitialized = false;
     private final boolean isReturningFromSubscreen;
 
-    // TEXTURE: Menu Button
-    ResourceLocation SINGLEPLAYER_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/sword_icon.png");
-    ResourceLocation MULTIPLAYER_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/network_icon.png");
-    ResourceLocation REALMS_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/realms_icon.png");
-    ResourceLocation MODS_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/mods_icon.png");
-    ResourceLocation OPTIONS_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/options_icon.png");
-    ResourceLocation DISCORD_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/discord_icon.png");
-    ResourceLocation SUPPORT_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/support_icon.png");
-    ResourceLocation EXIT_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/exit_icon.png");
-    ResourceLocation CLEAN_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/clean_icon.png");
-    ResourceLocation REPLAYMOD_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/replaymod_icon.png");
-
-    // TEXTURE: HorizonUI
-    ResourceLocation BANNER_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/banner.png");
-    ResourceLocation BETA_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/beta_icon.png");
-    ResourceLocation FEEDBACK_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/feedback_icon.png");
-    ResourceLocation EXTENSION_TEXTURE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_NAMESPACE, "textures/gui/extension_icon.png");
+    private String cachedMcVersionText;
+    private String cachedHorizonVersionText;
+    private int cachedPillW;
+    private int cachedLineH;
+    private int cachedPillH;
 
     public TitleScreen() {
         super(Component.literal("Menu Screen"));
-        isReturningFromSubscreen = hasInitialized;
+        this.isReturningFromSubscreen = hasInitialized;
     }
 
     @Override
     protected void init() {
-        final Minecraft client = Minecraft.getInstance();
+        if (this.minecraft == null) return;
 
         if (!Config.getInstance().hasAgreed()) {
-            client.setScreen(new AgreementPopupScreen(this));
+            this.minecraft.setScreen(new AgreementPopupScreen(this));
             return;
         }
 
-        animatedWidgets.clear();
+        this.animatedWidgets.clear();
+
+        this.cachedMcVersionText = "Minecraft " + Constants.MCVersion + " © Mojang AB";
+        this.cachedHorizonVersionText = "HorizonUI: Java " + Constants.VERSION_ID + "-" + Constants.VERSION_TYPE;
+        this.cachedLineH = this.font.lineHeight + 2;
+        this.cachedPillW = Math.max(this.font.width(this.cachedMcVersionText), this.font.width(this.cachedHorizonVersionText)) + 8;
+        this.cachedPillH = this.cachedLineH * 2 + 6;
 
         // UI: HorizonUI Banner
-        ImageWidget horizonuiBanner = new ImageWidget( 10, 10, 100, 33, BANNER_TEXTURE);
-
+        ImageWidget horizonuiBanner = new ImageWidget(10, 10, 100, 40, BANNER_TEXTURE);
         AnimatedWidget bannerAnimated = new AnimatedWidget(horizonuiBanner, AnimatedWidget.Direction.TOP);
 
         if (isReturningFromSubscreen) {
             bannerAnimated.opacity = 1.0f;
             bannerAnimated.slideIn();
         }
-
         this.addRenderableWidget(bannerAnimated);
-        animatedWidgets.add(bannerAnimated);
+        this.animatedWidgets.add(bannerAnimated);
 
         // UI: Header Layout
         FlexLayout headerLayout = new FlexLayout(
@@ -156,29 +169,29 @@ public class TitleScreen extends Screen {
         ).padding(Spacing.all(5));
 
         if (BackgroundBuilder.isUsingExtension()) {
-            Path metaPath = Path.of("path/to/your/pack.mcmeta");
-
             String bgName = BackgroundBuilder.getCurrentBackgroundName();
-            Component extensionTooltip = Component.literal("Extension Active: " + bgName);
+            String creatorName = BackgroundRenderer.getExtensionCreator(bgName);
+            ImageWidget extensionWidget = new ImageWidget(0, 0, 75, 16, EXTENSION_TEXTURE);
 
-            headerLayout.add(new ImageWidget(0, 0, 75, 16, EXTENSION_TEXTURE,
-                    extensionTooltip
-            ));
+            Component tooltipContent = Component.literal("Extension Active: " + bgName)
+                    .append(Component.literal("\nCreator: " + creatorName).withStyle(ChatFormatting.GRAY));
+
+            extensionWidget.setTooltip(Tooltip.create(tooltipContent));
+            headerLayout.add(extensionWidget);
         }
 
-        headerLayout.add(new ImageButton(0,0,65,16, SUPPORT_TEXTURE, button -> {
+        headerLayout.add(new ImageButton(0, 0, 65, 16, SUPPORT_TEXTURE, button -> {
             Util.getPlatform().openUri("https://ko-fi.com/nokarin");
         }, Component.translatable("horizonui.menu.support")));
 
-        headerLayout.add(new ImageButton(0,0,55,16, DISCORD_TEXTURE, button -> {
+        headerLayout.add(new ImageButton(0, 0, 55, 16, DISCORD_TEXTURE, button -> {
             Util.getPlatform().openUri("https://discord.gg/PgfBrGrd9b");
         }, Component.translatable("horizonui.menu.discord")));
 
-        if(ModUtils.isModLoaded("replaymod")) {
+        if (ModUtils.isModLoaded("replaymod")) {
             headerLayout.add(new ImageButton(0, 0, 16, 16, REPLAYMOD_TEXTURE, b -> {
                 try {
                     Class<?> replayModReplayClass = Class.forName("com.replaymod.replay.ReplayModReplay");
-
                     java.lang.reflect.Field instanceField = replayModReplayClass.getField("instance");
                     Object replayModInstance = instanceField.get(null);
 
@@ -196,27 +209,24 @@ public class TitleScreen extends Screen {
                     displayMethod.invoke(replayViewer);
                 } catch (Throwable e) {
                     Constants.LOG.error("Failed to open ReplayMod viewer", e);
-                    e.printStackTrace();
                 }
             }, Component.translatable("horizonui.menu.replaymod")));
         }
 
-        headerLayout.add(new ImageButton(0,0,16,16, OPTIONS_TEXTURE,
-                button -> client.setScreen(new OptionsScreen(this, client.options)), Component.translatable("horizonui.menu.options")));
+        headerLayout.add(new ImageButton(0, 0, 16, 16, OPTIONS_TEXTURE,
+                button -> this.minecraft.setScreen(new OptionsScreen(this, this.minecraft.options)), Component.translatable("horizonui.menu.options")));
 
-        headerLayout.add(new ImageButton(0,0,16,16, EXIT_TEXTURE,
-                button -> client.stop(), Component.translatable("horizonui.menu.close")));
+        headerLayout.add(new ImageButton(0, 0, 16, 16, EXIT_TEXTURE,
+                button -> this.minecraft.stop(), Component.translatable("horizonui.menu.close")));
 
         for (var widget : headerLayout.build(this.width, this.height)) {
             AnimatedWidget animated = new AnimatedWidget(widget, AnimatedWidget.Direction.TOP);
-
             if (isReturningFromSubscreen) {
                 animated.opacity = 1.0f;
                 animated.slideIn();
             }
-
             this.addRenderableWidget(animated);
-            animatedWidgets.add(animated);
+            this.animatedWidgets.add(animated);
         }
 
         // UI: Menu Layout
@@ -229,33 +239,31 @@ public class TitleScreen extends Screen {
         ).padding(Spacing.horizontal(10));
 
         buttonLayout.add(new TextIconButton(0, 0, 120, 20, Component.translatable("horizonui.menu.play"), button -> {
-            client.setScreen(new SelectWorldScreen(this));
+            this.minecraft.setScreen(new SelectWorldScreen(this));
         }, TextIconButton.TextAlign.LEFT, SINGLEPLAYER_TEXTURE, 1f, 15));
 
         buttonLayout.add(new TextIconButton(0, 0, 120, 20, Component.translatable("horizonui.menu.multiplayer"), button -> {
-            client.setScreen(new JoinMultiplayerScreen(this));
+            this.minecraft.setScreen(new JoinMultiplayerScreen(this));
         }, TextIconButton.TextAlign.LEFT, MULTIPLAYER_TEXTURE, 1f, 15));
 
         buttonLayout.add(new TextIconButton(0, 0, 120, 20, Component.translatable("horizonui.menu.realms"), button -> {
-            client.setScreen(new RealmsMainScreen(this));
+            this.minecraft.setScreen(new RealmsMainScreen(this));
         }, TextIconButton.TextAlign.LEFT, REALMS_TEXTURE, 1f, 15));
 
         buttonLayout.add(new TextIconButton(0, 0, 120, 20, Component.translatable("horizonui.menu.mods"), button -> {
             if (Constants.MOD_SCREEN_SUPPLIER != null) {
-                client.setScreen(Constants.MOD_SCREEN_SUPPLIER.getModListScreen(this));
+                this.minecraft.setScreen(Constants.MOD_SCREEN_SUPPLIER.getModListScreen(this));
             }
         }, TextIconButton.TextAlign.LEFT, MODS_TEXTURE, 1f, 15));
 
         for (var widget : buttonLayout.build(this.width, this.height)) {
             AnimatedWidget animated = new AnimatedWidget(widget, AnimatedWidget.Direction.LEFT);
-
             if (isReturningFromSubscreen) {
                 animated.opacity = 1.0f;
                 animated.slideIn();
             }
-
             this.addRenderableWidget(animated);
-            animatedWidgets.add(animated);
+            this.animatedWidgets.add(animated);
         }
 
         // UI: Footer Layout
@@ -267,7 +275,7 @@ public class TitleScreen extends Screen {
                 FlexLayout.Alignment.START
         ).padding(Spacing.all(5));
 
-        if(Constants.VERSION_TYPE.contains("beta")) {
+        if (Constants.VERSION_TYPE.contains("beta")) {
             ImageWidget betaButton = new ImageWidget(0, 0, 70, 16, BETA_TEXTURE, Component.translatable("horizonui.menu.beta"));
             footerLayout.add(betaButton);
         }
@@ -284,18 +292,15 @@ public class TitleScreen extends Screen {
 
         for (var widget : footerLayout.build(this.width, this.height)) {
             AnimatedWidget animated = new AnimatedWidget(widget, AnimatedWidget.Direction.BOTTOM);
-
             if (widget == cleanButton) {
                 animated.cleanModeIgnore();
             }
-
             if (isReturningFromSubscreen) {
                 animated.opacity = 1.0f;
                 animated.slideIn();
             }
-
             this.addRenderableWidget(animated);
-            animatedWidgets.add(animated);
+            this.animatedWidgets.add(animated);
         }
 
         if (cleanMode) {
@@ -306,8 +311,8 @@ public class TitleScreen extends Screen {
 
         hasInitialized = true;
 
-        if (minecraft != null && minecraft.level != null && !minecraft.getDebugOverlay().showDebugScreen()) {
-            minecraft.getDebugOverlay().toggleOverlay();
+        if (this.minecraft.level != null && !this.minecraft.getDebugOverlay().showDebugScreen()) {
+            this.minecraft.getDebugOverlay().toggleOverlay();
         }
     }
 
@@ -321,25 +326,43 @@ public class TitleScreen extends Screen {
             gradientProgress = Math.min(1.0F, gradientProgress + gradientSpeed * delta);
         }
 
-        int gradientWidth = this.width / 3;
-        int height = this.height;
-
         float t = gradientProgress;
         float eased = t * t * (3 - 2 * t);
-        float maxOpacity = 100.0F * eased;
 
-        for (int x = 0; x < gradientWidth; x++) {
-            float alphaProgress = x / (float) gradientWidth;
-            int alpha = (int) ((1.0F - alphaProgress) * maxOpacity);
-            int color = (alpha << 24);
-            graphics.fill(x, 0, x + 1, height, color);
+        int panelW = (int) (this.width * 0.45f);
+        int maxAlpha = (int) (105 * eased);
+
+        if (maxAlpha > 0) {
+            int colorStart = (maxAlpha << 24);
+            int colorEnd = 0x00000000;
+
+            Tesselator tesselator = Tesselator.getInstance();
+            BufferBuilder bufferBuilder = tesselator.begin(
+                    VertexFormat.Mode.QUADS,
+                    DefaultVertexFormat.POSITION_COLOR
+            );
+
+            Matrix4f matrix = graphics.pose().last().pose();
+
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
+
+            bufferBuilder.addVertex(matrix, 0, 0, 0).setColor(colorStart);
+            bufferBuilder.addVertex(matrix, 0, this.height, 0).setColor(colorStart);
+            bufferBuilder.addVertex(matrix, panelW, this.height, 0).setColor(colorEnd);
+            bufferBuilder.addVertex(matrix, panelW, 0, 0).setColor(colorEnd);
+
+            MeshData meshData = bufferBuilder.buildOrThrow();
+            BufferUploader.drawWithShader(meshData);
+
+            RenderSystem.disableBlend();
         }
     }
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         float alphaSpeed = 0.1f;
-        final Minecraft client = Minecraft.getInstance();
 
         this.renderBackground(graphics, mouseX, mouseY, delta);
 
@@ -349,38 +372,23 @@ public class TitleScreen extends Screen {
             versionAlphaProgress = Math.min(1.0f, versionAlphaProgress + alphaSpeed * delta);
         }
 
-        int mcVersionX = UIAnchor.BOTTOM_LEFT.resolveX(this.width, 10);
-        int mcVersionY = UIAnchor.BOTTOM_LEFT.resolveY(this.height, 10);
-
-        float scale = 0.8F;
-
-        if (versionAlphaProgress > 0.0f) {
-            int alpha = (int)(versionAlphaProgress * 255);
-            int whiteWithAlpha = 0xFFFFFF | (alpha << 24);
-
+        if (versionAlphaProgress > 0.01f) {
             graphics.pose().pushPose();
+            float scale = 0.75F;
             graphics.pose().scale(scale, scale, 1.0F);
 
-            int baseX = (int)(mcVersionX / scale);
-            int baseY = (int)(mcVersionY / scale);
-            int lineHeight = client.font.lineHeight;
+            int baseX = (int) (10 / scale);
+            int baseY = (int) ((this.height - 24) / scale);
 
-            // UI: Footer (Version)
-            graphics.drawString(
-                    client.font,
-                    "Minecraft " + Constants.MCVersion + " © Mojang AB",
-                    baseX + 5,
-                    baseY - 10,
-                    whiteWithAlpha
-            );
+            int pillAlpha = (int) (versionAlphaProgress * 60);
+            graphics.fill(baseX - 2, baseY - 2, baseX + this.cachedPillW, baseY + this.cachedPillH, (pillAlpha << 24));
 
-            graphics.drawString(
-                    client.font,
-                    "HorizonUI: Java " + Constants.VERSION_ID + "-" + Constants.VERSION_TYPE,
-                    baseX + 5, 
-                    baseY + lineHeight - 5,
-                    whiteWithAlpha
-            );
+            int textAlpha = (int) (versionAlphaProgress * 180);
+            int dimColor = (textAlpha << 24) | 0x8888AA;
+            int accentColor = (textAlpha << 24) | 0xA0A8CC;
+
+            graphics.drawString(this.font, this.cachedMcVersionText, baseX + 2, baseY + 1, dimColor);
+            graphics.drawString(this.font, this.cachedHorizonVersionText, baseX + 2, baseY + this.cachedLineH + 2, accentColor);
 
             graphics.pose().popPose();
         }
@@ -390,7 +398,6 @@ public class TitleScreen extends Screen {
 
     private void toggleCleanMode() {
         cleanMode = !cleanMode;
-
         for (AnimatedWidget widget : animatedWidgets) {
             if (cleanMode) {
                 widget.slideOut();

@@ -64,10 +64,14 @@
 package org.nokarin.horizonui.core.background;
 
 import org.nokarin.horizonui.core.Constants;
+import org.nokarin.horizonui.core.background.cache.BackgroundCache;
 import org.nokarin.horizonui.core.background.gif.GifDecoder;
 import org.nokarin.horizonui.core.config.Config;
 import org.nokarin.horizonui.utils.ImageUtils;
 
+import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -75,48 +79,61 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.client.gui.GuiGraphics;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class BackgroundRenderer {
-    private static final ResourceLocation STREAM_KEY = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "bg_stream");
+    public record FrameSlot(NativeImage image, int delayMs) {}
+    private static final ResourceLocation STREAM_KEY =
+            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "bg_stream");
+    private static final int RING_CAPACITY = 4;
+    private static final BlockingQueue<FrameSlot> ringBuffer = new ArrayBlockingQueue<>(RING_CAPACITY);
     private static DynamicTexture streamTexture;
-    private static int currentFrame = 0;
-    private static float frameAccMs = 0f;
+    private static int texWidth  = -1;
+    private static int texHeight = -1;
+    private static long frameClock = 0;
+    private static int  currentDelayMs = 0;
     private static String activeName = "default";
-    private static boolean isGif = false;
-    private static boolean isStatic = false;
-    private static ResourceLocation[] pngFrames;
-    private static GifDecoder.GifData gifData;
-    private static int gifWidth, gifHeight;
-    private static int texWidth = -1, texHeight = -1;
-    private static volatile boolean decoding = false;
-    private static int lastUploadedFrame = -1;
-    private static int lastUploadedGifFrame = -1;
-    private static CompletableFuture<Void> currentDecodeTask;
+    private static volatile boolean isStatic  = false;
+    private static volatile boolean decoding  = false;
+    private static volatile ResourceLocation[] pngFrames;
+    private static final AtomicInteger sessionGen   = new AtomicInteger(0);
+    private static volatile Thread      producerThread;
+    private static final Map<String, ResourceLocation> THUMBNAIL_CACHE = new HashMap<>();
+    private static final Map<String, String>           CREATOR_CACHE   = new HashMap<>();
+    private static final Map<String, Boolean>          GIF_TYPE_CACHE  = new HashMap<>();
 
+    // Public API
     static void selectBackground(String name) {
-        if (decoding) return;
+        final int session = sessionGen.incrementAndGet();
 
-        releaseState();
+        killProducer();
+        drainRingBuffer();
+        releaseTexture();
 
         activeName = (name == null || name.isEmpty()) ? "default" : name.toLowerCase();
-        currentFrame = 0;
-        frameAccMs = 0f;
 
         if (activeName.equals("default")) {
-            isStatic = true;
-            isGif = false;
-            gifData = null;
+            isStatic  = true;
+            decoding  = false;
             pngFrames = new ResourceLocation[]{
                     ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "background/default/default.png")
             };
@@ -131,169 +148,43 @@ public class BackgroundRenderer {
         ).keySet().stream().findFirst();
 
         if (gifLoc.isPresent()) {
-            ResourceLocation loc = gifLoc.get();
-
-            if (currentDecodeTask != null && !currentDecodeTask.isDone()) {
-                currentDecodeTask.cancel(true);
-            }
-
+            isStatic = false;
             decoding = true;
-            currentDecodeTask = CompletableFuture.runAsync(() -> {
-                try (InputStream s = rm.getResource(loc).get().open()) {
-                    GifDecoder.GifData data = GifDecoder.decode(s);
-                    if (data != null && data.frameCount() > 0) {
-                        gifData = data;
-                        gifWidth = data.width();
-                        gifHeight = data.height();
-                        isGif = true;
-                        isStatic = false;
-                    } else {
-                        Constants.LOG.warn("GIF decode returned no frames: %s", loc);
-                    }
-                } catch (Exception e) {
-                    Constants.LOG.error("Failed to load GIF: " + loc);
-                    Constants.LOG.printStackTrace(e, "BackgroundRenderer: ", "Verbose Info");
-                } finally {
-                    decoding = false;
-                }
-            });
+            spawnGifProducer(gifLoc.get(), rm, session);
             return;
         }
 
-        ResourceLocation[] frames = scanFrames(activeName);
-        if (frames.length > 0) {
-            pngFrames = frames;
-            isStatic = (frames.length == 1);
-            isGif = false;
+        ResourceLocation[] frames = scanFrames(activeName, rm);
+        pngFrames = frames;
+
+        if (frames.length == 0) return;
+
+        if (frames.length == 1) {
+            isStatic = true;
+            decoding = false;
+            return;
         }
+
+        isStatic = false;
+        decoding = true;
+        spawnPngProducer(frames, rm, session);
     }
 
     public static void renderBackground(GuiGraphics g, int width, int height, float delta) {
-        if (decoding) {
-            g.fill(0, 0, width, height, 0xFF141416);
-
-            String loadText = "Loading Background...";
-            int textWidth = Minecraft.getInstance().font.width(loadText);
-            g.drawString(Minecraft.getInstance().font, loadText, (width - textWidth) / 2, height / 2, 0xFFAAAAAA);
+        if (isStatic) {
+            renderStatic(g, width, height);
             return;
         }
-
-        if (isGif) {
-            renderGifFrame(g, width, height, delta);
-        } else if (pngFrames != null && pngFrames.length > 0) {
-            renderPngFrame(g, width, height, delta);
+        if (decoding) {
+            renderLoadingSplash(g, width, height);
+            return;
         }
-    }
-
-    private static void renderGifFrame(GuiGraphics g, int width, int height, float delta) {
-        if (gifData == null) return;
-        int frameCount = gifData.frameCount();
-        if (frameCount == 0) return;
-
-        ensureTexture(gifWidth, gifHeight);
-        if (streamTexture == null) return;
-
-        if (currentFrame != lastUploadedGifFrame) {
-            int[] px = gifData.frames()[currentFrame];
-            if (px != null) {
-                uploadArgbToTexture(px, gifWidth, gifHeight);
-                lastUploadedGifFrame = currentFrame;
-            }
-        }
-
-        blitTexture(g, width, height);
-        advanceFrame(frameCount, gifData.delaysMs()[currentFrame], delta);
-    }
-
-    private static void renderPngFrame(GuiGraphics g, int width, int height, float delta) {
-        if (pngFrames == null || pngFrames.length == 0) return;
-
-        if (currentFrame != lastUploadedFrame) {
-            ResourceLocation loc = pngFrames[currentFrame];
-            ResourceManager rm = Minecraft.getInstance().getResourceManager();
-
-            try {
-                Optional<Resource> res = rm.getResource(loc);
-                if (res.isPresent()) {
-                    try (InputStream s = res.get().open()) {
-                        try (NativeImage img = ImageUtils.loadNativeImage(s, loc.getPath())) {
-                            ensureTexture(img.getWidth(), img.getHeight());
-                            if (streamTexture != null) {
-                                NativeImage tex = streamTexture.getPixels();
-                                if (tex != null) {
-                                    tex.copyFrom(img);
-                                    streamTexture.upload();
-                                    lastUploadedFrame = currentFrame;
-                                }
-                            }
-                        }
-                    }
-                }
-            } catch (Exception e) {
-                Constants.LOG.error("Failed to load PNG frame: " + loc);
-                lastUploadedFrame = -1;
-                return;
-            }
-        }
-
-        blitTexture(g, width, height);
-
-        if (!isStatic) {
-            long frameDuration = 1000L / Math.max(1, Config.getInstance().getBackgroundFrame());
-            advanceFrame(pngFrames.length, (int) frameDuration, delta);
-        }
-    }
-
-    private static void ensureTexture(int w, int h) {
-        if (streamTexture != null && texWidth == w && texHeight == h) return;
-
-        releaseTexture();
-        NativeImage img = new NativeImage(w, h, false);
-        streamTexture = new DynamicTexture(img);
-        Minecraft.getInstance().getTextureManager().register(STREAM_KEY, streamTexture);
-        texWidth = w;
-        texHeight = h;
-    }
-
-    private static void uploadArgbToTexture(int[] argb, int w, int h) {
-        NativeImage tex = streamTexture.getPixels();
-        if (tex == null) return;
-        for (int y = 0; y < h; y++) {
-            for (int x = 0; x < w; x++) {
-                int c = argb[y * w + x];
-                int a = (c >> 24) & 0xFF;
-                int r = (c >> 16) & 0xFF;
-                int gv = (c >> 8) & 0xFF;
-                int b = c & 0xFF;
-                tex.setPixelRGBA(x, y, (a << 24) | (b << 16) | (gv << 8) | r);
-            }
-        }
-        streamTexture.upload();
-    }
-
-    private static void blitTexture(GuiGraphics g, int width, int height) {
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
-
-        g.blit(STREAM_KEY, 0, 0, 0f, 0f, width, height, width, height);
-
-        RenderSystem.disableBlend();
-    }
-
-    private static void advanceFrame(int frameCount, int frameDurationMs, float delta) {
-        if (frameCount <= 1) return;
-        frameAccMs += delta * 50f;
-        if (frameAccMs >= frameDurationMs) {
-            frameAccMs -= frameDurationMs;
-            currentFrame = (currentFrame + 1) % frameCount;
-        }
+        renderStreamFrame(g, width, height);
     }
 
     public static String[] getAvailableBackgrounds() {
         ResourceManager rm = Minecraft.getInstance().getResourceManager();
         Set<String> found = new HashSet<>();
-
         rm.listResources("background", loc -> {
             String p = loc.getPath().toLowerCase();
             return p.endsWith(".png") || p.endsWith(".jpg") || p.endsWith(".jpeg") || p.endsWith(".gif");
@@ -301,70 +192,308 @@ public class BackgroundRenderer {
             String[] parts = loc.getPath().split("/");
             if (parts.length >= 2) found.add(parts[1].toLowerCase());
         });
-
         return found.toArray(new String[0]);
     }
 
     public static boolean isGifBackground(String name) {
         if (name == null) return false;
-        ResourceManager rm = Minecraft.getInstance().getResourceManager();
-        return !rm.listResources("background/" + name.toLowerCase(),
-                loc -> loc.getPath().toLowerCase().endsWith(".gif")).isEmpty();
+        Boolean cached = GIF_TYPE_CACHE.get(name);
+        if (cached != null) return cached;
+        boolean result = !Minecraft.getInstance().getResourceManager()
+                .listResources("background/" + name.toLowerCase(),
+                        loc -> loc.getPath().toLowerCase().endsWith(".gif"))
+                .isEmpty();
+        GIF_TYPE_CACHE.put(name, result);
+        return result;
     }
 
     public static ResourceLocation getThumbnailLoc(String name) {
         if (name == null || name.isEmpty()) return null;
 
-        if (name.equals("default")) {
+        if (name.equals("default"))
             return ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "background/default/default.png");
-        }
+
+        if (THUMBNAIL_CACHE.containsKey(name)) return THUMBNAIL_CACHE.get(name);
 
         ResourceManager rm = Minecraft.getInstance().getResourceManager();
         String folder = "background/" + name.toLowerCase();
 
         Optional<ResourceLocation> gifLoc = rm.listResources(folder,
                 loc -> loc.getPath().toLowerCase().endsWith(".gif")).keySet().stream().findFirst();
-        if (gifLoc.isPresent()) return gifLoc.get();
 
-        ResourceLocation[] frames = scanFrames(name);
-        return frames.length > 0 ? frames[0] : null;
+        ResourceLocation result;
+        if (gifLoc.isPresent()) {
+            result = gifLoc.get();
+        } else {
+            ResourceLocation[] frames = scanFrames(name, rm);
+            result = frames.length > 0 ? frames[0] : null;
+        }
+
+        THUMBNAIL_CACHE.put(name, result);
+        return result;
     }
 
-    public static String getActiveName() { return activeName; }
-    public static boolean isUsingExtension() { return !activeName.equals("default"); }
+    public static String getExtensionCreator(String bgName) {
+        if (bgName == null || bgName.equalsIgnoreCase("default")) return "nokarin";
+        if (CREATOR_CACHE.containsKey(bgName)) return CREATOR_CACHE.get(bgName);
+
+        ResourceLocation thumbLoc = getThumbnailLoc(bgName);
+        if (thumbLoc == null) return "Unknown";
+
+        try {
+            Optional<Resource> res = Minecraft.getInstance().getResourceManager().getResource(thumbLoc);
+            if (res.isPresent()) {
+                String packId = res.get().sourcePackId();
+                Pack pack = Minecraft.getInstance().getResourcePackRepository().getPack(packId);
+                if (pack != null) {
+                    try (PackResources resources = pack.open()) {
+                        IoSupplier<InputStream> supplier = resources.getRootResource("pack.mcmeta");
+                        if (supplier != null) {
+                            try (InputStream is = supplier.get()) {
+                                JsonObject json = JsonParser.parseReader(
+                                        new InputStreamReader(is, StandardCharsets.UTF_8)).getAsJsonObject();
+                                if (json.has("pack")) {
+                                    JsonObject packObj = json.getAsJsonObject("pack");
+                                    if (packObj.has("creator")) {
+                                        String creator = packObj.get("creator").getAsString();
+                                        CREATOR_CACHE.put(bgName, creator);
+                                        return creator;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Constants.LOG.error("Failed to read creator from pack.mcmeta for background: " + bgName);
+        }
+
+        CREATOR_CACHE.put(bgName, "Unknown");
+        return "Unknown";
+    }
+
+    public static String  getActiveName()      { return activeName; }
+    public static boolean isUsingExtension()   { return !activeName.equals("default"); }
 
     public static void releaseAll() {
         if (!RenderSystem.isOnRenderThread()) {
             RenderSystem.recordRenderCall(BackgroundRenderer::releaseAll);
             return;
         }
-        releaseState();
+        killProducer();
+        drainRingBuffer();
         releaseTexture();
+        pngFrames       = null;
+        isStatic        = false;
+        decoding        = false;
+        frameClock      = 0;
+        currentDelayMs  = 0;
+        THUMBNAIL_CACHE.clear();
+        CREATOR_CACHE.clear();
+        GIF_TYPE_CACHE.clear();
     }
 
-    private static void releaseState() {
-        pngFrames = null;
-        gifData = null;
-        isGif = false;
-        isStatic = false;
-        currentFrame = 0;
-        frameAccMs = 0f;
-        lastUploadedFrame = -1;
-        lastUploadedGifFrame = -1;
+    // Producers
+    private static void spawnGifProducer(ResourceLocation loc, ResourceManager rm, int session) {
+        Thread t = new Thread(() -> {
+            try {
+                while (!Thread.currentThread().isInterrupted() && sessionGen.get() == session) {
+                    try (InputStream s = rm.getResource(loc).get().open()) {
+                        GifDecoder.decodeStreaming(s, slot -> {
+                            if (sessionGen.get() != session) {
+                                slot.image().close();
+                                Thread.currentThread().interrupt();
+                                return;
+                            }
+                            try {
+                                ringBuffer.put(slot);
+                                if (decoding) decoding = false;
+                            } catch (InterruptedException e) {
+                                slot.image().close();
+                                Thread.currentThread().interrupt();
+                            }
+                        });
+                    }
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } catch (Exception e) {
+                Constants.LOG.error("GIF producer failed: " + loc);
+                Constants.LOG.printStackTrace(e, "BackgroundRenderer: ", "GIF producer");
+            } finally {
+                drainRingBuffer();
+            }
+        }, "HorizonUI-GifProducer");
+
+        t.setDaemon(true);
+        producerThread = t;
+        t.start();
+    }
+
+    private static void spawnPngProducer(ResourceLocation[] frames, ResourceManager rm, int session) {
+        Thread t = new Thread(() -> {
+            int index = 0;
+            try {
+                while (!Thread.currentThread().isInterrupted() && sessionGen.get() == session) {
+                    ResourceLocation loc = frames[index];
+                    NativeImage img = null;
+                    try {
+                        Optional<Resource> res = rm.getResource(loc);
+                        if (res.isPresent()) {
+                            try (InputStream s = res.get().open()) {
+                                img = ImageUtils.loadNativeImage(s, loc.getPath());
+                            }
+                        }
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    } catch (Exception e) {
+                        Constants.LOG.error("Failed to stream PNG frame: " + loc);
+                        index = (index + 1) % frames.length;
+                        continue;
+                    }
+
+                    if (img == null) {
+                        index = (index + 1) % frames.length;
+                        continue;
+                    }
+
+                    if (sessionGen.get() != session) {
+                        img.close();
+                        break;
+                    }
+
+                    try {
+                        ringBuffer.put(new FrameSlot(img, 0));
+                        if (decoding) decoding = false;
+                    } catch (InterruptedException e) {
+                        img.close();
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
+
+                    index = (index + 1) % frames.length;
+                }
+            } finally {
+                drainRingBuffer();
+            }
+        }, "HorizonUI-PngProducer");
+
+        t.setDaemon(true);
+        producerThread = t;
+        t.start();
+    }
+
+    // Render helpers
+    private static void renderStreamFrame(GuiGraphics g, int width, int height) {
+        long now = System.currentTimeMillis();
+        if (frameClock == 0) frameClock = now;
+
+        long elapsed = now - frameClock;
+        long effectiveDuration = currentDelayMs > 0
+                ? currentDelayMs
+                : (1000L / Math.max(1, Config.getInstance().getBackgroundFrame()));
+
+        FrameSlot toUpload = null;
+
+        while (elapsed >= effectiveDuration) {
+            FrameSlot next = ringBuffer.poll();
+            if (next == null) {
+                frameClock = now;
+                break;
+            }
+            if (toUpload != null) toUpload.image().close();
+            toUpload = next;
+            elapsed -= effectiveDuration;
+            frameClock += effectiveDuration;
+
+            effectiveDuration = toUpload.delayMs() > 0
+                    ? toUpload.delayMs()
+                    : (1000L / Math.max(1, Config.getInstance().getBackgroundFrame()));
+        }
+
+        if (toUpload != null) {
+            currentDelayMs = toUpload.delayMs();
+            try {
+                ensureTexture(toUpload.image().getWidth(), toUpload.image().getHeight());
+                if (streamTexture != null && streamTexture.getPixels() != null) {
+                    streamTexture.getPixels().copyFrom(toUpload.image());
+                    streamTexture.upload();
+                }
+            } finally {
+                toUpload.image().close();
+            }
+        }
+
+        if (streamTexture != null) blitTexture(g, width, height);
+    }
+
+    private static void renderStatic(GuiGraphics g, int width, int height) {
+        if (pngFrames == null || pngFrames.length == 0) return;
+        ResourceLocation key = BackgroundCache.getRegisterTexture(pngFrames[0]);
+        if (key == null) return;
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+        g.blit(key, 0, 0, 0, 0, width, height, width, height);
+        RenderSystem.disableBlend();
+    }
+
+    private static void renderLoadingSplash(GuiGraphics g, int width, int height) {
+        g.fill(0, 0, width, height, 0xFF141416);
+        String text = "Loading Background...";
+        int tw = Minecraft.getInstance().font.width(text);
+        g.drawString(Minecraft.getInstance().font, text, (width - tw) / 2, height / 2, 0xFFAAAAAA);
+    }
+
+    private static void blitTexture(GuiGraphics g, int width, int height) {
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+        g.blit(STREAM_KEY, 0, 0, 0f, 0f, width, height, width, height);
+        RenderSystem.disableBlend();
+    }
+
+    // Texture management
+    private static void ensureTexture(int w, int h) {
+        if (streamTexture != null && texWidth == w && texHeight == h) return;
+        releaseTexture();
+        streamTexture = new DynamicTexture(new NativeImage(w, h, false));
+        Minecraft.getInstance().getTextureManager().register(STREAM_KEY, streamTexture);
+        texWidth  = w;
+        texHeight = h;
     }
 
     private static void releaseTexture() {
-        if (streamTexture != null) {
-            Minecraft.getInstance().getTextureManager().release(STREAM_KEY);
-            streamTexture.close();
-            streamTexture = null;
-            texWidth = -1;
-            texHeight = -1;
+        if (streamTexture == null) return;
+        Minecraft.getInstance().getTextureManager().release(STREAM_KEY);
+        streamTexture.close();
+        streamTexture = null;
+        texWidth  = -1;
+        texHeight = -1;
+    }
+
+    // Thread / memory teardown
+    private static void killProducer() {
+        Thread t = producerThread;
+        producerThread = null;
+        if (t == null || !t.isAlive()) return;
+        t.interrupt();
+        try {
+            t.join(500);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
     }
 
-    private static ResourceLocation[] scanFrames(String bgName) {
-        ResourceManager rm = Minecraft.getInstance().getResourceManager();
+    private static void drainRingBuffer() {
+        FrameSlot slot;
+        while ((slot = ringBuffer.poll()) != null) slot.image().close();
+    }
+
+    // Frame scanning
+    private static ResourceLocation[] scanFrames(String bgName, ResourceManager rm) {
         List<ResourceLocation> list = new ArrayList<>();
         String folder = "background/" + bgName.toLowerCase();
 
@@ -374,11 +503,9 @@ public class BackgroundRenderer {
                     && loc.getPath().startsWith(folder);
         }).forEach((loc, res) -> list.add(loc));
 
-        list.sort(Comparator.comparingInt(loc -> {
-            String fn = loc.getPath().substring(loc.getPath().lastIndexOf('/') + 1);
-            String digits = fn.replaceAll("\\D+", "");
-            try { return Integer.parseInt(digits); } catch (NumberFormatException e) { return Integer.MAX_VALUE; }
-        }));
+        list.sort(Comparator.comparingInt(loc -> extractDigits(loc.getPath())));
+
+        if (list.size() == 1) return new ResourceLocation[]{list.getFirst()};
 
         return list.stream()
                 .filter(loc -> {
@@ -386,5 +513,19 @@ public class BackgroundRenderer {
                     return fn.matches(".*\\d+.*");
                 })
                 .toArray(ResourceLocation[]::new);
+    }
+
+    private static int extractDigits(String path) {
+        int lastSlash = path.lastIndexOf('/');
+        int num = 0;
+        boolean hasDigit = false;
+        for (int i = lastSlash + 1; i < path.length(); i++) {
+            char c = path.charAt(i);
+            if (c >= '0' && c <= '9') {
+                num = num * 10 + (c - '0');
+                hasDigit = true;
+            }
+        }
+        return hasDigit ? num : Integer.MAX_VALUE;
     }
 }

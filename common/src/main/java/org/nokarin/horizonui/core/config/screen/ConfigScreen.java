@@ -64,6 +64,7 @@
 package org.nokarin.horizonui.core.config.screen;
 
 import org.nokarin.horizonui.core.Constants;
+import org.nokarin.horizonui.core.background.BackgroundBuilder;
 import org.nokarin.horizonui.core.background.BackgroundRenderer;
 import org.nokarin.horizonui.core.background.cache.BackgroundCache;
 import org.nokarin.horizonui.core.config.Config;
@@ -504,6 +505,9 @@ public class ConfigScreen extends Screen {
 		Config.getInstance().setBackgroundFrame(fpsValue);
 		Config.getInstance().setAutoUpdater(autoUpdater);
 		Config.getInstance().save();
+
+		BackgroundBuilder.selectBackground(Config.getInstance().getBackground());
+
 		MC.setScreen(parent);
 	}
 
@@ -538,4 +542,10 @@ public class ConfigScreen extends Screen {
 
 	@Override
 	public void renderBackground(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {}
+
+	@Override
+	public void removed() {
+		super.removed();
+		BackgroundCache.clear();
+	}
 }

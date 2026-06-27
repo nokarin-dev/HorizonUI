@@ -63,105 +63,125 @@
  */
 package org.nokarin.horizonui.core.gui.button;
 
-import org.nokarin.horizonui.core.Constants;
-
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-
 import com.mojang.blaze3d.systems.RenderSystem;
 import org.jetbrains.annotations.NotNull;
+import org.nokarin.horizonui.core.Constants;
 
-public class TextIconButton extends Button {
+public class TextIconButton extends AbstractWidget {
+    private static final String CACHED_MOD_COUNT = String.valueOf(Constants.getModCount());
+
     private final ResourceLocation icon;
+    private final OnPress onClick;
     private final TextAlign alignment;
-    private final float fontScale;
-    private final Component message;
     private final int iconSize;
-    private float hoverAlpha = 0f;
+    private final float fontScale;
+    private boolean isModButton;
     private float externalOpacity = 1.0f;
 
-    public TextIconButton(int x, int y, int width, int height, Component message, OnPress onPress, TextAlign align, ResourceLocation icon, float fontScale, int iconSize) {
-        super(x, y, width, height, message, onPress, DEFAULT_NARRATION);
-        this.message = message;
-        this.alignment = align;
+    // Cache Layout
+    private String cachedTrimmedText = "";
+    private int cachedTextX = 0;
+    private int cachedTextY = 0;
+    private Component lastMessage = null;
+    private int lastX, lastY, lastWidth, lastHeight;
+
+    public TextIconButton(int x, int y, int width, int height, Component message, OnPress onClick, TextAlign alignment, ResourceLocation icon, float fontScale, int iconSize) {
+        super(x, y, width, height, message);
         this.icon = icon;
-        this.fontScale = fontScale;
         this.iconSize = iconSize;
+        this.fontScale = fontScale;
+        this.onClick = onClick;
+        this.alignment = alignment;
+
+        this.isModButton = message.getString().equalsIgnoreCase("MODS");
     }
 
-    public TextIconButton(int x, int y, int width, int height, Component message, OnPress onPress, TextAlign align, ResourceLocation icon) {
-        this(x, y, width, height, message, onPress, align, icon, 1.0f, 12);
+    public interface OnPress {
+        void onPress(TextIconButton button);
     }
 
-    public enum TextAlign {
-        LEFT, CENTER, RIGHT
+    public enum TextAlign { LEFT, CENTER, RIGHT }
+
+    private void updateLayoutCache(Font font) {
+        this.lastMessage = this.getMessage();
+        this.lastX = this.getX();
+        this.lastY = this.getY();
+        this.lastWidth = this.getWidth();
+        this.lastHeight = this.getHeight();
+
+        String rawText = this.lastMessage.getString();
+        int maxTextWidth = (int) ((this.lastWidth - 16) / fontScale);
+        String trimmedText = font.plainSubstrByWidth(rawText, maxTextWidth);
+
+        if (!trimmedText.equals(rawText) && trimmedText.length() > 3) {
+            trimmedText = trimmedText.substring(0, trimmedText.length() - 3) + "...";
+        }
+        this.cachedTrimmedText = trimmedText;
+
+        int textWidth = (int) (font.width(this.cachedTrimmedText) * fontScale);
+        int textHeight = (int) (8 * fontScale);
+
+        this.cachedTextX = switch (alignment) {
+            case LEFT -> this.lastX + iconSize + 12;
+            case RIGHT -> this.lastX + this.lastWidth - textWidth - 4;
+            case CENTER -> this.lastX + (this.lastWidth - textWidth) / 2;
+        };
+        this.cachedTextY = this.lastY + (this.lastHeight - textHeight) / 2;
     }
 
     @Override
     public void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         var font = Minecraft.getInstance().font;
+
+        if (this.lastMessage != this.getMessage() || this.lastX != this.getX() ||
+                this.lastY != this.getY() || this.lastWidth != this.getWidth() || this.lastHeight != this.getHeight()) {
+            updateLayoutCache(font);
+        }
+
         int baseColor = this.active ? 0xFFFFFF : 0xA0A0A0;
-        int alpha = Math.min(255, Math.max(0, (int)(externalOpacity * 255)));
+        int alpha = 255;
         int textColor = (alpha << 24) | (baseColor & 0xFFFFFF);
 
-        // Smooth fade for background hover
-        float targetAlpha = isHoveredOrFocused() ? 0.6f : 0f;
-        hoverAlpha += (targetAlpha - hoverAlpha) * 0.1f;
-
-        // Apply background with dynamic alpha
-        int alphaInt = (int)(hoverAlpha * 255);
-        graphics.fill(getX(), getY(), getX() + width, getY() + height, (alphaInt << 24));
+        if (isHoveredOrFocused()) {
+            graphics.fill(getX(), getY(), getX() + width, getY() + height, 0x80000000);
+        }
 
         // Render Icon
-        int iconOffset = 0;
-        if (icon != null) {
-            iconOffset = iconSize + 8;
-            int iconY = this.getY() + (this.getHeight() - iconSize) / 2;
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, externalOpacity);
+        int iconY = this.getY() + (this.getHeight() - iconSize) / 2;
+        graphics.blit(this.icon, this.getX() + 4, iconY, 0, 0, iconSize, iconSize, iconSize, iconSize);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, externalOpacity);
-
-            graphics.blit(icon, this.getX() + 4, iconY, 0, 0, iconSize, iconSize, iconSize, iconSize);
-
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.disableBlend();
-        }
-
-        // Limit width for text
-        String rawText = this.getMessage().getString();
-        int maxTextWidth = (int) ((this.getWidth() - 8 - iconOffset) / fontScale);
-        String trimmedText = font.plainSubstrByWidth(rawText, maxTextWidth);
-        int textWidth = (int) (font.width(trimmedText) * fontScale);
-        int textHeight = (int) (8 * fontScale);
-
-        int textX = switch (alignment) {
-            case LEFT -> this.getX() + 4 + iconOffset;
-            case RIGHT -> this.getX() + this.getWidth() - textWidth - 4;
-            case CENTER -> this.getX() + (this.getWidth() - textWidth) / 2;
-        };
-
-        int textY = this.getY() + (this.getHeight() - textHeight) / 2;
-
-        if (!trimmedText.equals(rawText) && trimmedText.length() > 3) {
-            trimmedText = trimmedText.substring(0, trimmedText.length() - 3) + "...";
-        }
-
-        if (message.getString().equalsIgnoreCase("MODS")) {
+        if (this.isModButton) {
             int badgeX = getX() + 55;
             int badgeY = getY() + 4;
-
-            graphics.drawString(font, String.valueOf(Constants.getModCount()), badgeX + 8, badgeY + 2, textColor);
+            graphics.drawString(font, CACHED_MOD_COUNT, badgeX + 8, badgeY + 2, textColor);
         }
 
         graphics.pose().pushPose();
-        graphics.pose().translate(textX, textY, 0);
+        graphics.pose().translate(this.cachedTextX, this.cachedTextY, 0);
         graphics.pose().scale(fontScale, fontScale, 1.0f);
-        graphics.drawString(font, trimmedText, 0, 0, textColor);
+        graphics.drawString(font, this.cachedTrimmedText, 0, 0, textColor);
         graphics.pose().popPose();
+    }
+
+    @Override
+    public void onClick(double mouseX, double mouseY) {
+        this.onClick.onPress(this);
+    }
+
+    @Override
+    protected void updateWidgetNarration(@NotNull NarrationElementOutput output) {
+        defaultButtonNarrationText(output);
     }
 
     public void setExternalOpacity(float opacity) {

@@ -23,9 +23,6 @@ dependencies {
     modImplementation(include(fabricApi.module("fabric-resource-loader-v0", project.fabric_api_version)))
 
     implementation(include("net.lenni0451:Reflect:$project.reflect_version"))
-    implementation(include("com.kohlschutter.junixsocket:junixsocket-common:$project.junixsocket_version"))
-    implementation(include("com.kohlschutter.junixsocket:junixsocket-native-common:$project.junixsocket_version"))
-    implementation(include("io.hotmoka:toml4j:$project.toml_version"))
 
     // ImageIO Implementation
     implementation(include("com.twelvemonkeys.common:common-image:$project.imageio_version"))

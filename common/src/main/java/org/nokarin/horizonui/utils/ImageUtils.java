@@ -99,13 +99,10 @@ public class ImageUtils {
                 int iw = w.get(0), ih = h.get(0);
                 NativeImage img = new NativeImage(iw, ih, true);
                 int i = 0;
+                IntBuffer intDecoded = decoded.asIntBuffer();
                 for (int y = 0; y < ih; y++) {
                     for (int x = 0; x < iw; x++) {
-                        int r = decoded.get(i++) & 0xFF;
-                        int g = decoded.get(i++) & 0xFF;
-                        int b = decoded.get(i++) & 0xFF;
-                        int a = decoded.get(i++) & 0xFF;
-                        img.setPixelRGBA(x, y, (a << 24) | (b << 16) | (g << 8) | r);
+                        img.setPixelRGBA(x, y, intDecoded.get(y * iw + x));
                     }
                 }
                 return img;
