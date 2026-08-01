@@ -1,0 +1,28 @@
+// Output: horizonui-[version_mod]-[version_state]-[mc]-[loader].jar
+
+def path = project.path
+if (path.contains(':fabric:') || path.contains(':forge:') || path.contains(':neoforge:')) {
+    def loader = path.contains(':neoforge:') ? 'neoforge'
+            : path.contains(':fabric:') ? 'fabric'
+            : 'forge'
+
+    def mod = rootProject.findProperty('mod_name') ?: 'horizonui'
+    def ver = rootProject.findProperty('version_id') ?: '0.0.0'
+    def state = rootProject.findProperty('version_label') ?: 'dev'
+    def mc = project.findProperty('minecraft_version') ?: 'unknown'
+    def outName = "${mod}-${ver}-${state}-${mc}-${loader}.jar"
+
+    base {
+        archivesName = "${mod}-${ver}-${state}-${mc}"
+    }
+
+    tasks.named('shadowJar') {
+        archiveVersion = ''
+    }
+
+    tasks.named('remapJar') {
+        archiveClassifier = loader
+        archiveVersion = ''
+        archiveFileName = outName
+    }
+}

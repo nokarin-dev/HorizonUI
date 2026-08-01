@@ -66,6 +66,7 @@ package org.nokarin.horizonui.core.commands;
 import org.nokarin.horizonui.core.Constants;
 import org.nokarin.horizonui.core.background.BackgroundBuilder;
 import org.nokarin.horizonui.core.config.Config;
+import org.nokarin.horizonui.utils.McCompat;
 
 import net.minecraft.network.chat.Style;
 import net.minecraft.ChatFormatting;
@@ -276,6 +277,6 @@ public class HorizonUICommand {
         if (isError) {
             text = text.copy().withStyle(Style.EMPTY.withColor(ChatFormatting.RED));
         }
-        context.getSource().sendSystemMessage(text);
+        McCompat.sendSourceMessage(context.getSource(), text);
     }
 }

@@ -64,6 +64,7 @@
 package org.nokarin.horizonui.core.commands;
 
 import org.nokarin.horizonui.core.config.Config;
+import org.nokarin.horizonui.utils.McCompat;
 import org.nokarin.horizonui.core.config.ConfigData.*;
 
 import net.minecraft.ChatFormatting;
@@ -817,7 +818,7 @@ public class RpcCommand {
             if (isError) {
                 text = text.copy().withStyle(Style.EMPTY.withColor(ChatFormatting.RED));
             }
-            client.player.sendSystemMessage(text);
+            McCompat.sendPlayerMessage(client.player, text);
         }
     }
 

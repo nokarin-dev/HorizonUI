@@ -1,0 +1,16 @@
+// Force Loom remapJar temp files off /tmp (avoids disk quota on tmpfs).
+def tmpPath = System.getenv('HORIZONUI_BUILD_TMP')
+if (tmpPath == null || tmpPath.isBlank()) {
+    return
+}
+def loomTmp = new File(tmpPath).canonicalFile
+loomTmp.mkdirs()
+System.setProperty('java.io.tmpdir', loomTmp.absolutePath)
+
+gradle.projectsLoaded {
+    System.setProperty('java.io.tmpdir', loomTmp.absolutePath)
+}
+
+gradle.beforeProject {
+    System.setProperty('java.io.tmpdir', loomTmp.absolutePath)
+}

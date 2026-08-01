@@ -63,6 +63,8 @@
  */
 package org.nokarin.horizonui.core.gui.button;
 
+import org.nokarin.horizonui.utils.McCompat;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -73,6 +75,7 @@ import net.minecraft.resources.ResourceLocation;
 import com.mojang.blaze3d.systems.RenderSystem;
 import org.jetbrains.annotations.NotNull;
 import org.nokarin.horizonui.core.Constants;
+import org.nokarin.horizonui.utils.GfxBlit;
 
 public class TextIconButton extends AbstractWidget {
     private static final String CACHED_MOD_COUNT = String.valueOf(Constants.getModCount());
@@ -154,12 +157,12 @@ public class TextIconButton extends AbstractWidget {
         }
 
         // Render Icon
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, externalOpacity);
+        McCompat.enableBlend();
+        McCompat.defaultBlendFunc();
+        McCompat.setShaderColor(1.0F, 1.0F, 1.0F, externalOpacity);
         int iconY = this.getY() + (this.getHeight() - iconSize) / 2;
-        graphics.blit(this.icon, this.getX() + 4, iconY, 0, 0, iconSize, iconSize, iconSize, iconSize);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        GfxBlit.blitRegion(graphics, this.icon, this.getX() + 4, iconY, iconSize, iconSize, iconSize, iconSize);
+        McCompat.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
         if (this.isModButton) {
             int badgeX = getX() + 55;
@@ -167,11 +170,11 @@ public class TextIconButton extends AbstractWidget {
             graphics.drawString(font, CACHED_MOD_COUNT, badgeX + 8, badgeY + 2, textColor);
         }
 
-        graphics.pose().pushPose();
-        graphics.pose().translate(this.cachedTextX, this.cachedTextY, 0);
-        graphics.pose().scale(fontScale, fontScale, 1.0f);
+        McCompat.posePush(graphics);
+        McCompat.poseTranslate(graphics, this.cachedTextX, this.cachedTextY, 0);
+        McCompat.poseScale(graphics, fontScale, fontScale, 1.0f);
         graphics.drawString(font, this.cachedTrimmedText, 0, 0, textColor);
-        graphics.pose().popPose();
+        McCompat.posePop(graphics);
     }
 
     @Override

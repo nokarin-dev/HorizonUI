@@ -1,8 +1,38 @@
+plugins {
+    id 'dev.architectury.loom'
+    id 'architectury-plugin'
+}
+
 architectury {
     common rootProject.enabled_platforms.split(',')
 }
 
+def mcVer = project.findProperty('minecraft_version')?.toString() ?: '1.21.1'
+if (mcVer.startsWith('1.20.')) {
+    // 1.21-only sources; 1.20.x uses full legacy overrides from sync-legacy-api-sources.sh
+    sourceSets.main.java {
+        exclude 'org/nokarin/horizonui/update/**'
+        exclude 'org/nokarin/horizonui/utils/GfxBlit.java'
+        exclude 'org/nokarin/horizonui/utils/McCompat.java'
+        exclude 'org/nokarin/horizonui/core/background/BackgroundRenderer.java'
+        exclude 'org/nokarin/horizonui/core/background/gif/**'
+        exclude 'org/nokarin/horizonui/core/config/screen/ConfigHits.java'
+        exclude 'org/nokarin/horizonui/core/config/screen/ConfigThumb.java'
+        exclude 'org/nokarin/horizonui/core/config/screen/ConfigUi.java'
+        exclude 'org/nokarin/horizonui/core/gui/widget/ImageWidget.java'
+        exclude 'org/nokarin/horizonui/impl/DiscordStatus.java'
+        exclude 'org/nokarin/horizonui/mixin/common/client/MinecraftSetScreenMixin.java'
+        exclude 'org/nokarin/horizonui/core/rpc/DiscordRpc.java'
+    }
+}
+
 dependencies {
+    minecraft "net.minecraft:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+    compileOnly 'com.github.spotbugs:spotbugs-annotations:4.9.8'
+
     modImplementation "net.fabricmc:fabric-loader:$project.fabric_loader_version"
 
     implementation "net.lenni0451:Reflect:$project.reflect_version"
@@ -17,6 +47,8 @@ dependencies {
 
     // DiscordRPC Implementation
     implementation "io.github.cdagaming:DiscordIPC:$project.discord_ipc"
+    implementation "com.kohlschutter.junixsocket:junixsocket-common:$project.junixsocket_version"
+    implementation "com.kohlschutter.junixsocket:junixsocket-native-common:$project.junixsocket_version"
 }
 
 java {

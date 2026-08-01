@@ -67,7 +67,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.renderer.GameRenderer;
 import org.joml.Matrix4f;
 import org.nokarin.horizonui.core.background.BackgroundRenderer;
 import org.nokarin.horizonui.core.gui.widget.ImageWidget;
@@ -79,6 +78,7 @@ import org.nokarin.horizonui.core.gui.button.TextIconButton;
 import org.nokarin.horizonui.core.gui.layout.*;
 import org.nokarin.horizonui.core.gui.widget.AnimatedWidget;
 import org.nokarin.horizonui.utils.ModUtils;
+import org.nokarin.horizonui.utils.McCompat;
 
 import net.minecraft.Util;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
@@ -312,12 +312,14 @@ public class TitleScreen extends Screen {
         hasInitialized = true;
 
         if (this.minecraft.level != null && !this.minecraft.getDebugOverlay().showDebugScreen()) {
-            this.minecraft.getDebugOverlay().toggleOverlay();
+            McCompat.hideDebugOverlay(this.minecraft);
         }
     }
 
     @Override
     public void renderBackground(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        BackgroundBuilder.renderAnimatedBackground(graphics, this.width, this.height, delta);
+
         float gradientSpeed = 0.1F;
 
         if (cleanMode) {
@@ -333,30 +335,11 @@ public class TitleScreen extends Screen {
         int maxAlpha = (int) (105 * eased);
 
         if (maxAlpha > 0) {
-            int colorStart = (maxAlpha << 24);
-            int colorEnd = 0x00000000;
-
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferBuilder = tesselator.begin(
-                    VertexFormat.Mode.QUADS,
-                    DefaultVertexFormat.POSITION_COLOR
-            );
-
-            Matrix4f matrix = graphics.pose().last().pose();
-
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.setShader(GameRenderer::getPositionColorShader);
-
-            bufferBuilder.addVertex(matrix, 0, 0, 0).setColor(colorStart);
-            bufferBuilder.addVertex(matrix, 0, this.height, 0).setColor(colorStart);
-            bufferBuilder.addVertex(matrix, panelW, this.height, 0).setColor(colorEnd);
-            bufferBuilder.addVertex(matrix, panelW, 0, 0).setColor(colorEnd);
-
-            MeshData meshData = bufferBuilder.buildOrThrow();
-            BufferUploader.drawWithShader(meshData);
-
-            RenderSystem.disableBlend();
+            for (int x = 0; x < panelW; x++) {
+                float alphaProgress = x / (float) panelW;
+                int alpha = (int) ((1.0F - alphaProgress) * maxAlpha);
+                graphics.fill(x, 0, x + 1, this.height, (alpha << 24));
+            }
         }
     }
 
@@ -373,9 +356,9 @@ public class TitleScreen extends Screen {
         }
 
         if (versionAlphaProgress > 0.01f) {
-            graphics.pose().pushPose();
+            McCompat.posePush(graphics);
             float scale = 0.75F;
-            graphics.pose().scale(scale, scale, 1.0F);
+            McCompat.poseScale(graphics, scale, scale, 1.0F);
 
             int baseX = (int) (10 / scale);
             int baseY = (int) ((this.height - 24) / scale);
@@ -383,14 +366,13 @@ public class TitleScreen extends Screen {
             int pillAlpha = (int) (versionAlphaProgress * 60);
             graphics.fill(baseX - 2, baseY - 2, baseX + this.cachedPillW, baseY + this.cachedPillH, (pillAlpha << 24));
 
-            int textAlpha = (int) (versionAlphaProgress * 180);
-            int dimColor = (textAlpha << 24) | 0x8888AA;
-            int accentColor = (textAlpha << 24) | 0xA0A8CC;
+            int textAlpha = (int) (versionAlphaProgress * 255);
+            int textColor = (textAlpha << 24) | 0xFFFFFF;
 
-            graphics.drawString(this.font, this.cachedMcVersionText, baseX + 2, baseY + 1, dimColor);
-            graphics.drawString(this.font, this.cachedHorizonVersionText, baseX + 2, baseY + this.cachedLineH + 2, accentColor);
+            graphics.drawString(this.font, this.cachedMcVersionText, baseX + 2, baseY + 1, textColor);
+            graphics.drawString(this.font, this.cachedHorizonVersionText, baseX + 2, baseY + this.cachedLineH + 2, textColor);
 
-            graphics.pose().popPose();
+            McCompat.posePop(graphics);
         }
 
         super.render(graphics, mouseX, mouseY, delta);

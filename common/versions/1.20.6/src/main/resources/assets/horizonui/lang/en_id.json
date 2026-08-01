@@ -1,0 +1,29 @@
+{
+  "nekoui.menu.play": "MAIN",
+  "nekoui.menu.multiplayer": "Multipemain",
+  "nekoui.menu.options": "Options",
+  "nekoui.menu.mods": "Mods",
+  "nekoui.menu.close": "Tutup Game",
+  "nekoui.menu.realms": "Realms",
+  "nekoui.menu.clean_mode": "Clean Mode",
+
+  "nekoui.config.gui.reset.all": "Reset",
+  "nekoui.config.back": "Kembali",
+  "nekoui.config.prev": "Sebelumnya",
+  "nekoui.config.next": "Selanjutnya",
+  "nekoui.config.title": "Pemilihan Background",
+  "nekoui.config.background.apply": "Menggunakan Background",
+  "nekoui.config.low.quality.mode": "Low Quality Mode: ",
+  "nekoui.config.low.quality.mode.enable": "ON",
+  "nekoui.config.low.quality.mode.disable": "OFF",
+
+  "nekoui.options.credits": "Kredit",
+
+  "nekoui.rpc.connect": "Discord RPC connected.",
+  "nekoui.rpc.loaded": "Loaded Discord RPC (Logged in as %2$s)",
+  "nekoui.rpc.error.update": "Cannot update presence, not connected to Discord.",
+  "nekoui.rpc.error.connection": "Failed to connect to Discord RPC.",
+  "nekoui.rpc.error.client": "No Discord client detected.",
+  "nekoui.rpc.error.ipc": "Discord RPC Failed to load, and has been shutdown: %1$s",
+  "nekoui.rpc.close": "Shut Down Discord RPC..."
+}

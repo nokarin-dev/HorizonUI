@@ -63,6 +63,8 @@
  */
 package org.nokarin.horizonui.mixin.common.client;
 
+import org.nokarin.horizonui.utils.McCompat;
+
 import org.nokarin.horizonui.core.background.BackgroundBuilder;
 
 import net.minecraft.client.Minecraft;
@@ -86,14 +88,14 @@ public abstract class ScreenMixin {
             return;
         }
 
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
+        McCompat.enableBlend();
+        McCompat.defaultBlendFunc();
 
         BackgroundBuilder.renderStaticBackground(graphics,
                 client.getWindow().getGuiScaledWidth(),
                 client.getWindow().getGuiScaledHeight()
         );
 
-        RenderSystem.disableBlend();
+        McCompat.disableBlend();
     }
 }

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://stonecutter.kikugie.dev/settings-schema/latest.json",
+  "vcs": "1.21.1",
+  "versions": {
+    "1.20.1": ["common", "fabric", "forge"],
+    "1.20.2": ["common", "fabric", "forge", "neoforge"],
+    "1.20.4": ["common", "fabric", "forge", "neoforge"],
+    "1.20.6": ["common", "fabric", "forge", "neoforge"],
+    "1.21.1": ["common", "fabric", "forge", "neoforge"],
+    "1.21.3": ["common", "fabric", "forge", "neoforge"],
+    "1.21.4": ["common", "fabric", "forge", "neoforge"],
+    "1.21.5": ["common", "fabric", "forge", "neoforge"],
+    "1.21.6": ["common", "fabric", "forge", "neoforge"],
+    "1.21.10": ["common", "fabric", "forge", "neoforge"],
+    "1.21.11": ["common", "fabric", "forge", "neoforge"]
+  }
+}

@@ -79,7 +79,7 @@ public class Constants {
     // Mod Information
     public static final String MOD_NAME = "HorizonUI";
     public static final String VERSION_ID = "v1.0.0";
-    public static final String VERSION_TYPE = "beta.8";
+    public static final String VERSION_TYPE = "beta.9";
     public static final String MOD_ID = "horizonui";
     public static final String APP_ID = "horizonui";
     public static final String MOD_NAMESPACE = "horizonui";
@@ -90,7 +90,7 @@ public class Constants {
     public static final String CLIENT_ID = "1274305909698461789";
 
     // Minecraft Information
-    public static final String MCVersion = SharedConstants.getCurrentVersion().getName();
+    public static final String MCVersion = McCompat.mcVersionName();
     public static final int MCBuildProtocol = StringUtils.getValidInteger("340").getSecond();
     public static String GAME_LOADER = null;
     public static boolean IS_GAME_CLOSING = false;

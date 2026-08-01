@@ -4,6 +4,7 @@ pluginManagement {
 
         maven { url = "https://maven.architectury.dev/" }
         maven { url = "https://maven.firstdark.dev/releases" }
+        maven { url = "https://maven.kikugie.dev/releases" }
 
         maven {
             name "Loaders Tweak"
@@ -16,11 +17,19 @@ pluginManagement {
 
 plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+    id 'dev.kikugie.stonecutter' version '0.7.9'
+    id 'dev.architectury.loom' version '1.17-SNAPSHOT' apply false
+    id 'architectury-plugin' version '3.5-SNAPSHOT' apply false
+    id 'com.gradleup.shadow' version '9.4.1' apply false
+    id 'com.diffplug.spotless' version '8.4.0' apply false
+    id 'com.hypherionmc.modutils.modpublisher' version '2.2.1' apply false
 }
 
-include 'common'
-include 'fabric'
-include 'neoforge'
-include 'forge'
+stonecutter.create(rootProject, file('stonecutter-settings.json5'))
+
+// Loom remapJar copies JARs via java.io.tmpdir; keep temp files on the project disk.
+def loomTmp = new File(settingsDir, "build/tmp")
+loomTmp.mkdirs()
+System.setProperty("java.io.tmpdir", loomTmp.absolutePath)
 
 rootProject.name = 'horizonui'

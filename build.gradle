@@ -9,13 +9,17 @@ plugins {
 }
 
 architectury {
-    minecraft = project.minecraft_version
+    minecraft = project.findProperty('minecraft_version') ?: '1.21.1'
 }
 
 allprojects {
     apply plugin: "java"
     apply plugin: "signing"
     apply plugin: "com.diffplug.spotless"
+
+    def loomTmpDir = rootProject.layout.buildDirectory.dir("tmp").get().asFile
+    loomTmpDir.mkdirs()
+    System.setProperty("java.io.tmpdir", loomTmpDir.absolutePath)
 
     group = rootProject.maven_group
     version = project.version_id
@@ -69,7 +73,7 @@ subprojects {
     apply plugin: 'architectury-plugin'
     apply plugin: 'maven-publish'
 
-    if (project.name != "common") {
+    if (project.name != "common" && !project.path.startsWith(':common:')) {
         apply plugin: "com.hypherionmc.modutils.modpublisher"
     }
 
@@ -78,7 +82,7 @@ subprojects {
     }
 
     base {
-        archivesName = "$project.mod_name-$project.version-${project.version_label}"
+        archivesName = "$project.mod_name-$project.version_id-$project.version_label"
     }
 
     repositories {
@@ -111,41 +115,6 @@ subprojects {
         mappings loom.officialMojangMappings()
     }
 
-    ext {
-        currentChangelog = {
-            def updateJsonFile = rootProject.file("versions/update.json")
-            def updateJson = new JsonSlurper().parse(updateJsonFile)
-
-            def rawMcVersion = project.minecraft_version.toString()
-            def exactMcVersion = rawMcVersion.replaceAll(/[-+].*$/, '').trim()
-            def majorMcVersion = exactMcVersion.replaceAll(/\.\d+$/, '')
-
-            def versionId = project.version_id.toString()
-            def versionLabel = project.hasProperty('version_label') ?
-                    project.version_label.toString() : ''
-
-            def rawVersion = versionLabel.isEmpty() ?
-                    versionId :
-                    "${versionId}-${versionLabel}"
-
-            def fullVersionKey = "v${rawVersion}"
-            def prereleaseKey = rawVersion.replaceAll(/-(alpha|beta|rc)\.\d+$/, '-$1')
-            def baseVersionKey = rawVersion.replaceAll(/[-+].*$/, '')
-
-            def versionMap = updateJson[exactMcVersion] ?: updateJson[majorMcVersion]
-
-            if (!versionMap) {
-                return "No changelog available."
-            }
-
-            def changelog = versionMap[fullVersionKey]
-                    ?: versionMap["v${prereleaseKey}"]
-                    ?: versionMap["v${baseVersionKey}"]
-
-            return changelog ?: "No changelog available."
-        }.call()
-    }
-
     tasks.register('signJar', Exec) {
         dependsOn jar
 
@@ -164,14 +133,31 @@ subprojects {
     java {
         withSourcesJar()
 
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        def mc = project.findProperty('minecraft_version')?.toString() ?: '1.21.1'
+        def javaRelease = 21
+        if (mc.startsWith('1.20.')) {
+            def patch = mc.contains('.') ? mc.tokenize('.').get(2) : '0'
+            if (patch.isInteger() && patch.toInteger() < 5) {
+                javaRelease = 17
+            }
+        }
+
+        sourceCompatibility = JavaVersion.toVersion(javaRelease)
+        targetCompatibility = JavaVersion.toVersion(javaRelease)
     }
 
     tasks.withType(JavaCompile).configureEach {
-        it.options.encoding = "UTF-8"
+        it.options.encoding = 'UTF-8'
 
-        it.options.release = 21
+        def mc = project.findProperty('minecraft_version')?.toString() ?: '1.21.1'
+        def javaRelease = 21
+        if (mc.startsWith('1.20.')) {
+            def patch = mc.contains('.') ? mc.tokenize('.').get(2) : '0'
+            if (patch.isInteger() && patch.toInteger() < 5) {
+                javaRelease = 17
+            }
+        }
+        it.options.release = javaRelease
     }
 
     publishing {

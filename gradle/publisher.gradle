@@ -1,0 +1,101 @@
+/**
+ * Shared modpublisher configuration for Stonecutter version nodes.
+ *
+ * Usage in platform build.gradle:
+ *   apply from: rootProject.file('gradle/publisher.gradle')
+ *   configureHorizonPublisher(
+ *       loaderId: 'fabric',
+ *       displayLoader: 'Fabric/Quilt',
+ *       loaders: ['fabric', 'quilt'],
+ *       githubCreate: true,
+ *   )
+ */
+
+/** GitHub release title from gradle.properties version_id + version_label. */
+ext.githubReleaseTitle = { String versionId, String versionLabel ->
+    def mcRange = '1.20.x – 1.21.x'
+    def label = (versionLabel ?: '').trim()
+    if (!label || label.equalsIgnoreCase('stable') || label.equalsIgnoreCase('release')
+            || label.equalsIgnoreCase('ga') || label.equalsIgnoreCase('final')) {
+        return "HorizonUI v${versionId} (${mcRange})"
+    }
+    return "HorizonUI v${versionId}-${label} (${mcRange})"
+}
+
+/** GitHub tag (v1.0.0-beta.9, v1.0.0-rc.1, v1.0.0 for stable). */
+ext.githubReleaseTag = { String versionId, String versionLabel ->
+    def label = (versionLabel ?: '').trim()
+    if (!label || label.equalsIgnoreCase('stable') || label.equalsIgnoreCase('release')
+            || label.equalsIgnoreCase('ga') || label.equalsIgnoreCase('final')) {
+        return "v${versionId}"
+    }
+    return "v${versionId}-${label}"
+}
+
+ext.configureHorizonPublisher = { Map cfg ->
+    def supportedVersions = project.minecraft_supported_version
+            .split(',')
+            .collect { it.trim() }
+            .toSet()
+            .toList()
+            .sort()
+
+    def versionRange = supportedVersions.size() == 1
+            ? supportedVersions[0]
+            : "${supportedVersions.first()}–${supportedVersions.last()}"
+
+    def rawVersionLabel = project.version_label.toString()
+    def normalizedVersionType = rawVersionLabel.contains('.')
+            ? rawVersionLabel.split('\\.')[0]
+            : rawVersionLabel
+
+    def loaderId = cfg.loaderId
+    def displayLoader = cfg.displayLoader ?: loaderId
+    def mc = project.minecraft_version
+    def publishVersion = "v${project.version_id}-${project.version_label}-${mc}-${loaderId}"
+    def releaseTag = githubReleaseTag(project.version_id.toString(), rawVersionLabel)
+    def githubTitle = githubReleaseTitle(project.version_id.toString(), rawVersionLabel)
+
+    publisher {
+        setDebug(project.hasProperty('publishDebug') && project.publishDebug == 'true')
+
+        apiKeys {
+            modrinth project.hasProperty('MODRINTH_TOKEN') ? project.property('MODRINTH_TOKEN') : System.getenv('MODRINTH_TOKEN')
+            curseforge project.hasProperty('CURSE_API_KEY') ? project.property('CURSE_API_KEY') : System.getenv('CURSE_API_KEY')
+            github project.hasProperty('GITHUB_TOKEN') ? project.property('GITHUB_TOKEN') : System.getenv('GITHUB_TOKEN')
+        }
+
+        setCurseID project.curseforge_id
+        setModrinthID project.modrinth_id
+
+        setDisplayName "HorizonUI v${project.version_id} (${displayLoader} ${mc})"
+        setVersion publishVersion
+        setVersionType normalizedVersionType
+        setGameVersions supportedVersions
+
+        setLoaders(cfg.loaders as String[])
+        setCurseEnvironment('client')
+        setJavaVersions('Java 17', 'Java 21')
+
+        setArtifact(tasks.remapJar)
+        setChangelog changelogFor(project)
+
+        github {
+            repo 'https://github.com/nokarin-dev/HorizonUI'
+            tag releaseTag
+            createTag cfg.githubCreate ?: false
+            createRelease cfg.githubCreate ?: false
+            updateRelease true
+            displayName githubTitle
+        }
+
+        if (cfg.fabricDeps) {
+            modrinthDepends {
+                required 'fabric-api', 'modmenu'
+            }
+            curseDepends {
+                required 'fabric-api', 'modmenu'
+            }
+        }
+    }
+}

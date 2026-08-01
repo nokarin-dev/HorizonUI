@@ -92,6 +92,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
 import com.google.gson.JsonObject;
+import org.nokarin.horizonui.utils.McCompat;
 import org.nokarin.horizonui.utils.TimeUtils;
 
 public class DiscordRpc {
@@ -224,9 +225,9 @@ public class DiscordRpc {
         }
 
         if (Config.getInstance().getDiscordDisplayOptions().showHead && mc.player != null) {
-            String uuid = mc.getGameProfile().getId().toString();
+            String uuid = McCompat.gameProfileId(mc.getGameProfile()).toString();
             String headUrl = "https://api.mineatar.io/head/" + uuid + "?scale=3";
-            builder.setSmallImage("", sanitize(mc.getGameProfile().getName(), 128), headUrl);
+            builder.setSmallImage("", sanitize(McCompat.gameProfileName(mc.getGameProfile()), 128), headUrl);
         } else {
             builder.setSmallImage(
                     sanitize(smallImageKey, 256),

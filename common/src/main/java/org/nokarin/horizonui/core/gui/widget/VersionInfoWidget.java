@@ -63,6 +63,8 @@
  */
 package org.nokarin.horizonui.core.gui.widget;
 
+import org.nokarin.horizonui.utils.McCompat;
+
 import org.nokarin.horizonui.core.Constants;
 
 import net.minecraft.client.Minecraft;
@@ -75,6 +77,7 @@ import net.minecraft.resources.ResourceLocation;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import org.jetbrains.annotations.NotNull;
+import org.nokarin.horizonui.utils.GfxBlit;
 
 public class VersionInfoWidget extends AbstractWidget {
     private final ResourceLocation texture;
@@ -95,19 +98,20 @@ public class VersionInfoWidget extends AbstractWidget {
         int textColor = (alpha << 24) | (baseColor & 0xFFFFFF);
 
         // Draw texture
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, externalOpacity);
+        McCompat.enableBlend();
+        McCompat.defaultBlendFunc();
+        McCompat.setShaderColor(1.0F, 1.0F, 1.0F, externalOpacity);
 
-        graphics.blit(texture, this.getX(), this.getY(), 0, 0, this.getWidth(), this.getHeight(), this.getWidth(), this.getHeight());
+        GfxBlit.blitRegion(graphics, texture, this.getX(), this.getY(),
+                this.getWidth(), this.getHeight(), this.getWidth(), this.getHeight());
 
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.disableBlend();
+        McCompat.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        McCompat.disableBlend();
 
         // Draw text on top (centered)
-        graphics.pose().pushPose();
-        graphics.pose().translate(this.getX(), this.getY(), 0);
-        graphics.pose().scale(scale, scale, 1.0f);
+        McCompat.posePush(graphics);
+        McCompat.poseTranslate(graphics, this.getX(), this.getY(), 0);
+        McCompat.poseScale(graphics, scale, scale, 1.0f);
 
         String title = "HorizonUI: Java Edition";
         String version = "HorizonUI " + Constants.VERSION_ID;
@@ -120,7 +124,7 @@ public class VersionInfoWidget extends AbstractWidget {
 
         graphics.drawString(mc.font, title, titleX - 8, titleY + 2, textColor);
         graphics.drawString(mc.font, version, versionX - 29, versionY + 16, textColor);
-        graphics.pose().popPose();
+        McCompat.posePop(graphics);
     }
 
     @Override

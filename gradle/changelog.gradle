@@ -1,0 +1,26 @@
+import groovy.json.JsonSlurper
+
+ext.changelogFor = { proj ->
+    def updateJsonFile = rootProject.file("versions/update.json")
+    def updateJson = new JsonSlurper().parse(updateJsonFile)
+
+    def rawMcVersion = proj.minecraft_version.toString()
+    def exactMcVersion = rawMcVersion.replaceAll(/[-+].*$/, '').trim()
+    def majorMcVersion = exactMcVersion.replaceAll(/\.\d+$/, '')
+
+    def versionId = proj.version_id.toString()
+    def versionLabel = proj.hasProperty('version_label') ? proj.version_label.toString() : ''
+    def rawVersion = versionLabel.isEmpty() ? versionId : "${versionId}-${versionLabel}"
+
+    def fullVersionKey = "v${rawVersion}"
+    def prereleaseKey = rawVersion.replaceAll(/-(alpha|beta|rc)\.\d+$/, '-$1')
+    def baseVersionKey = rawVersion.replaceAll(/[-+].*$/, '')
+
+    def versionMap = updateJson[exactMcVersion] ?: updateJson[majorMcVersion]
+    if (!versionMap) return "No changelog available."
+
+    def changelog = versionMap[fullVersionKey]
+            ?: versionMap["v${prereleaseKey}"]
+            ?: versionMap["v${baseVersionKey}"]
+    return changelog ?: "No changelog available."
+}

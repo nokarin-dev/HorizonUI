@@ -63,6 +63,8 @@
  */
 package org.nokarin.horizonui.core.gui.widget;
 
+import org.nokarin.horizonui.utils.McCompat;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -72,6 +74,7 @@ import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
+import org.nokarin.horizonui.utils.GfxBlit;
 
 import java.util.List;
 
@@ -102,18 +105,19 @@ public class ImageWidget extends AbstractWidget {
     @Override
     protected void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         if(this.visible) {
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, externalOpacity);
+            McCompat.enableBlend();
+            McCompat.defaultBlendFunc();
+            McCompat.setShaderColor(1.0F, 1.0F, 1.0F, externalOpacity);
 
-            graphics.blit(this.texture, this.getX(), this.getY(), 0, 0, this.width, this.height, this.iconWidth, this.iconHeight);
+            GfxBlit.blitRegion(graphics, this.texture, this.getX(), this.getY(),
+                    this.width, this.height, this.iconWidth, this.iconHeight);
 
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.disableBlend();
+            McCompat.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            McCompat.disableBlend();
 
             // Show tooltip on hover
             if (this.isHoveredOrFocused() && tooltip != null && !tooltip.isEmpty()) {
-                graphics.renderComponentTooltip(Minecraft.getInstance().font, tooltip, mouseX, mouseY);
+                McCompat.renderTooltip(graphics, Minecraft.getInstance().font, tooltip, mouseX, mouseY);
             }
         }
     }

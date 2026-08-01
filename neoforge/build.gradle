@@ -1,5 +1,17 @@
 plugins {
+    id 'dev.architectury.loom'
+    id 'architectury-plugin'
     id 'com.gradleup.shadow'
+    id 'com.hypherionmc.modutils.modpublisher'
+}
+
+apply from: rootProject.file('gradle/changelog.gradle')
+apply from: rootProject.file('gradle/jar-naming.gradle')
+apply from: rootProject.file('gradle/publisher.gradle')
+
+repositories {
+    maven { name = 'NeoForged'; url = 'https://maven.neoforged.net/releases' }
+    maven { name = 'Forge'; url = 'https://maven.minecraftforge.net' }
 }
 
 configurations {
@@ -26,6 +38,9 @@ configurations {
 }
 
 dependencies {
+    minecraft "net.minecraft:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+
     neoForge "net.neoforged:neoforge:$project.neoforge_version"
 
     forgeRuntimeLibrary(implementation(include("net.lenni0451:Reflect:$project.reflect_version")))
@@ -40,9 +55,11 @@ dependencies {
 
     // DiscordRPC Implementation
     forgeRuntimeLibrary(implementation(include("io.github.cdagaming:DiscordIPC:$project.discord_ipc")))
+    forgeRuntimeLibrary(implementation(include("com.kohlschutter.junixsocket:junixsocket-common:$project.junixsocket_version")))
+    forgeRuntimeLibrary(implementation(include("com.kohlschutter.junixsocket:junixsocket-native-common:$project.junixsocket_version")))
 
-    common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
-    shadowCommon(project(path: ':common', configuration: 'transformProductionNeoForge')) { transitive = false }
+    common(project(path: ":common:${project.name}", configuration: 'namedElements')) { transitive = false }
+    shadowCommon(project(path: ":common:${project.name}", configuration: 'transformProductionNeoForge')) { transitive = false }
 }
 
 def replaceProperties = [
@@ -68,14 +85,11 @@ shadowJar {
     exclude "fabric.mod.json"
     configurations = [project.configurations.shadowCommon]
     archiveClassifier = 'dev-shadow'
-    archiveVersion = ""
 }
 
 remapJar {
     inputFile.set shadowJar.archiveFile
     dependsOn shadowJar
-    archiveClassifier = "neoforge"
-    archiveVersion = ""
     from rootProject.file("LICENSE")
 }
 
@@ -86,56 +100,23 @@ def supportedVersions = project.minecraft_supported_version
         .toList()
         .sort()
 
-def versionRange = supportedVersions.size() == 1 ?
-        supportedVersions[0] :
-        "${supportedVersions.first()}–${supportedVersions.last()}"
-
-def rawVersionLabel = project.version_label.toString()
-
-def normalizedVersionType = rawVersionLabel.contains(".")
-        ? rawVersionLabel.split("\\.")[0]
-        : rawVersionLabel
+def versionRange = supportedVersions.size() == 1
+        ? supportedVersions[0]
+        : "${supportedVersions.first()}–${supportedVersions.last()}"
 
 jar {
     manifest {
         attributes(
-                "Enviroment"            : 'CLIENT',
-                "Main-Class"            : 'org.nokarin.horizonui.HorizonUI',
-                'Loader'                : 'NeoForged',
-                'MC-Compatible'         : versionRange,
+                'Enviroment'    : 'CLIENT',
+                'Main-Class'    : 'org.nokarin.horizonui.HorizonUI',
+                'Loader'        : 'NeoForged',
+                'MC-Compatible' : versionRange,
         )
     }
 }
 
-publisher {
-    setDebug(false)
-
-    List<String> mcVersions = project.minecraft_supported_version.split(",")
-
-    apiKeys {
-        modrinth project.hasProperty("MODRINTH_TOKEN") ? project.property("MODRINTH_TOKEN") : System.getenv("MODRINTH_TOKEN")
-        curseforge project.hasProperty("CURSE_API_KEY") ? project.property("CURSE_API_KEY") : System.getenv("CURSE_API_KEY")
-        github project.hasProperty("GITHUB_TOKEN") ? project.property("GITHUB_TOKEN") : System.getenv("GITHUB_TOKEN")
-    }
-
-    setCurseID project.curseforge_id
-    setModrinthID project.modrinth_id
-
-    setDisplayName "HorizonUI v${project.version_id} (NeoForge ${versionRange})"
-    setVersion "v$project.version_id-$project.version_label-neoforge"
-    setVersionType normalizedVersionType
-    setGameVersions mcVersions
-
-    setLoaders("neoforge")
-    setCurseEnvironment("client")
-    setJavaVersions("Java 17", "Java 21")
-
-    github {
-        repo "https://github.com/nokarin-dev/HorizonUI"
-        tag "v$project.version_id-$project.version_label"
-        updateRelease true
-    }
-
-    setArtifact(tasks.remapJar)
-    setChangelog currentChangelog
-}
+configureHorizonPublisher(
+        loaderId: 'neoforge',
+        displayLoader: 'NeoForge',
+        loaders: ['neoforge'],
+)

@@ -100,8 +100,12 @@ public class BackgroundBuilder extends TitleScreen {
 		BackgroundRenderer.renderBackground(graphics, width, height, delta);
 	}
 
+	public static void renderFrozenBackground(@NotNull GuiGraphics graphics, int width, int height) {
+		BackgroundRenderer.renderFrozenFrame(graphics, width, height);
+	}
+
 	public static void renderStaticBackground(@NotNull GuiGraphics graphics, int width, int height) {
-		BackgroundRenderer.renderBackground(graphics, width, height, 0f);
+		BackgroundRenderer.renderFrozenFrame(graphics, width, height);
 	}
 
 	public static void shutdown() {

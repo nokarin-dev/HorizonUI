@@ -63,6 +63,9 @@
  */
 package org.nokarin.horizonui.core.gui.screens;
 
+import org.nokarin.horizonui.utils.McCompat;
+
+import org.nokarin.horizonui.core.background.BackgroundBuilder;
 import org.nokarin.horizonui.core.config.Config;
 import org.nokarin.horizonui.core.gui.button.TextButton;
 import org.nokarin.horizonui.core.gui.layout.FlexLayout;
@@ -89,21 +92,19 @@ public class AgreementPopupScreen extends Screen {
     private float fadeProgress = 0.0f;
     private final Minecraft client = Minecraft.getInstance();
 
-    // Agreement card dimensions
-    private static final int CARD_WIDTH = 500;
-    private static final int CARD_HEIGHT = 340;
-    private static final int CARD_PADDING = 20;
-    private static final int CORNER_RADIUS = 8;
+    private static final int CARD_WIDTH = 480;
+    private static final int CARD_HEIGHT = 320;
+    private static final int CARD_PADDING = 24;
 
-    // Colors
-    private static final int CARD_BG_COLOR = 0xE0202020;
-    private static final int CARD_BORDER_COLOR = 0xFF404040;
-    private static final int TITLE_COLOR = 0xFFFFFFFF;
-    private static final int SUBTITLE_COLOR = 0xFFCCCCCC;
-    private static final int TEXT_COLOR = 0xFFAAAAAA;
-    private static final int LINK_COLOR = 0xFF55AAFF;
-    private static final int LINK_HOVER_COLOR = 0xFF7799FF;
-    private static final int DIVIDER_COLOR = 0xFF303030;
+    // Colors — match ConfigScreen palette
+    private static final int CARD_BG_COLOR = 0xF0141416;
+    private static final int CARD_BORDER_COLOR = 0xFF2A2A2E;
+    private static final int TITLE_COLOR = 0xFFDDDDFF;
+    private static final int SUBTITLE_COLOR = 0xFF888899;
+    private static final int TEXT_COLOR = 0xFF777788;
+    private static final int LINK_COLOR = 0xFF7B9FFF;
+    private static final int LINK_HOVER_COLOR = 0xFFAEBEFF;
+    private static final int DIVIDER_COLOR = 0xFF2A2A2E;
 
     private String hoveredLink = null;
 
@@ -170,32 +171,16 @@ public class AgreementPopupScreen extends Screen {
 
     @Override
     public void renderBackground(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        // Render parent screen
-        if (parent != null) {
-            parent.render(graphics, -1, -1, partialTicks);
-        }
+        BackgroundBuilder.renderAnimatedBackground(graphics, width, height, partialTicks);
 
-        if (client.gameRenderer.currentEffect() != null) {
-            try {
-                client.gameRenderer.processBlurEffect(1f);
-            } catch (Exception e) {
-                // ignore
-            }
-        }
+        McCompat.enableBlend();
+        McCompat.defaultBlendFunc();
 
-        // Dark overlay with fade-in animation
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
+        fadeProgress = Math.min(fadeProgress + 0.06f, 1.0f);
+        int overlayAlpha = (int) (fadeProgress * 160);
+        graphics.fill(0, 0, width, height, (overlayAlpha << 24));
 
-        float targetFade = 1.0f;
-        fadeProgress = Math.min(fadeProgress + 0.05f, targetFade);
-        int overlayAlpha = (int)(fadeProgress * 180);
-        graphics.fillGradient(0, 0, width, height,
-                (overlayAlpha << 24),
-                (overlayAlpha << 24)
-        );
-
-        RenderSystem.disableBlend();
+        McCompat.disableBlend();
     }
 
     @Override
@@ -205,13 +190,8 @@ public class AgreementPopupScreen extends Screen {
         int cardX = (this.width - CARD_WIDTH) / 2;
         int cardY = (this.height - CARD_HEIGHT) / 2;
 
-        // Draw card shadow
-        graphics.fill(cardX + 4, cardY + 4, cardX + CARD_WIDTH + 4, cardY + CARD_HEIGHT + 4, 0x80000000);
-
-        // Draw card background
+        // Card
         graphics.fill(cardX, cardY, cardX + CARD_WIDTH, cardY + CARD_HEIGHT, CARD_BG_COLOR);
-
-        // Draw card border
         drawBorder(graphics, cardX, cardY);
 
         // Header section
@@ -268,10 +248,10 @@ public class AgreementPopupScreen extends Screen {
 
         graphics.drawCenteredString(this.font,
                 "By clicking 'I Agree', you accept full responsibility for usage.",
-                this.width / 2, currentY, 0xFF888888);
+                this.width / 2, currentY, 0xFF666677);
         graphics.drawCenteredString(this.font,
                 "This mod is provided 'AS IS' without warranty.",
-                this.width / 2, currentY + 12, 0xFF888888);
+                this.width / 2, currentY + 12, 0xFF555566);
 
         super.render(graphics, mouseX, mouseY, delta);
     }
@@ -280,7 +260,7 @@ public class AgreementPopupScreen extends Screen {
         List<TermLine> lines = new ArrayList<>();
 
         lines.add(new TermLine("This mod is for non-commercial, personal use only.", TEXT_COLOR, 14));
-        lines.add(new TermLine("You may NOT redistribute, modify, or monetized it.", TEXT_COLOR, 12));
+        lines.add(new TermLine("You may NOT redistribute, modify, or monetize it.", TEXT_COLOR, 12));
         lines.add(new TermLine("", TEXT_COLOR, 8));
         lines.add(new TermLine("Full license terms available at:", TEXT_COLOR, 12));
         lines.add(new TermLine("github.com/nokarin-dev/horizonui", LINK_COLOR, 12, true,
@@ -312,14 +292,14 @@ public class AgreementPopupScreen extends Screen {
     }
 
     private void drawCenteredScaledString(GuiGraphics graphics, int x, int y) {
-        graphics.pose().pushPose();
-        graphics.pose().translate(x, y, 0);
-        graphics.pose().scale((float) 1.5, (float) 1.5, 1.0f);
+        McCompat.posePush(graphics);
+        McCompat.poseTranslate(graphics, x, y, 0);
+        McCompat.poseScale(graphics, (float) 1.5, (float) 1.5, 1.0f);
 
         int textWidth = this.font.width("Welcome to HorizonUI");
         graphics.drawString(this.font, "Welcome to HorizonUI", -textWidth / 2, 0, AgreementPopupScreen.TITLE_COLOR);
 
-        graphics.pose().popPose();
+        McCompat.posePop(graphics);
     }
 
     private void drawBorder(GuiGraphics graphics, int x, int y) {
@@ -372,10 +352,5 @@ public class AgreementPopupScreen extends Screen {
     @Override
     public void removed() {
         super.removed();
-        // Clear blur effect when leaving screen
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.gameRenderer.currentEffect() != null) {
-            minecraft.gameRenderer.shutdownEffect();
-        }
     }
 }

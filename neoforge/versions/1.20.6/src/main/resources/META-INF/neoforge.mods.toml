@@ -1,0 +1,33 @@
+modLoader = "javafml"
+loaderVersion = "${fml_version_range}"
+issueTrackerURL = "https://github.strivo.xyz/nekoui-download/issues"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${version}"
+displayName = "${mod_name}"
+displayURL = "https://modrinth.com/mod/nekoui"
+authors = "nokarin"
+description = '''
+HorizonUI: Java Edition brings a customized user interface (CUI), and Customizable background to Minecraft: Java Edition.
+'''
+logoFile = "${mod_id}.png"
+credits = "All Contributor Of Han's Projects"
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "${loader_version_range}"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+required = true
+versionRange = "${game_version_range}"
+ordering = "NONE"
+side = "CLIENT"
+
+[[mixins]]
+config = "horizonui.mixins.json"

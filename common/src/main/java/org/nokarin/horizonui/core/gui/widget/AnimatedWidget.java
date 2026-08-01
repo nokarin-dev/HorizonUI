@@ -66,6 +66,7 @@ package org.nokarin.horizonui.core.gui.widget;
 import org.nokarin.horizonui.core.gui.button.ImageButton;
 import org.nokarin.horizonui.core.gui.button.TextButton;
 import org.nokarin.horizonui.core.gui.button.TextIconButton;
+import org.nokarin.horizonui.utils.McCompat;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -157,10 +158,10 @@ public class AnimatedWidget extends AbstractWidget {
         boolean hasOffset = Math.abs(offsetX) > OFFSET_THRESHOLD || Math.abs(offsetY) > OFFSET_THRESHOLD;
 
         if (hasOffset) {
-            graphics.pose().pushPose();
-            graphics.pose().translate(offsetX, offsetY, 0);
+            McCompat.posePush(graphics);
+            McCompat.poseTranslate(graphics, offsetX, offsetY, 0);
             inner.render(graphics, mouseX, mouseY, delta);
-            graphics.pose().popPose();
+            McCompat.posePop(graphics);
         } else {
             // Direct rendering without transformation overhead
             inner.render(graphics, mouseX, mouseY, delta);
@@ -272,7 +273,7 @@ public class AnimatedWidget extends AbstractWidget {
         double adjustedX = mouseX - offsetX;
         double adjustedY = mouseY - offsetY;
 
-        return inner.mouseClicked(adjustedX, adjustedY, button);
+        return McCompat.widgetMouseClicked(inner, adjustedX, adjustedY, button);
     }
 
     @Override

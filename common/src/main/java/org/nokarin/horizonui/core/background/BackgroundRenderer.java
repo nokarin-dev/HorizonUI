@@ -2,71 +2,15 @@
  * All Rights Reserved
  * <p>
  * Copyright © 2026 by nokarin. All Rights Reserved.
- * <p>
- * Note: This license is based on common principles of “All Rights Reserved” and designed to be clear and understandable for community modding use. While not written by a legal professional, it outlines specific usage terms intended to protect the integrity of the HorizonUI project.
- * <p>
- * TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
- * <p>
- * 1. Definitions:
- *    - "Author" refers to nokarin.
- *    - "Project" refers to the HorizonUI project, including all associated source code, assets, and documentation.
- *    - "You" or "Your" refers to any individual or entity using the Project under this License.
- *    - "Background Assets" refers to visual background files (static or animated) supported by the Project via external resource packs.
- * <p>
- * 2. Grant of License:
- *    You are granted a personal, non-exclusive, non-transferable, and revocable license to use the Project strictly for **non-commercial** and **personal** purposes only, subject to the terms of this License.
- * <p>
- * 3. Restrictions:
- *    You May NOT:
- *    a. Sell, license, rent, or otherwise commercialize the Project or any modifications of it;
- *    b. Modify, decompile, reverse engineer, adapt, or create derivative works based on the Project (excluding Background Assets);
- *    c. Remove or alter any copyright notices;
- *    d. Redistribute the Project in any form except through official links as stated in Section 13;
- *    e. Use monetized links (e.g., ad shorteners, paid mirrors) to distribute the Project;
- *    f. Use the Project in any way that is unlawful, misleading, or harmful to the community or the Author.
- * <p>
- * 4. Non-Commercial Use:
- *    The Project is intended for free, non-commercial use. Monetization (such as ads, subscriptions, or paid access) that relies directly on the Project is not allowed unless explicitly permitted in writing.
- * <p>
- * 5. No Affiliation Disclaimer:
- *    HorizonUI is an independent project and is not affiliated with, endorsed by, or associated with any third-party company, game, or brand. Any external background assets used or created by users remain their own responsibility.
- * <p>
- * 6. Ownership:
- *    All rights, title, and interest in the Project remain with the Author. This License grants usage rights only—it does not transfer ownership of the Project or any part thereof.
- * <p>
- * 7. Termination:
- *    This License remains valid only while You comply with its terms. If You violate any part of it (such as by redistributing or modifying the Project without permission), Your license will be considered **revoked immediately**. You must cease all use and delete all copies of the Project. Continued use or distribution after termination may result in takedown requests or legal action via platforms or applicable law. The Author may take appropriate action to enforce this.
- * <p>
- * 8. Disclaimer of Warranties:
- *    The Project is provided "AS IS" without warranty of any kind. The Author makes no guarantees of performance, stability, or fitness for any purpose.
- * <p>
- * 9. Limitation of Liability:
- *    The Author shall not be held liable for any damages (including data loss, system failure, or other consequences) resulting from the use of the Project.
- * <p>
- * 10. Governing Law:
- *    This Agreement is governed by the applicable laws of the Author's country (Indonesia) or the user’s local jurisdiction where appropriate.
- *    Legal disputes may be addressed through the terms of service of the hosting platform (e.g., Modrinth, CurseForge).
- * <p>
- * 11. Entire Agreement:
- *    This document constitutes the entire License agreement between You and the Author regarding the use of the Project.
- * <p>
- * 12. Changes to this Agreement:
- *    The Author reserves the right to update this License. Material changes will be announced at least 30 days in advance on official channels.
- * <p>
- * 13. Attribution and Sharing Guidelines:
- *    a. You may show the Project in videos, livestreams, or screenshots, as long as the Project is not the main monetized content.
- *    b. You may share the Project only by linking to the official pages (GitHub, Modrinth, CurseForge, etc.).
- *    c. Re-uploading the mod is prohibited unless authorized.
- *    d. Clear attribution to the Author ("nokarin") is required in any redistributable or public-facing content involving the Project.
- * <p>
- * By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
  */
 package org.nokarin.horizonui.core.background;
 
+import org.nokarin.horizonui.utils.McCompat;
+
 import org.nokarin.horizonui.core.Constants;
-import org.nokarin.horizonui.core.background.cache.BackgroundCache;
 import org.nokarin.horizonui.core.background.gif.GifDecoder;
 import org.nokarin.horizonui.core.config.Config;
+import org.nokarin.horizonui.utils.GfxBlit;
 import org.nokarin.horizonui.utils.ImageUtils;
 
 import net.minecraft.server.packs.PackResources;
@@ -96,40 +40,54 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.ArrayBlockingQueue;
-import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class BackgroundRenderer {
     public record FrameSlot(NativeImage image, int delayMs) {}
-    private static final ResourceLocation STREAM_KEY =
-            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "bg_stream");
-    private static final int RING_CAPACITY = 4;
-    private static final BlockingQueue<FrameSlot> ringBuffer = new ArrayBlockingQueue<>(RING_CAPACITY);
-    private static DynamicTexture streamTexture;
-    private static int texWidth  = -1;
-    private static int texHeight = -1;
+
+    private static final ResourceLocation STATIC_KEY =
+            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "bg_static");
+
+    private static DynamicTexture staticTexture;
+    private static ResourceLocation staticSource;
+    private static int staticTexW = -1;
+    private static int staticTexH = -1;
+
+    private static ResourceLocation[] gpuFrameKeys;
+    private static int[] gpuFrameWidths;
+    private static int[] gpuFrameHeights;
+
     private static long frameClock = 0;
-    private static int  currentDelayMs = 0;
+    private static int playbackIndex = 0;
+    private static int frozenIndex = 0;
+    private static int cachedBackgroundFps = -1;
     private static String activeName = "default";
     private static volatile boolean isStatic  = false;
     private static volatile boolean decoding  = false;
-    private static volatile ResourceLocation[] pngFrames;
-    private static final AtomicInteger sessionGen   = new AtomicInteger(0);
-    private static volatile Thread      producerThread;
+    private static volatile boolean animationPaused = false;
+    private static ResourceLocation[] pngFrames;
+    private static int[] frameDelays;
+    private static final AtomicInteger sessionGen = new AtomicInteger(0);
+    private static volatile Thread loaderThread;
     private static final Map<String, ResourceLocation> THUMBNAIL_CACHE = new HashMap<>();
     private static final Map<String, String>           CREATOR_CACHE   = new HashMap<>();
     private static final Map<String, Boolean>          GIF_TYPE_CACHE  = new HashMap<>();
+    private static String[] cachedBackgroundList;
+    private static int cachedBackgroundListGen = -1;
 
     // Public API
     static void selectBackground(String name) {
         final int session = sessionGen.incrementAndGet();
 
-        killProducer();
-        drainRingBuffer();
-        releaseTexture();
+        cancelLoader();
+        releaseGpuFrames();
+        releaseStaticTexture();
+        cachedBackgroundFps = -1;
 
         activeName = (name == null || name.isEmpty()) ? "default" : name.toLowerCase();
+        playbackIndex = 0;
+        frozenIndex = 0;
+        frameClock = 0;
 
         if (activeName.equals("default")) {
             isStatic  = true;
@@ -150,7 +108,7 @@ public class BackgroundRenderer {
         if (gifLoc.isPresent()) {
             isStatic = false;
             decoding = true;
-            spawnGifProducer(gifLoc.get(), rm, session);
+            spawnLoader(s -> loadGif(gifLoc.get(), rm, s), session);
             return;
         }
 
@@ -167,7 +125,7 @@ public class BackgroundRenderer {
 
         isStatic = false;
         decoding = true;
-        spawnPngProducer(frames, rm, session);
+        spawnLoader(s -> loadPngSequence(frames, rm, s), session);
     }
 
     public static void renderBackground(GuiGraphics g, int width, int height, float delta) {
@@ -179,10 +137,38 @@ public class BackgroundRenderer {
             renderLoadingSplash(g, width, height);
             return;
         }
-        renderStreamFrame(g, width, height);
+        renderAnimatedFrame(g, width, height, false);
+    }
+
+    public static void renderFrozenFrame(GuiGraphics g, int width, int height) {
+        if (isStatic) {
+            renderStatic(g, width, height);
+            return;
+        }
+        if (decoding || gpuFrameKeys == null || gpuFrameKeys.length == 0) {
+            renderLoadingSplash(g, width, height);
+            return;
+        }
+        renderAnimatedFrame(g, width, height, true);
+    }
+
+    public static void setAnimationPaused(boolean paused) {
+        animationPaused = paused;
+    }
+
+    public static void invalidateBackgroundList() {
+        cachedBackgroundList = null;
+        cachedBackgroundListGen = -1;
+        THUMBNAIL_CACHE.clear();
+        GIF_TYPE_CACHE.clear();
     }
 
     public static String[] getAvailableBackgrounds() {
+        int gen = sessionGen.get();
+        if (cachedBackgroundList != null && cachedBackgroundListGen == gen) {
+            return cachedBackgroundList;
+        }
+
         ResourceManager rm = Minecraft.getInstance().getResourceManager();
         Set<String> found = new HashSet<>();
         rm.listResources("background", loc -> {
@@ -192,7 +178,10 @@ public class BackgroundRenderer {
             String[] parts = loc.getPath().split("/");
             if (parts.length >= 2) found.add(parts[1].toLowerCase());
         });
-        return found.toArray(new String[0]);
+
+        cachedBackgroundList = found.toArray(new String[0]);
+        cachedBackgroundListGen = gen;
+        return cachedBackgroundList;
     }
 
     public static boolean isGifBackground(String name) {
@@ -278,166 +267,211 @@ public class BackgroundRenderer {
 
     public static void releaseAll() {
         if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(BackgroundRenderer::releaseAll);
+            McCompat.runOnRenderThread(BackgroundRenderer::releaseAll);
             return;
         }
-        killProducer();
-        drainRingBuffer();
-        releaseTexture();
+        cancelLoader();
+        releaseGpuFrames();
+        releaseStaticTexture();
         pngFrames       = null;
         isStatic        = false;
         decoding        = false;
+        animationPaused = false;
         frameClock      = 0;
-        currentDelayMs  = 0;
+        playbackIndex   = 0;
+        frozenIndex     = 0;
+        cachedBackgroundFps = -1;
+        cachedBackgroundList = null;
+        cachedBackgroundListGen = -1;
         THUMBNAIL_CACHE.clear();
         CREATOR_CACHE.clear();
         GIF_TYPE_CACHE.clear();
     }
 
-    // Producers
-    private static void spawnGifProducer(ResourceLocation loc, ResourceManager rm, int session) {
+    // Loaders
+    @FunctionalInterface
+    private interface LoaderTask {
+        void run(int session) throws Exception;
+    }
+
+    private static void spawnLoader(LoaderTask task, int session) {
         Thread t = new Thread(() -> {
             try {
-                while (!Thread.currentThread().isInterrupted() && sessionGen.get() == session) {
-                    try (InputStream s = rm.getResource(loc).get().open()) {
-                        GifDecoder.decodeStreaming(s, slot -> {
-                            if (sessionGen.get() != session) {
-                                slot.image().close();
-                                Thread.currentThread().interrupt();
-                                return;
-                            }
-                            try {
-                                ringBuffer.put(slot);
-                                if (decoding) decoding = false;
-                            } catch (InterruptedException e) {
-                                slot.image().close();
-                                Thread.currentThread().interrupt();
-                            }
-                        });
-                    }
-                }
+                task.run(session);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             } catch (Exception e) {
-                Constants.LOG.error("GIF producer failed: " + loc);
-                Constants.LOG.printStackTrace(e, "BackgroundRenderer: ", "GIF producer");
-            } finally {
-                drainRingBuffer();
+                Constants.LOG.error("Background loader failed for: " + activeName);
+                Constants.LOG.printStackTrace(e, "BackgroundRenderer: ", "loader");
             }
-        }, "HorizonUI-GifProducer");
+        }, "HorizonUI-BgLoader");
 
         t.setDaemon(true);
-        producerThread = t;
+        t.setPriority(Thread.MIN_PRIORITY);
+        loaderThread = t;
         t.start();
     }
 
-    private static void spawnPngProducer(ResourceLocation[] frames, ResourceManager rm, int session) {
-        Thread t = new Thread(() -> {
-            int index = 0;
-            try {
-                while (!Thread.currentThread().isInterrupted() && sessionGen.get() == session) {
-                    ResourceLocation loc = frames[index];
-                    NativeImage img = null;
-                    try {
-                        Optional<Resource> res = rm.getResource(loc);
-                        if (res.isPresent()) {
-                            try (InputStream s = res.get().open()) {
-                                img = ImageUtils.loadNativeImage(s, loc.getPath());
-                            }
-                        }
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        break;
-                    } catch (Exception e) {
-                        Constants.LOG.error("Failed to stream PNG frame: " + loc);
-                        index = (index + 1) % frames.length;
-                        continue;
-                    }
+    private static void loadGif(ResourceLocation loc, ResourceManager rm, int session) throws Exception {
+        List<FrameSlot> frames;
+        try (InputStream s = rm.getResource(loc).get().open()) {
+            frames = GifDecoder.decodeAll(s);
+        }
 
-                    if (img == null) {
-                        index = (index + 1) % frames.length;
-                        continue;
-                    }
+        if (sessionGen.get() != session) {
+            closeFrames(frames);
+            return;
+        }
 
-                    if (sessionGen.get() != session) {
-                        img.close();
-                        break;
-                    }
+        if (frames.isEmpty()) return;
+        applyLoadedFrames(frames, session);
+    }
 
-                    try {
-                        ringBuffer.put(new FrameSlot(img, 0));
-                        if (decoding) decoding = false;
-                    } catch (InterruptedException e) {
-                        img.close();
-                        Thread.currentThread().interrupt();
-                        break;
-                    }
+    private static void loadPngSequence(ResourceLocation[] frames, ResourceManager rm, int session) throws Exception {
+        List<FrameSlot> loaded = new ArrayList<>();
 
-                    index = (index + 1) % frames.length;
-                }
-            } finally {
-                drainRingBuffer();
+        for (ResourceLocation loc : frames) {
+            if (Thread.currentThread().isInterrupted() || sessionGen.get() != session) {
+                closeFrames(loaded);
+                return;
             }
-        }, "HorizonUI-PngProducer");
 
-        t.setDaemon(true);
-        producerThread = t;
-        t.start();
+            Optional<Resource> res = rm.getResource(loc);
+            if (res.isEmpty()) continue;
+
+            try (InputStream s = res.get().open()) {
+                NativeImage img = ImageUtils.loadNativeImage(s, loc.getPath());
+                if (img != null) {
+                    img = ImageUtils.limitBackgroundSize(img);
+                    loaded.add(new FrameSlot(img, 0));
+                }
+            } catch (Exception e) {
+                Constants.LOG.error("Failed to decode frame: " + loc);
+            }
+        }
+
+        if (sessionGen.get() != session) {
+            closeFrames(loaded);
+            return;
+        }
+
+        if (loaded.isEmpty()) return;
+        applyLoadedFrames(loaded, session);
+    }
+
+    private static void applyLoadedFrames(List<FrameSlot> frames, int session) {
+        if (sessionGen.get() != session) {
+            closeFrames(frames);
+            return;
+        }
+
+        int[] delays = new int[frames.size()];
+        NativeImage[] images = new NativeImage[frames.size()];
+        for (int i = 0; i < frames.size(); i++) {
+            FrameSlot slot = frames.get(i);
+            images[i] = ImageUtils.limitBackgroundSize(slot.image());
+            delays[i] = slot.delayMs();
+        }
+
+        if (RenderSystem.isOnRenderThread()) {
+            uploadGpuFrames(session, images, delays);
+        } else {
+            McCompat.runOnRenderThread(() -> uploadGpuFrames(session, images, delays));
+        }
+    }
+
+    private static void uploadGpuFrames(int session, NativeImage[] images, int[] delays) {
+        if (sessionGen.get() != session) {
+            for (NativeImage img : images) {
+                if (img != null) img.close();
+            }
+            return;
+        }
+
+        releaseGpuFrames();
+        int count = images.length;
+        gpuFrameKeys = new ResourceLocation[count];
+        gpuFrameWidths = new int[count];
+        gpuFrameHeights = new int[count];
+        frameDelays = delays;
+
+        for (int i = 0; i < count; i++) {
+            NativeImage img = images[i];
+            if (img == null) continue;
+            ResourceLocation key = ResourceLocation.fromNamespaceAndPath(
+                    Constants.MOD_ID, "bg_frame/" + i);
+            DynamicTexture tex = McCompat.createDynamicTexture(img);
+            tex.upload();
+            Minecraft.getInstance().getTextureManager().register(key, tex);
+            gpuFrameKeys[i] = key;
+            gpuFrameWidths[i] = img.getWidth();
+            gpuFrameHeights[i] = img.getHeight();
+        }
+
+        playbackIndex = 0;
+        frozenIndex = 0;
+        frameClock = 0;
+        decoding = false;
+    }
+
+    private static void closeFrames(List<FrameSlot> frames) {
+        for (FrameSlot slot : frames) {
+            if (slot.image() != null) slot.image().close();
+        }
     }
 
     // Render helpers
-    private static void renderStreamFrame(GuiGraphics g, int width, int height) {
+    private static void renderAnimatedFrame(GuiGraphics g, int width, int height, boolean frozen) {
+        if (gpuFrameKeys == null || gpuFrameKeys.length == 0) return;
+
+        int index;
+        if (frozen) {
+            index = Math.min(frozenIndex, gpuFrameKeys.length - 1);
+        } else {
+            index = advancePlaybackIndex();
+        }
+
+        ResourceLocation key = gpuFrameKeys[index];
+        if (key == null) return;
+        int fw = gpuFrameWidths[index];
+        int fh = gpuFrameHeights[index];
+        if (fw <= 0 || fh <= 0) return;
+        GfxBlit.cover(g, key, 0, 0, width, height, fw, fh);
+    }
+
+    private static int advancePlaybackIndex() {
+        if (gpuFrameKeys == null || gpuFrameKeys.length == 0) return 0;
+
         long now = System.currentTimeMillis();
         if (frameClock == 0) frameClock = now;
 
-        long elapsed = now - frameClock;
-        long effectiveDuration = currentDelayMs > 0
-                ? currentDelayMs
-                : (1000L / Math.max(1, Config.getInstance().getBackgroundFrame()));
+        if (!animationPaused && gpuFrameKeys.length > 1) {
+            long delay = frameDelays[playbackIndex] > 0
+                    ? frameDelays[playbackIndex]
+                    : (1000L / Math.max(1, backgroundFps()));
 
-        FrameSlot toUpload = null;
-
-        while (elapsed >= effectiveDuration) {
-            FrameSlot next = ringBuffer.poll();
-            if (next == null) {
+            if (now - frameClock >= delay) {
+                playbackIndex = (playbackIndex + 1) % gpuFrameKeys.length;
                 frameClock = now;
-                break;
-            }
-            if (toUpload != null) toUpload.image().close();
-            toUpload = next;
-            elapsed -= effectiveDuration;
-            frameClock += effectiveDuration;
-
-            effectiveDuration = toUpload.delayMs() > 0
-                    ? toUpload.delayMs()
-                    : (1000L / Math.max(1, Config.getInstance().getBackgroundFrame()));
-        }
-
-        if (toUpload != null) {
-            currentDelayMs = toUpload.delayMs();
-            try {
-                ensureTexture(toUpload.image().getWidth(), toUpload.image().getHeight());
-                if (streamTexture != null && streamTexture.getPixels() != null) {
-                    streamTexture.getPixels().copyFrom(toUpload.image());
-                    streamTexture.upload();
-                }
-            } finally {
-                toUpload.image().close();
             }
         }
 
-        if (streamTexture != null) blitTexture(g, width, height);
+        frozenIndex = playbackIndex;
+        return playbackIndex;
+    }
+
+    private static int backgroundFps() {
+        if (cachedBackgroundFps <= 0) {
+            cachedBackgroundFps = Math.max(1, Config.getInstance().getBackgroundFrame());
+        }
+        return cachedBackgroundFps;
     }
 
     private static void renderStatic(GuiGraphics g, int width, int height) {
         if (pngFrames == null || pngFrames.length == 0) return;
-        ResourceLocation key = BackgroundCache.getRegisterTexture(pngFrames[0]);
-        if (key == null) return;
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
-        g.blit(key, 0, 0, 0, 0, width, height, width, height);
-        RenderSystem.disableBlend();
+        ensureStaticTexture(pngFrames[0]);
+        if (staticTexture == null || staticTexW <= 0 || staticTexH <= 0) return;
+        GfxBlit.cover(g, STATIC_KEY, 0, 0, width, height, staticTexW, staticTexH);
     }
 
     private static void renderLoadingSplash(GuiGraphics g, int width, int height) {
@@ -447,37 +481,77 @@ public class BackgroundRenderer {
         g.drawString(Minecraft.getInstance().font, text, (width - tw) / 2, height / 2, 0xFFAAAAAA);
     }
 
-    private static void blitTexture(GuiGraphics g, int width, int height) {
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
-        g.blit(STREAM_KEY, 0, 0, 0f, 0f, width, height, width, height);
-        RenderSystem.disableBlend();
-    }
-
     // Texture management
-    private static void ensureTexture(int w, int h) {
-        if (streamTexture != null && texWidth == w && texHeight == h) return;
-        releaseTexture();
-        streamTexture = new DynamicTexture(new NativeImage(w, h, false));
-        Minecraft.getInstance().getTextureManager().register(STREAM_KEY, streamTexture);
-        texWidth  = w;
-        texHeight = h;
+    private static void ensureStaticTexture(ResourceLocation source) {
+        if (source == null) return;
+        if (staticTexture != null && source.equals(staticSource)) return;
+        releaseStaticTexture();
+        if (!RenderSystem.isOnRenderThread()) {
+            McCompat.runOnRenderThread(() -> ensureStaticTexture(source));
+            return;
+        }
+        try {
+            Optional<Resource> res = Minecraft.getInstance().getResourceManager().getResource(source);
+            if (res.isEmpty()) return;
+            NativeImage img;
+            try (InputStream s = res.get().open()) {
+                if (ImageUtils.isGif(source.getPath())) {
+                    img = GifDecoder.decodeFirstFrame(s);
+                } else {
+                    img = ImageUtils.loadNativeImage(s, source.getPath());
+                }
+            }
+            if (img == null) return;
+            img = ImageUtils.limitBackgroundSize(img);
+            staticTexW = img.getWidth();
+            staticTexH = img.getHeight();
+            staticTexture = McCompat.createDynamicTexture(img);
+            staticTexture.upload();
+            Minecraft.getInstance().getTextureManager().register(STATIC_KEY, staticTexture);
+            staticSource = source;
+        } catch (Exception e) {
+            Constants.LOG.error("Failed to load static background: " + e.getMessage());
+        }
     }
 
-    private static void releaseTexture() {
-        if (streamTexture == null) return;
-        Minecraft.getInstance().getTextureManager().release(STREAM_KEY);
-        streamTexture.close();
-        streamTexture = null;
-        texWidth  = -1;
-        texHeight = -1;
+    private static void releaseStaticTexture() {
+        if (staticTexture == null) return;
+        if (RenderSystem.isOnRenderThread()) {
+            Minecraft.getInstance().getTextureManager().release(STATIC_KEY);
+            staticTexture.close();
+        } else {
+            McCompat.runOnRenderThread(BackgroundRenderer::releaseStaticTexture);
+            return;
+        }
+        staticTexture = null;
+        staticSource = null;
+        staticTexW = -1;
+        staticTexH = -1;
     }
 
-    // Thread / memory teardown
-    private static void killProducer() {
-        Thread t = producerThread;
-        producerThread = null;
+    private static void releaseGpuFrames() {
+        if (gpuFrameKeys == null) return;
+        if (!RenderSystem.isOnRenderThread()) {
+            McCompat.runOnRenderThread(BackgroundRenderer::releaseGpuFrames);
+            return;
+        }
+        for (ResourceLocation key : gpuFrameKeys) {
+            if (key == null) continue;
+            DynamicTexture tex = (DynamicTexture) Minecraft.getInstance()
+                    .getTextureManager().getTexture(key);
+            Minecraft.getInstance().getTextureManager().release(key);
+            if (tex != null) tex.close();
+        }
+        gpuFrameKeys = null;
+        gpuFrameWidths = null;
+        gpuFrameHeights = null;
+        frameDelays = null;
+    }
+
+    // Thread teardown
+    private static void cancelLoader() {
+        Thread t = loaderThread;
+        loaderThread = null;
         if (t == null || !t.isAlive()) return;
         t.interrupt();
         try {
@@ -485,11 +559,6 @@ public class BackgroundRenderer {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
-    }
-
-    private static void drainRingBuffer() {
-        FrameSlot slot;
-        while ((slot = ringBuffer.poll()) != null) slot.image().close();
     }
 
     // Frame scanning

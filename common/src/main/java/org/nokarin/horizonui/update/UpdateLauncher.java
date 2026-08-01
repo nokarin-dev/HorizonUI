@@ -66,6 +66,8 @@ package org.nokarin.horizonui.update;
 import java.io.File;
 import java.io.IOException;
 
+import org.nokarin.horizonui.utils.JavaRuntime;
+
 public class UpdateLauncher {
     public static void launch(
             File updaterJar,
@@ -76,7 +78,7 @@ public class UpdateLauncher {
             String instancePath
     ) throws IOException {
         new ProcessBuilder(
-                "java",
+                JavaRuntime.binary(),
                 "-jar",
                 updaterJar.getAbsolutePath(),
                 currentVersion,
