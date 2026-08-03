@@ -96,7 +96,6 @@ public class AgreementPopupScreen extends Screen {
     private static final int CARD_HEIGHT = 320;
     private static final int CARD_PADDING = 24;
 
-    // Colors — match ConfigScreen palette
     private static final int CARD_BG_COLOR = 0xF0141416;
     private static final int CARD_BORDER_COLOR = 0xFF2A2A2E;
     private static final int TITLE_COLOR = 0xFFDDDDFF;
@@ -226,7 +225,6 @@ public class AgreementPopupScreen extends Screen {
 
                 if (isHovered) {
                     hoveredLink = term.url;
-                    // Draw underline
                     int textWidth = this.font.width(term.text);
                     int x1 = this.width / 2 - textWidth / 2;
                     int x2 = this.width / 2 + textWidth / 2;
@@ -340,8 +338,6 @@ public class AgreementPopupScreen extends Screen {
 
     @Override
     public void onClose() {
-        // Don't allow closing without agreeing
-        // Player must click "I Agree" or "Decline" (which exits game)
     }
 
     @Override

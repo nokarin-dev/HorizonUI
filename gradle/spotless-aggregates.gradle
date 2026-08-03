@@ -1,0 +1,59 @@
+def MODULE_PATHS = [':common', ':fabric', ':forge', ':neoforge'] as Set
+
+if (tasks.findByName('spotlessApply') == null) {
+    tasks.register('spotlessApply') {
+        group = 'formatting'
+        description = 'Applies Spotless to all modules'
+    }
+}
+if (tasks.findByName('spotlessCheck') == null) {
+    tasks.register('spotlessCheck') {
+        group = 'verification'
+        description = 'Checks Spotless on all modules'
+    }
+}
+
+gradle.beforeProject { Project project ->
+    if (!MODULE_PATHS.contains(project.path)) {
+        return
+    }
+
+    // Branch projectDir is common/ (or fabric/, ...). Format shared src here.
+    project.with {
+        apply plugin: 'com.diffplug.spotless'
+        spotless {
+            java {
+                target 'src/**/*.java'
+                licenseHeaderFile rootProject.file('HEADER')
+            }
+        }
+    }
+}
+
+gradle.projectsEvaluated {
+    MODULE_PATHS.each { modulePath ->
+        def module = rootProject.findProject(modulePath)
+        if (module == null) {
+            return
+        }
+
+        def apply = module.tasks.findByName('spotlessApply')
+        def check = module.tasks.findByName('spotlessCheck')
+        def children = module.subprojects
+        if (apply != null && !children.isEmpty()) {
+            apply.dependsOn(children.collect { "${it.path}:spotlessApply" })
+        }
+        if (check != null && !children.isEmpty()) {
+            check.dependsOn(children.collect { "${it.path}:spotlessCheck" })
+        }
+    }
+
+    def rootApply = rootProject.tasks.findByName('spotlessApply')
+    def rootCheck = rootProject.tasks.findByName('spotlessCheck')
+    if (rootApply != null) {
+        rootApply.dependsOn(MODULE_PATHS.collect { "${it}:spotlessApply" })
+    }
+    if (rootCheck != null) {
+        rootCheck.dependsOn(MODULE_PATHS.collect { "${it}:spotlessCheck" })
+    }
+}

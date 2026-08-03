@@ -22,58 +22,114 @@ from pathlib import Path
 changes = Path(sys.argv[1]).read_text(encoding="utf-8")
 out = Path(sys.argv[2])
 
-m = re.search(
-    r"## HorizonUI 1\.0\.0-BETA\.9[^\n]*\n(.*?)(?=\n## HorizonUI |\Z)",
-    changes,
-    re.S | re.I,
-)
-if not m:
-    raise SystemExit("beta.9 section not found in Changes.md")
+SEPARATOR = "=================================================================="
 
-body = m.group(1).strip()
-sections = {"Added": [], "Changed": [], "Fixed": []}
-current = None
-for line in body.splitlines():
-    if line.startswith("### "):
-        title = line[4:].strip().lower()
-        if title.startswith("add"):
-            current = "Added"
-        elif title.startswith("chang"):
-            current = "Changed"
-        elif title.startswith("fix"):
-            current = "Fixed"
-        else:
-            current = None
-        continue
-    if current and line.strip().startswith("- "):
-        sections[current].append(line.strip()[2:])
 
-lines = ["CHANGELOG - HORIZONUI 1.0.0-BETA.9 | HIGH", ""]
-for key in ("Added", "Changed", "Fixed"):
-    if sections[key]:
-        lines.append(f"[ {key.upper()} ]")
+def normalize_version_key(raw: str) -> str:
+    raw = raw.strip().lstrip("v")
+    m = re.match(r"(\d+\.\d+\.\d+)-(.*)", raw, re.I)
+    if not m:
+        return raw.upper()
+    base, suffix = m.group(1), m.group(2)
+    if re.fullmatch(r"rc\.\d+", suffix, re.I):
+        return f"{base}-RC.{suffix.split('.', 1)[1]}"
+    if re.fullmatch(r"beta\.\d+", suffix, re.I):
+        return f"{base}-BETA.{suffix.split('.', 1)[1]}"
+    if re.fullmatch(r"beta", suffix, re.I):
+        return f"{base}-BETA"
+    return f"{base}-{suffix.upper()}"
+
+
+def build_priority_map(text: str) -> dict[str, str]:
+    priorities: dict[str, str] = {}
+    for line in text.splitlines():
+        m = re.match(
+            r"^- \*\*v([^*]+)\*\*.*\[ (CRITICAL(?: HOTFIX)?|HIGH|MEDIUM|LOW) \]",
+            line,
+        )
+        if m:
+            version_part = m.group(1).strip().split()[0]
+            priorities[normalize_version_key(version_part)] = m.group(2)
+    return priorities
+
+
+def parse_section_body(body: str) -> list[tuple[str, list[str]]]:
+    sections: list[tuple[str, list[str]]] = []
+    current_title: str | None = None
+    current_items: list[str] = []
+
+    for line in body.splitlines():
+        if line.startswith("### "):
+            if current_title and current_items:
+                sections.append((current_title, current_items))
+            current_title = line[4:].strip()
+            current_items = []
+            continue
+        if current_title and line.strip().startswith("- "):
+            current_items.append(line.strip()[2:])
+
+    if current_title and current_items:
+        sections.append((current_title, current_items))
+    return sections
+
+
+def resolve_priority(
+    version_key: str, header_extra: str | None, priorities: dict[str, str]
+) -> str:
+    if header_extra:
+        extra = header_extra.strip()
+        if extra in ("CRITICAL HOTFIX", "CRITICAL", "HIGH", "MEDIUM", "LOW"):
+            return extra
+        if extra == "Initial Release":
+            return priorities.get(version_key, "LOW")
+    return priorities.get(version_key, "HIGH")
+
+
+def format_release(
+    version_key: str, priority: str, sections: list[tuple[str, list[str]]]
+) -> str:
+    lines = [f"CHANGELOG - HORIZONUI {version_key} | {priority}", ""]
+    for title, items in sections:
+        lines.append(f"[ {title.upper()} ]")
         lines.append("")
-        for item in sections[key]:
+        for item in items:
             lines.append(f"- {item}")
         lines.append("")
+    return "\n".join(lines).rstrip()
 
-lines.append("==================================================================")
-lines.append("")
 
-rest = out.read_text(encoding="utf-8") if out.exists() else ""
-if rest.startswith("CHANGELOG - HORIZONUI 1.0.0-BETA.9"):
-    rest = re.sub(
-        r"^CHANGELOG - HORIZONUI 1\.0\.0-BETA\.9.*?(?=\n={5,}|\Z)",
-        "",
-        rest,
-        count=1,
-        flags=re.S,
-    ).lstrip("\n")
+def parse_release_sections(text: str) -> list[tuple[str, str, list[tuple[str, list[str]]]]]:
+    releases: list[tuple[str, str, list[tuple[str, list[str]]]]] = []
+    pattern = re.compile(
+        r"^## HorizonUI (.+?) - ([^\n]+)\n(.*?)(?=^## HorizonUI |\Z)",
+        re.M | re.S,
+    )
+    for m in pattern.finditer(text):
+        version_key = normalize_version_key(m.group(1).strip())
+        header_rest = m.group(2).strip()
+        header_extra = None
+        if "|" in header_rest:
+            header_extra = header_rest.split("|", 1)[1].strip()
+        sections = parse_section_body(m.group(3))
+        if sections:
+            releases.append((version_key, header_extra or "", sections))
+    return releases
 
-out.write_text("\n".join(lines) + rest, encoding="utf-8")
+
+priorities = build_priority_map(changes)
+releases = parse_release_sections(changes)
+if not releases:
+    raise SystemExit("No ## HorizonUI release sections found in Changes.md")
+
+blocks = []
+for version_key, header_extra, sections in releases:
+    priority = resolve_priority(version_key, header_extra, priorities)
+    blocks.append(format_release(version_key, priority, sections))
+
+out.write_text(f"\n\n{SEPARATOR}\n\n".join(blocks) + "\n", encoding="utf-8")
 PY
 
 echo "Synced changelog → $DOCS/update/"
 echo "  changelog.md"
-echo "  changelog.txt (beta.9 block prepended)"
+echo "  changelog.txt (from Changes.md release sections)"
 echo "  update.json"

@@ -1,0 +1,37 @@
+ext.modArtifactTask = { Project p ->
+    if (isUnobfuscatedMc(p.minecraft_version.toString())) {
+        return p.tasks.named('shadowJar')
+    }
+    return p.tasks.named('remapJar')
+}
+
+ext.configureModArtifact = { Project p ->
+    def mc = p.minecraft_version.toString()
+    def loader = p.path.contains(':neoforge:') ? 'neoforge'
+            : p.path.contains(':fabric:') ? 'fabric' : 'forge'
+    def mod = rootProject.findProperty('mod_name') ?: 'horizonui'
+    def ver = rootProject.findProperty('version_id') ?: '0.0.0'
+    def state = rootProject.findProperty('version_label') ?: 'dev'
+    def outName = "${mod}-${loader}-${ver}-${state}+${mc}.jar"
+
+    p.base {
+        archivesName = "${mod}-${loader}-${ver}-${state}+${mc}"
+    }
+
+    p.tasks.named('shadowJar') {
+        archiveClassifier = isUnobfuscatedMc(mc) ? loader : 'dev-shadow'
+        archiveVersion = ''
+        if (isUnobfuscatedMc(mc)) {
+            archiveFileName = outName
+            from rootProject.file('LICENSE')
+        }
+    }
+
+    if (!isUnobfuscatedMc(mc)) {
+        p.tasks.named('remapJar') {
+            archiveClassifier = loader
+            archiveVersion = ''
+            archiveFileName = outName
+        }
+    }
+}

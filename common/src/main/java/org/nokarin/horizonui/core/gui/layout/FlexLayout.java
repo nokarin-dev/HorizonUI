@@ -117,17 +117,14 @@ public class FlexLayout {
         this.crossAxisAlignment = crossAxis;
     }
 
-    // Add widget with default flex properties
     public FlexLayout add(AbstractWidget widget) {
         return add(widget, 0, Spacing.none());
     }
 
-    // Add widget with flex grow factor
     public FlexLayout add(AbstractWidget widget, int flexGrow) {
         return add(widget, flexGrow, Spacing.none());
     }
 
-    // Add widget with flex grow and margin
     public FlexLayout add(AbstractWidget widget, int flexGrow, Spacing margin) {
         FlexItem item = new FlexItem();
         item.widget = widget;
@@ -137,7 +134,6 @@ public class FlexLayout {
         return this;
     }
 
-    // Set padding around container
     public FlexLayout padding(Spacing padding) {
         this.padding = padding;
         return this;
@@ -148,13 +144,11 @@ public class FlexLayout {
         return this;
     }
 
-    // Build and position all widgets
     public List<AbstractWidget> build(int screenWidth, int screenHeight) {
         if (items.isEmpty()) return List.of();
 
         boolean isHorizontal = direction == Direction.ROW || direction == Direction.ROW_REVERSE;
 
-        // Calculate total size and find flex items
         int totalFixedSize = 0;
         int totalFlexGrow = 0;
         int maxCrossSize = 0;

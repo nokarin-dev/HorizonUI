@@ -103,7 +103,7 @@ public final class HorizonUI {
 
     public static void init() {
         UPDATER.checkAsync(
-                Constants.VERSION_ID,
+                Constants.FULL_VERSION,
                 Constants.MCVersion,
                 Minecraft.getInstance().gameDirectory.getAbsoluteFile()
         );

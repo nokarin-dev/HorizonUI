@@ -1,0 +1,15 @@
+apply from: rootProject.file('gradle/mc-version.gradle')
+
+ext.configureCommonProjectDeps = { String transformName ->
+    def mc = project.minecraft_version.toString()
+    def commonPath = ":common:${project.name}"
+    project.dependencies {
+        if (isUnobfuscatedMc(mc)) {
+            common(project(path: commonPath)) { transitive = false }
+            shadowCommon(project(path: commonPath, configuration: transformName)) { transitive = false }
+        } else {
+            common(project(path: commonPath, configuration: 'namedElements')) { transitive = false }
+            shadowCommon(project(path: commonPath, configuration: transformName)) { transitive = false }
+        }
+    }
+}

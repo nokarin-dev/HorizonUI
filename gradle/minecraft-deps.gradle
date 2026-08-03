@@ -1,0 +1,11 @@
+apply from: rootProject.file('gradle/mc-version.gradle')
+
+dependencies {
+    def mc = project.minecraft_version.toString()
+    if (isUnobfuscatedMc(mc)) {
+        minecraft "com.mojang:minecraft:${mc}"
+    } else {
+        minecraft "net.minecraft:minecraft:${mc}"
+        mappings loom.officialMojangMappings()
+    }
+}

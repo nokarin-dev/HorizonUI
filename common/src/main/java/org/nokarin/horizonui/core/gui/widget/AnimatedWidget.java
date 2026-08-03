@@ -163,7 +163,6 @@ public class AnimatedWidget extends AbstractWidget {
             inner.render(graphics, mouseX, mouseY, delta);
             McCompat.posePop(graphics);
         } else {
-            // Direct rendering without transformation overhead
             inner.render(graphics, mouseX, mouseY, delta);
         }
     }

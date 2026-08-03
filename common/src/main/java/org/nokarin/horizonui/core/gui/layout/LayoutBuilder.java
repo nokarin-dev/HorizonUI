@@ -102,7 +102,6 @@ public class LayoutBuilder {
         return this;
     }
 
-    // Build and position all widgets
     public List<AbstractWidget> build(int screenWidth, int screenHeight) {
         this.screenWidth = screenWidth;
         this.screenHeight = screenHeight;
@@ -118,7 +117,6 @@ public class LayoutBuilder {
     }
 
     private void positionWidget(WidgetConfig config) {
-        // Calculate available space considering container padding
         int availableWidth = screenWidth - containerPadding.getHorizontal();
         int availableHeight = screenHeight - containerPadding.getVertical();
 
@@ -178,7 +176,6 @@ public class LayoutBuilder {
         };
     }
 
-    // Builder for individual widget configuration
     public static class WidgetBuilder {
         private final LayoutBuilder parent;
         private final WidgetConfig config;

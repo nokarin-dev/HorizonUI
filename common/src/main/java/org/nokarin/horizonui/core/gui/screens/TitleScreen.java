@@ -275,7 +275,7 @@ public class TitleScreen extends Screen {
                 FlexLayout.Alignment.START
         ).padding(Spacing.all(5));
 
-        if (Constants.VERSION_TYPE.contains("beta")) {
+        if (!Constants.VERSION_TYPE.equals("release")) {
             ImageWidget betaButton = new ImageWidget(0, 0, 70, 16, BETA_TEXTURE, Component.translatable("horizonui.menu.beta"));
             footerLayout.add(betaButton);
         }

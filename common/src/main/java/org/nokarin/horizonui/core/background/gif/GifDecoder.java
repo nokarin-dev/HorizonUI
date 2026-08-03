@@ -150,9 +150,7 @@ public class GifDecoder {
         src.getRGB(0, 0, w, h, px, 0, w);
         for (int y = 0; y < h; y++) {
             for (int x = 0; x < w; x++) {
-                int c = px[y * w + x];
-                int abgr = (c & 0xFF00FF00) | ((c & 0xFF) << 16) | ((c >> 16) & 0xFF);
-                McCompat.setPixel(img, x, y, abgr);
+                McCompat.setPixel(img, x, y, px[y * w + x]);
             }
         }
         return img;

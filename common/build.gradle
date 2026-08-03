@@ -1,7 +1,11 @@
 plugins {
-    id 'dev.architectury.loom'
     id 'architectury-plugin'
 }
+
+apply from: rootProject.file('gradle/mc-version.gradle')
+applyLoomPlugin(project)
+apply from: rootProject.file('gradle/minecraft-deps.gradle')
+apply from: rootProject.file('gradle/spotless-config.gradle')
 
 architectury {
     common rootProject.enabled_platforms.split(',')
@@ -27,13 +31,15 @@ if (mcVer.startsWith('1.20.')) {
 }
 
 dependencies {
-    minecraft "net.minecraft:minecraft:${project.minecraft_version}"
-    mappings loom.officialMojangMappings()
-
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
     compileOnly 'com.github.spotbugs:spotbugs-annotations:4.9.8'
 
-    modImplementation "net.fabricmc:fabric-loader:$project.fabric_loader_version"
+    def mc = project.minecraft_version.toString()
+    if (isUnobfuscatedMc(mc)) {
+        implementation "net.fabricmc:fabric-loader:$project.fabric_loader_version"
+    } else {
+        modImplementation "net.fabricmc:fabric-loader:$project.fabric_loader_version"
+    }
 
     implementation "net.lenni0451:Reflect:$project.reflect_version"
 

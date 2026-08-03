@@ -91,7 +91,6 @@ public class TextIconButton extends AbstractWidget {
     private boolean isModButton;
     private float externalOpacity = 1.0f;
 
-    // Cache Layout
     private String cachedTrimmedText = "";
     private int cachedTextX = 0;
     private int cachedTextY = 0;
@@ -159,7 +158,6 @@ public class TextIconButton extends AbstractWidget {
             graphics.fill(getX(), getY(), getX() + width, getY() + height, 0x80000000);
         }
 
-        // Render Icon
         McCompat.enableBlend();
         McCompat.defaultBlendFunc();
         McCompat.setShaderColor(1.0F, 1.0F, 1.0F, externalOpacity);

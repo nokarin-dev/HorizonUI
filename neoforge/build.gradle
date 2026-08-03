@@ -1,12 +1,17 @@
 plugins {
-    id 'dev.architectury.loom'
     id 'architectury-plugin'
     id 'com.gradleup.shadow'
     id 'com.hypherionmc.modutils.modpublisher'
 }
 
+apply from: rootProject.file('gradle/mc-version.gradle')
+applyLoomPlugin(project)
+apply from: rootProject.file('gradle/minecraft-deps.gradle')
+apply from: rootProject.file('gradle/spotless-config.gradle')
+
 apply from: rootProject.file('gradle/changelog.gradle')
 apply from: rootProject.file('gradle/jar-naming.gradle')
+apply from: rootProject.file('gradle/platform-common-deps.gradle')
 apply from: rootProject.file('gradle/publisher.gradle')
 
 repositories {
@@ -38,9 +43,6 @@ configurations {
 }
 
 dependencies {
-    minecraft "net.minecraft:minecraft:${project.minecraft_version}"
-    mappings loom.officialMojangMappings()
-
     neoForge "net.neoforged:neoforge:$project.neoforge_version"
 
     forgeRuntimeLibrary(implementation(include("net.lenni0451:Reflect:$project.reflect_version")))
@@ -58,9 +60,9 @@ dependencies {
     forgeRuntimeLibrary(implementation(include("com.kohlschutter.junixsocket:junixsocket-common:$project.junixsocket_version")))
     forgeRuntimeLibrary(implementation(include("com.kohlschutter.junixsocket:junixsocket-native-common:$project.junixsocket_version")))
 
-    common(project(path: ":common:${project.name}", configuration: 'namedElements')) { transitive = false }
-    shadowCommon(project(path: ":common:${project.name}", configuration: 'transformProductionNeoForge')) { transitive = false }
 }
+
+configureCommonProjectDeps('transformProductionNeoForge')
 
 def replaceProperties = [
         'mod_id': project.property('mod_id'),
@@ -84,13 +86,14 @@ processResources {
 shadowJar {
     exclude "fabric.mod.json"
     configurations = [project.configurations.shadowCommon]
-    archiveClassifier = 'dev-shadow'
 }
 
-remapJar {
-    inputFile.set shadowJar.archiveFile
-    dependsOn shadowJar
-    from rootProject.file("LICENSE")
+if (!isUnobfuscatedMc(project.minecraft_version.toString())) {
+    remapJar {
+        inputFile.set shadowJar.archiveFile
+        dependsOn shadowJar
+        from rootProject.file("LICENSE")
+    }
 }
 
 def supportedVersions = project.minecraft_supported_version

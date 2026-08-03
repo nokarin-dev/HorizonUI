@@ -1,0 +1,35 @@
+ext.isUnobfuscatedMc = { String mc ->
+    mc != null && mc ==~ /2[6-9]\..*/
+}
+
+ext.mcJavaRelease = { String mc ->
+    if (isUnobfuscatedMc(mc)) {
+        return 25
+    }
+    if (mc?.startsWith('1.20.')) {
+        def patch = mc.tokenize('.').size() > 2 ? mc.tokenize('.')[2] : '0'
+        if (patch.isInteger() && patch.toInteger() < 5) {
+            return 17
+        }
+    }
+    return 21
+}
+
+ext.applyLoomPlugin = { Project p ->
+    def mc = p.findProperty('minecraft_version')?.toString() ?: '1.21.1'
+    if (isUnobfuscatedMc(mc)) {
+        p.plugins.apply('dev.architectury.loom-no-remap')
+    } else {
+        p.plugins.apply('dev.architectury.loom')
+    }
+}
+
+ext.configureMinecraftDependency = { Project p ->
+    def mc = p.minecraft_version.toString()
+    if (isUnobfuscatedMc(mc)) {
+        p.dependencies.add('minecraft', "com.mojang:minecraft:${mc}")
+    } else {
+        p.dependencies.add('minecraft', "net.minecraft:minecraft:${mc}")
+        p.dependencies.add('mappings', p.loom.officialMojangMappings())
+    }
+}

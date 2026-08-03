@@ -79,7 +79,6 @@ public class WindowTitleManager {
     private static String lastKnownWorld = "";
     private static boolean isMultiplayer = false;
 
-    // Update window title based on current screen
     public static void updateTitle(Screen screen) {
         Minecraft mc = Minecraft.getInstance();
         String newTitle = BASE_TITLE;
@@ -198,7 +197,6 @@ public class WindowTitleManager {
         // Generic screen
         if (!screen.getTitle().getString().isEmpty()) {
             String screenTitle = screen.getTitle().getString();
-            // Avoid duplicating "HorizonUI" if already in title
             if (screenTitle.contains("HorizonUI")) {
                 return screenTitle;
             }
@@ -214,7 +212,6 @@ public class WindowTitleManager {
 
     private static String getWorldName(Minecraft mc) {
         try {
-            // Try to get level name from level data
             assert mc.getSingleplayerServer() != null;
 
             String levelName = mc.getSingleplayerServer().getWorldData().getLevelName();

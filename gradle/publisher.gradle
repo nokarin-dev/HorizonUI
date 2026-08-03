@@ -1,19 +1,12 @@
 /**
  * Shared modpublisher configuration for Stonecutter version nodes.
- *
- * Usage in platform build.gradle:
- *   apply from: rootProject.file('gradle/publisher.gradle')
- *   configureHorizonPublisher(
- *       loaderId: 'fabric',
- *       displayLoader: 'Fabric/Quilt',
- *       loaders: ['fabric', 'quilt'],
- *       githubCreate: true,
- *   )
  */
 
-/** GitHub release title from gradle.properties version_id + version_label. */
+apply from: rootProject.file('gradle/mc-version.gradle')
+apply from: rootProject.file('gradle/platform-artifact.gradle')
+
 ext.githubReleaseTitle = { String versionId, String versionLabel ->
-    def mcRange = '1.20.x – 1.21.x'
+    def mcRange = '1.20.x – 1.21.x / 26.x'
     def label = (versionLabel ?: '').trim()
     if (!label || label.equalsIgnoreCase('stable') || label.equalsIgnoreCase('release')
             || label.equalsIgnoreCase('ga') || label.equalsIgnoreCase('final')) {
@@ -22,7 +15,6 @@ ext.githubReleaseTitle = { String versionId, String versionLabel ->
     return "HorizonUI v${versionId}-${label} (${mcRange})"
 }
 
-/** GitHub tag (v1.0.0-beta.9, v1.0.0-rc.1, v1.0.0 for stable). */
 ext.githubReleaseTag = { String versionId, String versionLabel ->
     def label = (versionLabel ?: '').trim()
     if (!label || label.equalsIgnoreCase('stable') || label.equalsIgnoreCase('release')
@@ -45,14 +37,41 @@ ext.configureHorizonPublisher = { Map cfg ->
             : "${supportedVersions.first()}–${supportedVersions.last()}"
 
     def rawVersionLabel = project.version_label.toString()
-    def normalizedVersionType = rawVersionLabel.contains('.')
+    // Modrinth/CurseForge only accept alpha|beta|release (not "rc").
+    // Keep full label in version name/tag (e.g. v1.0.0-rc.1); map channel separately.
+    def channelKey = (rawVersionLabel.contains('.')
             ? rawVersionLabel.split('\\.')[0]
-            : rawVersionLabel
+            : rawVersionLabel).toLowerCase()
+    def normalizedVersionType
+    switch (channelKey) {
+        case 'alpha':
+        case 'a':
+            normalizedVersionType = 'alpha'
+            break
+        case 'beta':
+        case 'b':
+        case 'rc':
+        case 'pre':
+        case 'preview':
+            normalizedVersionType = 'beta'
+            break
+        case '':
+        case 'stable':
+        case 'release':
+        case 'ga':
+        case 'final':
+            normalizedVersionType = 'release'
+            break
+        default:
+            throw new GradleException(
+                    "Unsupported version_label '${rawVersionLabel}' for Modrinth/CurseForge. " +
+                            "Use alpha.*, beta.*, rc.*, or stable/release.")
+    }
 
     def loaderId = cfg.loaderId
     def displayLoader = cfg.displayLoader ?: loaderId
     def mc = project.minecraft_version
-    def publishVersion = "v${project.version_id}-${project.version_label}-${mc}-${loaderId}"
+    def publishVersion = "v${project.version_id}-${project.version_label}+${mc}-${loaderId}"
     def releaseTag = githubReleaseTag(project.version_id.toString(), rawVersionLabel)
     def githubTitle = githubReleaseTitle(project.version_id.toString(), rawVersionLabel)
 
@@ -75,9 +94,9 @@ ext.configureHorizonPublisher = { Map cfg ->
 
         setLoaders(cfg.loaders as String[])
         setCurseEnvironment('client')
-        setJavaVersions('Java 17', 'Java 21')
+        setJavaVersions(isUnobfuscatedMc(mc.toString()) ? ['Java 25'] as String[] : ['Java 17', 'Java 21'] as String[])
 
-        setArtifact(tasks.remapJar)
+        setArtifact(modArtifactTask(project).get())
         setChangelog changelogFor(project)
 
         github {

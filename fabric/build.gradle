@@ -1,12 +1,17 @@
 plugins {
-    id 'dev.architectury.loom'
     id 'architectury-plugin'
     id 'com.gradleup.shadow'
     id 'com.hypherionmc.modutils.modpublisher'
 }
 
+apply from: rootProject.file('gradle/mc-version.gradle')
+applyLoomPlugin(project)
+apply from: rootProject.file('gradle/minecraft-deps.gradle')
+apply from: rootProject.file('gradle/spotless-config.gradle')
+
 apply from: rootProject.file('gradle/changelog.gradle')
 apply from: rootProject.file('gradle/jar-naming.gradle')
+apply from: rootProject.file('gradle/platform-common-deps.gradle')
 apply from: rootProject.file('gradle/publisher.gradle')
 
 repositories {
@@ -28,13 +33,22 @@ configurations {
 }
 
 dependencies {
-    minecraft "net.minecraft:minecraft:${project.minecraft_version}"
-    mappings loom.officialMojangMappings()
+    def mc = project.minecraft_version.toString()
 
-    modImplementation "net.fabricmc:fabric-loader:$project.fabric_loader_version"
-    modApi "net.fabricmc.fabric-api:fabric-api:$project.fabric_api_version"
-
-    modImplementation(include(fabricApi.module("fabric-resource-loader-v0", project.fabric_api_version)))
+    if (isUnobfuscatedMc(mc)) {
+        implementation "net.fabricmc:fabric-loader:$project.fabric_loader_version"
+        api "net.fabricmc.fabric-api:fabric-api:$project.fabric_api_version"
+        implementation(include(fabricApi.module("fabric-resource-loader-v0", project.fabric_api_version)))
+        runtimeOnly "com.terraformersmc:modmenu:${project.mod_menu}"
+        compileOnly "com.terraformersmc:modmenu:${project.mod_menu}"
+    } else {
+        modImplementation "net.fabricmc:fabric-loader:$project.fabric_loader_version"
+        modApi "net.fabricmc.fabric-api:fabric-api:$project.fabric_api_version"
+        modImplementation(include(fabricApi.module("fabric-resource-loader-v0", project.fabric_api_version)))
+        modImplementation "com.terraformersmc:modmenu:${project.mod_menu}", {
+            exclude module: 'fabric-api'
+        }
+    }
 
     implementation(include("net.lenni0451:Reflect:$project.reflect_version"))
 
@@ -51,13 +65,9 @@ dependencies {
     implementation(include("com.kohlschutter.junixsocket:junixsocket-common:$project.junixsocket_version"))
     implementation(include("com.kohlschutter.junixsocket:junixsocket-native-common:$project.junixsocket_version"))
 
-    modImplementation "com.terraformersmc:modmenu:${project.mod_menu}", {
-        exclude module: 'fabric-api'
-    }
-
-    common(project(path: ":common:${project.name}", configuration: 'namedElements')) { transitive = false }
-    shadowCommon(project(path: ":common:${project.name}", configuration: 'transformProductionFabric')) { transitive = false }
 }
+
+configureCommonProjectDeps('transformProductionFabric')
 
 def replaceProperties = [
         'mod_id': project.property('mod_id'),
@@ -78,13 +88,14 @@ processResources {
 
 shadowJar {
     configurations = [project.configurations.shadowCommon]
-    archiveClassifier = 'dev-shadow'
 }
 
-remapJar {
-    inputFile.set shadowJar.archiveFile
-    dependsOn shadowJar
-    from rootProject.file("LICENSE")
+if (!isUnobfuscatedMc(project.minecraft_version.toString())) {
+    remapJar {
+        inputFile.set shadowJar.archiveFile
+        dependsOn shadowJar
+        from rootProject.file("LICENSE")
+    }
 }
 
 def supportedVersions = project.minecraft_supported_version

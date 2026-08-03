@@ -1,0 +1,10 @@
+apply plugin: 'com.diffplug.spotless'
+
+// Version-node projectDir is versions/<mc>/ — only format local overrides here.
+// Shared module sources (../../src) are formatted by the branch project (:common, etc.).
+spotless {
+    java {
+        target 'src/**/*.java'
+        licenseHeaderFile rootProject.file('HEADER')
+    }
+}

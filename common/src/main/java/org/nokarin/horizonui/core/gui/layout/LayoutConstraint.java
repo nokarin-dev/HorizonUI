@@ -115,7 +115,6 @@ public class LayoutConstraint {
         return new LayoutConstraint(ConstraintType.WRAP_CONTENT, 0, null);
     }
 
-    // Resolve constraint to actual pixel value
     public int resolve(int parentSize, int contentSize, boolean isHorizontal) {
         return switch (type) {
             case FIXED -> (int) value;

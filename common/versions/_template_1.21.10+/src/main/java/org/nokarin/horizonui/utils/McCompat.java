@@ -28,7 +28,6 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-/** Minecraft API shims for MC 1.21.10. */
 public final class McCompat {
     private McCompat() {}
 

@@ -3,3 +3,5 @@ plugins {
 }
 
 stonecutter.active '1.21.1'
+
+apply from: 'gradle/spotless-aggregates.gradle'

@@ -105,17 +105,14 @@ public class GridLayout {
         this.verticalSpacing = verticalSpacing;
     }
 
-    // Add widget at next available position
     public GridLayout add(AbstractWidget widget) {
         return add(widget, items.size() / columns, items.size() % columns);
     }
 
-    // Add widget at specific grid position
     public GridLayout add(AbstractWidget widget, int row, int col) {
         return add(widget, row, col, 1, 1, Spacing.none());
     }
 
-    // Add widget with span and margin
     public GridLayout add(AbstractWidget widget, int row, int col, int rowSpan, int colSpan, Spacing margin) {
         GridItem item = new GridItem();
         item.widget = widget;
@@ -128,35 +125,28 @@ public class GridLayout {
         return this;
     }
 
-    // Set padding around container
     public GridLayout padding(Spacing padding) {
         this.padding = padding;
         return this;
     }
 
-    // Set cell sizing mode
     public GridLayout cellSizing(CellSizing sizing) {
         this.cellSizing = sizing;
         return this;
     }
 
-    // Build and position all widgets
     public List<AbstractWidget> build(int screenWidth, int screenHeight) {
         if (items.isEmpty()) return List.of();
 
-        // Calculate available space
         int availableWidth = screenWidth - padding.getHorizontal();
         int availableHeight = screenHeight - padding.getVertical();
 
-        // Calculate cell dimensions
         int[] columnWidths = calculateColumnWidths(availableWidth);
         int[] rowHeights = calculateRowHeights(availableHeight);
 
-        // Calculate total grid size
         int totalWidth = sum(columnWidths) + horizontalSpacing * (columns - 1);
         int totalHeight = sum(rowHeights) + verticalSpacing * (rows - 1);
 
-        // Calculate starting position
         int startX = anchor.resolveX(screenWidth, totalWidth) + padding.getLeft();
         int startY = anchor.resolveY(screenHeight, totalHeight) + padding.getTop();
 
@@ -164,7 +154,6 @@ public class GridLayout {
         List<AbstractWidget> widgets = new ArrayList<>();
 
         for (GridItem item : items) {
-            // Calculate cell position
             int cellX = startX;
             for (int i = 0; i < item.col; i++) {
                 cellX += columnWidths[i] + horizontalSpacing;
@@ -175,7 +164,6 @@ public class GridLayout {
                 cellY += rowHeights[i] + verticalSpacing;
             }
 
-            // Calculate cell size (including spans)
             int cellWidth = 0;
             for (int i = 0; i < item.colSpan && (item.col + i) < columns; i++) {
                 cellWidth += columnWidths[item.col + i];
@@ -188,13 +176,11 @@ public class GridLayout {
                 if (i < item.rowSpan - 1) cellHeight += verticalSpacing;
             }
 
-            // Apply margin
             int widgetX = cellX + item.margin.getLeft();
             int widgetY = cellY + item.margin.getTop();
             int widgetWidth = cellWidth - item.margin.getHorizontal();
             int widgetHeight = cellHeight - item.margin.getVertical();
 
-            // Set widget position and size
             item.widget.setX(widgetX);
             item.widget.setY(widgetY);
 
@@ -221,7 +207,6 @@ public class GridLayout {
                 }
             }
             case AUTO -> {
-                // Find max width for each column
                 for (GridItem item : items) {
                     if (item.colSpan == 1) {
                         int widgetWidth = item.widget.getWidth() + item.margin.getHorizontal();
@@ -230,7 +215,6 @@ public class GridLayout {
                 }
             }
             case STRETCH -> {
-                // Distribute available space evenly
                 int totalSpacing = horizontalSpacing * (columns - 1);
                 int cellWidth = (availableWidth - totalSpacing) / columns;
                 for (int i = 0; i < columns; i++) {
@@ -254,7 +238,6 @@ public class GridLayout {
                 }
             }
             case AUTO -> {
-                // Find max height for each row
                 for (GridItem item : items) {
                     if (item.rowSpan == 1) {
                         int widgetHeight = item.widget.getHeight() + item.margin.getVertical();
@@ -263,7 +246,6 @@ public class GridLayout {
                 }
             }
             case STRETCH -> {
-                // Distribute available space evenly
                 int totalSpacing = verticalSpacing * (rows - 1);
                 int cellHeight = (availableHeight - totalSpacing) / rows;
                 for (int i = 0; i < rows; i++) {

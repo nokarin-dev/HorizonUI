@@ -127,7 +127,6 @@ public class Config {
 	}
 
 	private void validateConfig() {
-		// Ensure all required Discord RPC fields exist
 		if (data.discordRpc.display == null) data.discordRpc.display = new DisplayOptions();
 		if (data.discordRpc.privacy == null) data.discordRpc.privacy = new PrivacySettings();
 		if (data.discordRpc.advanced == null) data.discordRpc.advanced = new AdvancedOptions();

@@ -194,7 +194,6 @@ public class ConfigData {
         }
     }
 
-    // Presence templates for quick switching
     public static class PresenceTemplate {
         public String name;
         public String details;

@@ -17,9 +17,11 @@ declare -A VERSION_LOADERS=(
     [1.21.6]="fabric forge neoforge"
     [1.21.10]="fabric forge neoforge"
     [1.21.11]="fabric forge neoforge"
+    [26.1]="fabric forge neoforge"
+    [26.2]="fabric forge neoforge"
 )
 
-VERSIONS=(1.20.1 1.20.2 1.20.4 1.20.6 1.21.1 1.21.3 1.21.4 1.21.5 1.21.6 1.21.10 1.21.11)
+VERSIONS=(1.20.1 1.20.2 1.20.4 1.20.6 1.21.1 1.21.3 1.21.4 1.21.5 1.21.6 1.21.10 1.21.11 26.1 26.2)
 
 MOD_VER="$(grep '^version_id=' gradle.properties | cut -d= -f2)"
 MOD_STATE="$(grep '^version_label=' gradle.properties | cut -d= -f2)"
@@ -49,7 +51,7 @@ for ver in "${VERSIONS[@]}"; do
     loaders="${VERSION_LOADERS[$ver]}"
     missing=()
     for loader in $loaders; do
-        jar="$ROOT/build/release/horizonui-${MOD_VER}-${MOD_STATE}-${ver}-${loader}.jar"
+        jar="$ROOT/build/release/horizonui-${loader}-${MOD_VER}-${MOD_STATE}+${ver}.jar"
         if [ ! -f "$jar" ]; then
             missing+=("$loader")
         fi

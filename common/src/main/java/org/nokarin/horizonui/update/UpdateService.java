@@ -88,7 +88,6 @@ public class UpdateService {
     }
 
     private void check(String currentVersion, String mcVersion, File instancePath) {
-        System.out.println("[DEBUG] UpdateService.check() called: " + currentVersion + " MC:" + mcVersion);
 
         try {
             Constants.UPDATE_LOG.info("Checking for updates (MC " + mcVersion + ")...");

@@ -24,6 +24,7 @@ for ver in 1.21.3 1.21.4; do copy_template "_template_1.21.2+" "$ver"; done
 for ver in 1.21.5; do copy_template "_template_1.21.5+" "$ver"; done
 for ver in 1.21.6; do copy_template "_template_1.21.6+" "$ver"; done
 for ver in 1.21.10; do copy_template "_template_1.21.10+" "$ver"; done
+for ver in 26.1 26.2; do copy_template "_template_26.1+" "$ver"; done
 
 VER=1.21.11
 TEMPLATE="_template_1.21.10+"
@@ -59,6 +60,19 @@ for rel in "${IDENT_FILES[@]}"; do
     echo "  → common/$VER $rel (Identifier)"
 done
 
+for VER in 26.1 26.2; do
+    for rel in "${IDENT_FILES[@]}"; do
+        src="$ROOT/common/src/main/java/org/nokarin/horizonui/$rel"
+        dest="$ROOT/common/versions/${VER}/src/main/java/org/nokarin/horizonui/$rel"
+        [ -f "$src" ] || continue
+        mkdir -p "$(dirname "$dest")"
+        sed -e 's/import net\.minecraft\.resources\.ResourceLocation;/import net.minecraft.resources.Identifier;/g' \
+            -e 's/ResourceLocation/Identifier/g' \
+            -e 's/\.location()/.identifier()/g' "$src" >"$dest"
+        echo "  → common/$VER $rel (Identifier)"
+    done
+done
+
 INPUT_FILES=(
     core/config/screen/ConfigScreen.java
     core/gui/screens/AgreementPopupScreen.java
@@ -69,11 +83,11 @@ INPUT_FILES=(
     core/gui/button/TextIconButton.java
 )
 
-for ver in 1.21.10 1.21.11; do
+for ver in 1.21.10 1.21.11 26.1 26.2; do
     for rel in "${INPUT_FILES[@]}"; do
         src="$ROOT/common/src/main/java/org/nokarin/horizonui/$rel"
-        if [ "$ver" = "1.21.11" ]; then
-            ident_src="$ROOT/common/versions/1.21.11/src/main/java/org/nokarin/horizonui/$rel"
+        if [ "$ver" = "1.21.11" ] || [ "$ver" = "26.1" ] || [ "$ver" = "26.2" ]; then
+            ident_src="$ROOT/common/versions/${ver}/src/main/java/org/nokarin/horizonui/$rel"
             for ident_rel in "${IDENT_FILES[@]}"; do
                 if [ "$ident_rel" = "$rel" ] && [ -f "$ident_src" ]; then
                     src="$ident_src"
@@ -91,8 +105,8 @@ for ver in 1.21.10 1.21.11; do
     echo "  → common/$ver WindowTitleManager"
 done
 
-# 1.21.11: Util moved to net.minecraft.util; AbstractButton uses renderContents
-VER=1.21.11
+# 1.21.11 / 26.x: Util moved to net.minecraft.util; AbstractButton uses renderContents
+for VER in 1.21.11 26.1 26.2; do
 for rel in core/gui/screens/TitleScreen.java core/gui/screens/AgreementPopupScreen.java; do
     dest="$ROOT/common/versions/${VER}/src/main/java/org/nokarin/horizonui/$rel"
     [ -f "$dest" ] || continue
@@ -100,24 +114,108 @@ for rel in core/gui/screens/TitleScreen.java core/gui/screens/AgreementPopupScre
     echo "  → common/$VER $rel (Util)"
 done
 img_btn="$ROOT/common/versions/${VER}/src/main/java/org/nokarin/horizonui/core/gui/button/ImageButton.java"
-if [ -f "$img_btn" ]; then
+if [ "$VER" = "1.21.11" ] && [ -f "$img_btn" ]; then
     sed -i 's/protected void renderWidget(/protected void renderContents(/g' "$img_btn"
     echo "  → common/$VER core/gui/button/ImageButton.java (renderContents)"
 fi
+done
+
+echo "Applying MC 26.x render API patches..."
+MIXIN_FILES=(
+    mixin/common/client/ScreenMixin.java
+    mixin/common/client/TitleScreenMixin.java
+    mixin/common/client/UIInterceptorMixin.java
+)
+for ver in 26.1 26.2; do
+    while IFS= read -r -d '' file; do
+        python3 "$ROOT/scripts/patch-26-render-api.py" "$file" "$file"
+    done < <(find "$ROOT/common/versions/${ver}/src/main/java" -name '*.java' -print0)
+    echo "  → common/$ver render API (sources)"
+
+    src="$ROOT/common/src/main/java/org/nokarin/horizonui/core/background/BackgroundBuilder.java"
+    dest="$ROOT/common/versions/${ver}/src/main/java/org/nokarin/horizonui/core/background/BackgroundBuilder.java"
+    mkdir -p "$(dirname "$dest")"
+    python3 "$ROOT/scripts/patch-26-render-api.py" "$src" "$dest"
+    sed -i 's/import net\.minecraft\.resources\.ResourceLocation;/import net.minecraft.resources.Identifier;/g' "$dest" 2>/dev/null || true
+    sed -i 's/ResourceLocation/Identifier/g' "$dest"
+  echo "  → common/$ver BackgroundBuilder"
+
+    for rel in "${MIXIN_FILES[@]}"; do
+        src="$ROOT/common/src/main/java/org/nokarin/horizonui/$rel"
+        dest="$ROOT/common/versions/${ver}/src/main/java/org/nokarin/horizonui/$rel"
+        mkdir -p "$(dirname "$dest")"
+        python3 "$ROOT/scripts/patch-26-render-api.py" "$src" "$dest"
+        echo "  → common/$ver $rel (26.x mixin)"
+    done
+
+    EXTRA_26_SRC=(
+        core/config/screen/ConfigUi.java
+    )
+    for rel in "${EXTRA_26_SRC[@]}"; do
+        src="$ROOT/common/src/main/java/org/nokarin/horizonui/$rel"
+        dest="$ROOT/common/versions/${ver}/src/main/java/org/nokarin/horizonui/$rel"
+        mkdir -p "$(dirname "$dest")"
+        python3 "$ROOT/scripts/patch-26-render-api.py" "$src" "$dest"
+        echo "  → common/$ver $rel (26.x extra)"
+    done
+
+    for rel in core/gui/button/ImageButton.java; do
+        file="$ROOT/common/versions/${ver}/src/main/java/org/nokarin/horizonui/$rel"
+        [ -f "$file" ] || continue
+        sed -i 's/extractWidgetRenderState/extractContents/g' "$file"
+        echo "  → common/$ver $rel (extractContents)"
+    done
+done
+
+echo "Applying MC 26.2 GUI API patches..."
+ver=26.2
+while IFS= read -r -d '' file; do
+    python3 "$ROOT/scripts/patch-26.2-gui-api.py" "$file" "$file"
+done < <(find "$ROOT/common/versions/${ver}/src/main/java" -name '*.java' -print0 2>/dev/null || true)
+echo "  → common/$ver GUI API (sources)"
+
+EXTRA_26_2_GUI=(
+    utils/GameUtils.java
+    mixin/common/client/MinecraftSetScreenMixin.java
+    mixin/common/client/MinecraftWindowTitleMixin.java
+)
+for rel in "${EXTRA_26_2_GUI[@]}"; do
+    src="$ROOT/common/src/main/java/org/nokarin/horizonui/$rel"
+    dest="$ROOT/common/versions/${ver}/src/main/java/org/nokarin/horizonui/$rel"
+    [ -f "$src" ] || continue
+    mkdir -p "$(dirname "$dest")"
+    python3 "$ROOT/scripts/patch-26.2-gui-api.py" "$src" "$dest"
+    echo "  → common/$ver $rel (26.2 GUI)"
+done
+
+fabric_gui_src="$ROOT/fabric/src/main/java/org/nokarin/horizonui/fabric/HorizonUIFabric.java"
+fabric_gui_dest="$ROOT/fabric/versions/${ver}/src/main/java/org/nokarin/horizonui/fabric/HorizonUIFabric.java"
+if [ -f "$fabric_gui_src" ]; then
+    mkdir -p "$(dirname "$fabric_gui_dest")"
+    python3 "$ROOT/scripts/patch-26.2-gui-api.py" "$fabric_gui_src" "$fabric_gui_dest"
+    echo "  → fabric/$ver HorizonUIFabric (26.2 GUI)"
+fi
 
 FORGE_EB7="$ROOT/forge/versions/1.21.11/src/main/java/org/nokarin/horizonui/forge/HorizonUIForge.java"
-for ver in 1.21.6 1.21.10; do
+for ver in 1.21.6 1.21.10 26.1 26.2; do
     dest="$ROOT/forge/versions/${ver}/src/main/java/org/nokarin/horizonui/forge/HorizonUIForge.java"
     mkdir -p "$(dirname "$dest")"
     cp -f "$FORGE_EB7" "$dest"
+    if [[ "$ver" == 26.* ]]; then
+        sed -i 's/ModList\.get()\.getMods()/ModList.getMods()/g' "$dest"
+        sed -i 's/setObfuscationContext("searge")/setObfuscationContext("official")/g' "$dest"
+    fi
     echo "  → forge/$ver HorizonUIForge (EventBus 7)"
 done
 
 NEOFORGE_DIST="$ROOT/neoforge/versions/1.21.11/src/main/java/org/nokarin/horizonui/neoforge/HorizonUINeoForge.java"
-for ver in 1.21.10; do
+for ver in 1.21.10 26.1 26.2; do
     dest="$ROOT/neoforge/versions/${ver}/src/main/java/org/nokarin/horizonui/neoforge/HorizonUINeoForge.java"
     mkdir -p "$(dirname "$dest")"
     cp -f "$NEOFORGE_DIST" "$dest"
+    if [[ "$ver" == 26.* ]]; then
+        sed -i 's/setObfuscationContext("searge")/setObfuscationContext("official")/g' "$dest"
+    fi
     echo "  → neoforge/$ver HorizonUINeoForge (FMLEnvironment.getDist)"
 done
 
