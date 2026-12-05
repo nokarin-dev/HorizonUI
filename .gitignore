@@ -17,8 +17,10 @@ atlassian-ide-plugin.xml
 # Compiled class file
 *.class
 
-# Signature file
+# Signature file and the private keystore directory
 *.keystore
+keystroke/
+horizonui-signing.asc
 
 # Enviroment file
 .env
