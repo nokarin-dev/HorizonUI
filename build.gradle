@@ -6,9 +6,9 @@ plugins {
     id 'dev.architectury.loom' version '1.17-SNAPSHOT' apply false
     id 'dev.architectury.loom-no-remap' version '1.17-SNAPSHOT' apply false
     id 'architectury-plugin' version '3.5-SNAPSHOT'
-    id 'com.gradleup.shadow' version '9.4.1' apply false
-    id 'com.diffplug.spotless' version '8.4.0' apply false
-    id "com.hypherionmc.modutils.modpublisher" version "2.2.1" apply false
+    id 'com.gradleup.shadow' version '9.6.1' apply false
+    id 'com.diffplug.spotless' version '8.12.0' apply false
+    id "com.hypherionmc.modutils.modpublisher" version "2.2.4" apply false
 }
 
 architectury {
@@ -28,7 +28,7 @@ allprojects {
 
     dependencies {
         compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
-        compileOnly 'com.github.spotbugs:spotbugs-annotations:4.9.8'
+        compileOnly 'com.github.spotbugs:spotbugs-annotations:4.10.5'
     }
 
     ext {
