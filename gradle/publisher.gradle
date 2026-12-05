@@ -3,6 +3,7 @@
  */
 
 apply from: rootProject.file('gradle/mc-version.gradle')
+apply from: rootProject.file('gradle/distribution-channel.gradle')
 apply from: rootProject.file('gradle/platform-artifact.gradle')
 
 ext.githubReleaseTitle = { String versionId, String versionLabel ->
@@ -71,6 +72,10 @@ ext.configureHorizonPublisher = { Map cfg ->
     def loaderId = cfg.loaderId
     def displayLoader = cfg.displayLoader ?: loaderId
     def mc = project.minecraft_version
+    def mod = rootProject.findProperty('mod_name') ?: 'horizonui'
+    def curseforgeOutName = "${mod}-${loaderId}-${project.version_id}-${project.version_label}+${mc}-cf.jar"
+    def defaultArtifact = modArtifactTask(project).get()
+    def curseforgeArtifact = project.layout.buildDirectory.file("libs/${curseforgeOutName}")
     def publishVersion = "v${project.version_id}-${project.version_label}+${mc}-${loaderId}"
     def releaseTag = githubReleaseTag(project.version_id.toString(), rawVersionLabel)
     def githubTitle = githubReleaseTitle(project.version_id.toString(), rawVersionLabel)
@@ -96,7 +101,8 @@ ext.configureHorizonPublisher = { Map cfg ->
         setCurseEnvironment('client')
         setJavaVersions(isUnobfuscatedMc(mc.toString()) ? ['Java 25'] as String[] : ['Java 17', 'Java 21'] as String[])
 
-        setArtifact(modArtifactTask(project).get())
+        setArtifact(defaultArtifact)
+        setPlatformArtifact('curseforge', curseforgeArtifact)
         setChangelog changelogFor(project)
 
         github {

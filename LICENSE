@@ -1,63 +1,77 @@
-All Rights Reserved
+HorizonUI Source Available License
 
-Copyright © 2026 by nokarin. All Rights Reserved.
+Copyright © 2026 nokarin. All Rights Reserved.
 
-Note: This license is based on common principles of “All Rights Reserved” and designed to be clear and understandable for community modding use. While not written by a legal professional, it outlines specific usage terms intended to protect the integrity of the HorizonUI project.
+The author wrote these terms for the HorizonUI project. They are not a law firm's advice. This is a source-available license. The source is public so you can read it and send fixes back. It does not give you the right to republish the code or ship your own copy.
 
----
+1. Definitions
 
-TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+"Author" means nokarin.
+"Project" means the HorizonUI source code, the builds the Author publishes, the assets shipped with those builds, and the documentation in the official repository.
+"Official build" means a jar the Author publishes on the official GitHub, Modrinth, or CurseForge page.
+"Background Assets" means visual background files, static or animated, that the Project loads from an external resource pack.
+"Contribution" means a change you submit to the official repository for the Author to review.
 
-1. Definitions:
-   - "Author" refers to nokarin.
-   - "Project" refers to the HorizonUI project, including all associated source code, assets, and documentation.
-   - "You" or "Your" refers to any individual or entity using the Project under this License.
-   - "Background Assets" refers to visual background files (static or animated) supported by the Project via external resource packs.
+2. What you may do
 
-2. Grant of License:
-   You are granted a personal, non-exclusive, non-transferable, and revocable license to use the Project strictly for **non-commercial** and **personal** purposes only, subject to the terms of this License.
+a. Download and use official builds for your own non-commercial play.
+b. Read the source.
+c. Keep a local copy and build it on your machine so you can study it or test a contribution.
+d. Submit a contribution to the official repository. When you do, you give the Author a permanent right to use, change, and ship that contribution as part of the Project. You confirm that the contribution is yours to give.
+e. Show the Project in videos, streams, and screenshots, with credit to nokarin, when the Project is not the product being sold.
+f. Tell other people about the Project by linking to the official pages.
+g. Make, change, and share your own Background Assets. Those files stay yours. Do not put HorizonUI source or an official build inside them.
 
-3. Restrictions:
-   You May NOT:
-   a. Sell, license, rent, or otherwise commercialize the Project or any modifications of it;
-   b. Modify, decompile, reverse engineer, adapt, or create derivative works based on the Project (excluding Background Assets);
-   c. Remove or alter any copyright notices;
-   d. Redistribute the Project in any form except through official links as stated in Section 13;
-   e. Use monetized links (e.g., ad shorteners, paid mirrors) to distribute the Project;
-   f. Use the Project in any way that is unlawful, misleading, or harmful to the community or the Author.
+A public fork that exists only so you can open a pull request is allowed. Publishing that fork as a download is not.
 
-4. Non-Commercial Use:
-   The Project is intended for free, non-commercial use. Monetization (such as ads, subscriptions, or paid access) that relies directly on the Project is not allowed unless explicitly permitted in writing.
+3. What you may not do
 
-5. No Affiliation Disclaimer:
-   HorizonUI is an independent project and is not affiliated with, endorsed by, or associated with any third-party company, game, or brand. Any external background assets used or created by users remain their own responsibility.
+a. Reupload the source, an official build, or a build you made, including on Modrinth, CurseForge, GitHub, or a mirror.
+b. Rebrand the Project, or publish a fork as another mod.
+c. Copy code from the Project into another project.
+d. Sell, rent, sublicense, or otherwise charge for the Project or a modified version of it.
+e. Put a download behind ads, a paid short link, or a paid mirror.
+f. Remove or alter copyright notices.
+g. Use the Project to break the law, or to imply that the Author, or any game or company, made or endorsed your copy.
 
-6. Ownership:
-   All rights, title, and interest in the Project remain with the Author. This License grants usage rights only—it does not transfer ownership of the Project or any part thereof.
+4. Non-commercial use
 
-7. Termination:
-   This License remains valid only while You comply with its terms. If You violate any part of it (such as by redistributing or modifying the Project without permission), Your license will be considered **revoked immediately**. You must cease all use and delete all copies of the Project. Continued use or distribution after termination may result in takedown requests or legal action via platforms or applicable law. The Author may take appropriate action to enforce this.
+Official builds are free for personal play. Ads, subscriptions, or paid access that depend on the Project need the Author's written permission.
 
-8. Disclaimer of Warranties:
-   The Project is provided "AS IS" without warranty of any kind. The Author makes no guarantees of performance, stability, or fitness for any purpose.
+5. No affiliation
 
-9. Limitation of Liability:
-   The Author shall not be held liable for any damages (including data loss, system failure, or other consequences) resulting from the use of the Project.
+HorizonUI is an independent project. It is not affiliated with, endorsed by, or associated with any third-party company, game, or brand. You are responsible for the background files you make or use.
 
-10. Governing Law:
-    This Agreement is governed by the applicable laws of the Author's country (Indonesia) or the user’s local jurisdiction where appropriate.
-    Legal disputes may be addressed through the terms of service of the hosting platform (e.g., Modrinth, CurseForge).
+6. Ownership
 
-11. Entire Agreement:
-    This document constitutes the entire License agreement between You and the Author regarding the use of the Project.
+Copyright in the Project stays with the Author. This license lets you do only what section 2 lists. It does not transfer ownership.
 
-12. Changes to this Agreement:
-    The Author reserves the right to update this License. Material changes will be announced at least 30 days in advance on official channels.
+7. Ending the license
 
-13. Attribution and Sharing Guidelines:
-    a. You may show the Project in videos, livestreams, or screenshots, as long as the Project is not the main monetized content.
-    b. You may share the Project only by linking to the official pages (GitHub, Modrinth, CurseForge, etc.).
-    c. Re-uploading the mod is prohibited unless authorized.
-    d. Clear attribution to the Author ("nokarin") is required in any redistributable or public-facing content involving the Project.
+This license lasts while you follow it. If you break it, it ends. Stop the use that broke it, and delete copies you are no longer allowed to keep. The Author may ask a platform to take down a copy that breaks these terms.
 
-By using the Project, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
+8. No warranty
+
+The Project is provided "AS IS". The Author does not promise that it will work, stay stable, or fit a particular use.
+
+9. Liability
+
+The Author is not liable for damage that results from using the Project, including lost data or a crash.
+
+10. Law
+
+These terms follow the laws of Indonesia, where the Author lives. A host such as Modrinth, CurseForge, or GitHub may also apply its own rules to files stored there.
+
+11. Whole agreement
+
+This file is the whole license between you and the Author for the Project. If a translation disagrees with this English text, this English text wins.
+
+12. Later changes
+
+The Author may update this license. A material change will be announced on the official channels at least 30 days before it takes effect.
+
+13. Credit
+
+Name nokarin when you show the Project in public. Share it by linking to the official pages, not by uploading your own copy.
+
+Using the Project means you have read these terms and agree to them.

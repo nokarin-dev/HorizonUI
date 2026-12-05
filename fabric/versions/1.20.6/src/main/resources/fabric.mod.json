@@ -18,7 +18,7 @@
     "issues": "https://github.strivo.xyz/nekoui-download/issues",
     "discord": "https://discord.gg/PgfBrGrd9b"
   },
-  "license": "All-Rights-Reserved",
+  "license": "Source-Available",
   "icon": "${mod_id}.png",
   "environment": "client",
   "entrypoints": {

@@ -1,0 +1,63 @@
+// Distribution channel for platform-specific builds.
+// - default / modrinth / github: updater enabled
+// - curseforge: updater stripped (CurseForge policy — no runtime downloads from unmoderated sources)
+
+ext.distributionChannel = (rootProject.findProperty('distributionChannel') ?: 'default').toString().toLowerCase()
+ext.updaterEnabled = distributionChannel != 'curseforge'
+ext.isCurseforgeChannel = distributionChannel == 'curseforge'
+
+ext.channelJarSuffix = isCurseforgeChannel ? '-cf' : ''
+
+ext.configureDistributionChannel = { Project p ->
+    def flagsDir = p.layout.buildDirectory.dir('generated/distribution')
+    def flagsFile = flagsDir.map { it.file('org/nokarin/horizonui/core/DistributionFlags.java') }
+
+    def generateFlags = p.tasks.register('generateDistributionFlags') {
+        inputs.property('distributionChannel', p.ext.distributionChannel)
+        inputs.property('updaterEnabled', p.ext.updaterEnabled)
+        outputs.file flagsFile
+        doLast {
+            def out = flagsFile.get().asFile
+            out.parentFile.mkdirs()
+            out.text = """\
+package org.nokarin.horizonui.core;
+
+public final class DistributionFlags {
+    private DistributionFlags() {}
+
+    public static final boolean UPDATER_ENABLED = ${p.ext.updaterEnabled};
+    public static final String CHANNEL = "${p.ext.distributionChannel}";
+}
+""".stripIndent()
+        }
+    }
+
+    p.sourceSets.main.java.srcDir flagsDir
+    p.tasks.named('compileJava').configure { dependsOn generateFlags }
+
+    def mcVer = p.findProperty('minecraft_version')?.toString() ?: ''
+
+    if (!p.ext.updaterEnabled) {
+        def mainJava = p.file('src/main/java').absolutePath
+        p.sourceSets.main.java.exclude { elem ->
+            def path = elem.file.absolutePath
+            if (!path.startsWith(mainJava)) {
+                return false
+            }
+            path.contains("${File.separator}org${File.separator}nokarin${File.separator}horizonui${File.separator}update${File.separator}")
+                    || path.contains("${File.separator}org${File.separator}nokarin${File.separator}horizonui${File.separator}updater${File.separator}")
+        }
+    }
+
+    if (mcVer.startsWith('1.20.')) {
+        if (p.ext.updaterEnabled) {
+            p.sourceSets.main.java.srcDir 'src/updater/java'
+        } else {
+            p.sourceSets.main.java.srcDir 'src/no-updater/java'
+        }
+    } else if (p.ext.updaterEnabled) {
+        p.sourceSets.main.java.srcDir rootProject.file('common/src/updater/java')
+    } else {
+        p.sourceSets.main.java.srcDir rootProject.file('common/src/no-updater/java')
+    }
+}

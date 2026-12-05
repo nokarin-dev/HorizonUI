@@ -1,4 +1,5 @@
 apply from: rootProject.file('gradle/mc-version.gradle')
+apply from: rootProject.file('gradle/distribution-channel.gradle')
 
 def path = project.path
 if (path.contains(':fabric:') || path.contains(':forge:') || path.contains(':neoforge:')) {
@@ -9,7 +10,7 @@ if (path.contains(':fabric:') || path.contains(':forge:') || path.contains(':neo
     def mod = rootProject.findProperty('mod_name') ?: 'horizonui'
     def ver = rootProject.findProperty('version_id') ?: '0.0.0'
     def state = rootProject.findProperty('version_label') ?: 'dev'
-    def outName = "${mod}-${loader}-${ver}-${state}+${mc}.jar"
+    def outName = "${mod}-${loader}-${ver}-${state}+${mc}${channelJarSuffix}.jar"
 
     base {
         archivesName = "${mod}-${loader}-${ver}-${state}+${mc}"

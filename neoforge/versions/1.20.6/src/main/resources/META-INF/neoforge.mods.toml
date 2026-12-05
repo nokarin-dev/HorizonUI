@@ -1,7 +1,7 @@
 modLoader = "javafml"
 loaderVersion = "${fml_version_range}"
 issueTrackerURL = "https://github.strivo.xyz/nekoui-download/issues"
-license = "All Rights Reserved"
+license = "Source-Available"
 
 [[mods]]
 modId = "${mod_id}"

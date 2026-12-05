@@ -1,0 +1,184 @@
+CHANGELOG - HORIZONUI 1.0.0-RC.2 | HIGH
+
+[ ADDED ]
+
+- Separate CurseForge distribution build (`*-cf.jar`) with the auto-updater removed, per CurseForge platform policy.
+
+[ FIXED ]
+
+- Forge and NeoForge 26.x crashing on launch due to bundled SLF4J/Gson conflicting with Java module layers.
+- 26.x JARs missing bundled libraries (abnormally small file size on Fabric, Forge, and NeoForge).
+
+==================================================================
+
+CHANGELOG - HORIZONUI 1.0.0-RC.1 | HIGH
+
+[ ADDED ]
+
+- Initial release for Minecraft 26.1 and 26.2.
+
+[ FIXED ]
+
+- Inaccurate colors on JPG and GIF backgrounds after decode.
+
+==================================================================
+
+CHANGELOG - HORIZONUI 1.0.0-BETA.9 | HIGH
+
+[ ADDED ]
+
+- Settings screen now shows a live preview of the selected background.
+- Settings screen sidebar with Background, Performance, Discord, and General tabs.
+- Discord settings: armor, party, player head, dynamic images, templates, time format, server IP, player count, hardcore obfuscation, AFK timeout, coordinate precision.
+- General settings: Discord advanced options (auto reconnect, debug, verbose, join buttons, reconnect attempts/delay).
+
+[ CHANGED ]
+
+- Animated backgrounds no longer re-decode every frame — much smoother on weaker hardware.
+- Switching backgrounds properly releases old frames from memory.
+- Background animation pauses on sub-menus (world select, options, etc.) so it doesn't eat FPS in the background.
+- Agreement screen no longer re-renders the entire menu behind it.
+- Agreement screen colors now match the rest of HorizonUI.
+- Settings screen redesigned with card layout, toggles, sliders, and chips.
+- Config screen uses blurred animated background.
+- New Customize tab for custom messages, template text, button labels, and config import/export.
+
+[ FIXED ]
+
+- Incorrect colors on JPG backgrounds.
+- GIF backgrounds from resource packs failing to load ("Couldn't seek" error).
+- Pink/purple thumbnails in settings when many backgrounds are installed.
+- Discord RPC crash (`AFUNIXSocketAddress` missing) by bundling junixsocket.
+- Config screen RAM growing over time — thumbnail textures now downscaled, released properly, and no longer reloaded every frame.
+- Rounded UI panels showing gaps on left/right edges.
+
+==================================================================
+
+CHANGELOG - HORIZONUI 1.0.0-BETA.8 | HIGH
+
+[ ADDED ]
+
+- Now tooltip extension will show creator.
+- Now static extension supported without number namespace (background1.png > background.png).
+
+[ CHANGED ]
+
+- Rounding all button background on title screen.
+- Improve background rendering performance.
+- Improve image decode performance.
+- GIF now load faster
+
+==================================================================
+
+CHANGELOG - HORIZONUI 1.0.0-BETA.6 | CRITICAL
+
+[ ADDED ]
+
+- HorizonUI now support gif background.
+
+[ FIXED ]
+
+- Discord Rich Presence not working properly.
+- Memory leak on background system.
+
+[ CHANGED ]
+
+- Switching fps (frame per second) now real time
+
+==================================================================
+
+CHANGELOG - HORIZONUI 1.0.0-BETA.5 | HIGH
+
+[ UI / LAYOUT ]
+
+- Removed custom OptionsScreen.
+- Introducing new HorizonUI mods config UI.
+- Fixed main menu fallback to default ui.
+
+[ UPDATER ]
+
+- Added updater to HorizonUI.
+- Added integrity check to updater before update HorizonUI to prevent vulnerability.
+
+==================================================================
+
+CHANGELOG - HORIZONUI 1.0.0-BETA.4 | MEDIUM
+
+[ INTEGRATION ]
+
+- Added Replay Viewer button from ReplayMod.
+- Added button to open Sodium Screen.
+
+[ UI / LAYOUT ]
+
+- Fixed Auto scroll bug.
+- Fixed Button position corruption.
+- Fixed category switching.
+- Fixed widget event handling.
+
+[ UI / LAYOUT ]
+
+- Improved options screen UI.
+
+==================================================================
+
+CHANGELOG - HORIZONUI 1.0.0-BETA.3 | CRITICAL HOTFIX
+
+[ MIXINS ]
+
+- Fixed game crash on title screen caused by improper screen initialization.
+
+==================================================================
+
+CHANGELOG - HORIZONUI 1.0.0-BETA.2 | MEDIUM
+
+[ BACKGROUND ]
+
+- Fix lag issue when open another screen.
+- Fix background still render on pause screen.
+- Optimize background render for better performance.
+
+[ UI / LAYOUT ]
+
+- Override all minecraft options screen [EXPERIMENTAL].
+
+==================================================================
+
+CHANGELOG - HORIZONUI 1.0.0-BETA.1 | LOW
+
+[ UI / LAYOUT ]
+
+- Revamped agreement screen UI.
+- Improved overall UI layout structure.
+- Fixed banner being overlapped by gradient background.
+- Disabled beta notice interaction.
+- Fixed HorizonUI banner visibility issue.
+- Fixed beta notice and feedback button visibility in Clean Mode.
+
+[ EXTENSION ]
+
+- Added extension detection system.
+
+==================================================================
+
+CHANGELOG - HORIZONUI 1.0.0-BETA | LOW
+
+[ UI / LAYOUT ]
+
+- New title screen UI
+
+[ CONFIG ]
+
+- Auto-update toggle in settings
+
+[ UPDATER ]
+
+- Update notification system
+
+[ BACKGROUND ]
+
+- ImageSTB-based image rendering implementation
+
+[ MIXINS ]
+
+- Crash caused by Forge mixin conflicts

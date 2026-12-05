@@ -3,6 +3,8 @@ plugins {
 }
 
 apply from: rootProject.file('gradle/mc-version.gradle')
+apply from: rootProject.file('gradle/distribution-channel.gradle')
+configureDistributionChannel(project)
 applyLoomPlugin(project)
 apply from: rootProject.file('gradle/minecraft-deps.gradle')
 apply from: rootProject.file('gradle/spotless-config.gradle')

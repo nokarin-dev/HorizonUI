@@ -17,7 +17,7 @@
     "issues": "https://github.com/nokarin-dev/horizonui/issues",
     "discord": "https://discord.gg/PgfBrGrd9b"
   },
-  "license": "All-Rights-Reserved",
+  "license": "Source-Available",
   "icon": "${mod_id}.png",
   "environment": "client",
   "entrypoints": {

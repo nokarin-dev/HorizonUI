@@ -1,0 +1,34 @@
+apply from: rootProject.file('gradle/mc-version.gradle')
+
+ext.bundledRuntimeCoordinates = { Project p ->
+    [
+        "net.lenni0451:Reflect:${p.reflect_version}",
+        "com.twelvemonkeys.common:common-image:${p.imageio_version}",
+        "com.twelvemonkeys.common:common-io:${p.imageio_version}",
+        "com.twelvemonkeys.common:common-lang:${p.imageio_version}",
+        "com.twelvemonkeys.imageio:imageio-core:${p.imageio_version}",
+        "com.twelvemonkeys.imageio:imageio-metadata:${p.imageio_version}",
+        "com.twelvemonkeys.imageio:imageio-jpeg:${p.imageio_version}",
+        "io.github.cdagaming:DiscordIPC:${p.discord_ipc}",
+        "com.kohlschutter.junixsocket:junixsocket-common:${p.junixsocket_version}",
+        "com.kohlschutter.junixsocket:junixsocket-native-common:${p.junixsocket_version}",
+    ]
+}
+
+// Remapped MC: Loom/Forge jar-in-jar via include() on modImplementation / forgeRuntimeLibrary.
+// Fabric / Forge / NeoForge 26.x: merge bundled libs into shadowJar; strip MC-provided packages
+// (see shadow-jar-filters.gradle). Forge jar-in-jar via thin jar was unreliable at runtime.
+ext.configureBundledRuntimeDeps = { Project p, boolean forgeRuntime = false ->
+    def mc = p.minecraft_version.toString()
+    p.dependencies {
+        bundledRuntimeCoordinates(p).each { coord ->
+            if (isUnobfuscatedMc(mc)) {
+                shadowCommon(implementation(include(coord)))
+            } else if (forgeRuntime) {
+                forgeRuntimeLibrary(implementation(include(coord)))
+            } else {
+                modImplementation(include(coord))
+            }
+        }
+    }
+}

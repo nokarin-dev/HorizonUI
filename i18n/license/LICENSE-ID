@@ -1,0 +1,79 @@
+Lisensi Source Available HorizonUI
+
+Hak Cipta © 2026 nokarin. Semua Hak Dilindungi.
+
+Penulis menyusun syarat ini untuk proyek HorizonUI. Teks ini bukan nasihat dari firma hukum. Ini lisensi source-available. Sumber dibuka supaya Anda bisa membacanya dan mengirim perbaikan. Lisensi ini tidak memberi hak untuk menerbitkan ulang kode atau merilis salinan Anda sendiri.
+
+Jika terjemahan ini berbeda dari berkas LICENSE berbahasa Inggris, teks Inggris yang berlaku.
+
+1. Definisi
+
+"Penulis" adalah nokarin.
+"Proyek" adalah kode sumber HorizonUI, build yang Penulis terbitkan, aset yang ikut dalam build itu, dan dokumentasi di repositori resmi.
+"Build resmi" adalah jar yang Penulis terbitkan di halaman resmi GitHub, Modrinth, atau CurseForge.
+"Aset Latar" adalah berkas latar visual, diam atau bergerak, yang Proyek muat dari resource pack luar.
+"Kontribusi" adalah perubahan yang Anda kirim ke repositori resmi untuk ditinjau Penulis.
+
+2. Yang boleh Anda lakukan
+
+a. Mengunduh dan memakai build resmi untuk permainan pribadi yang non-komersial.
+b. Membaca kode sumber.
+c. Menyimpan salinan lokal dan membangunnya di komputer Anda untuk mempelajari kode atau menguji kontribusi.
+d. Mengirim kontribusi ke repositori resmi. Dengan mengirimnya, Anda memberi Penulis hak tetap untuk memakai, mengubah, dan merilis kontribusi itu sebagai bagian dari Proyek. Anda menyatakan bahwa kontribusi itu memang hak Anda untuk diberikan.
+e. Menampilkan Proyek di video, siaran, dan tangkapan layar, dengan kredit ke nokarin, selama Proyek bukan produk yang dijual.
+f. Memberitahu orang lain tentang Proyek dengan menaut ke halaman resmi.
+g. Membuat, mengubah, dan membagikan Aset Latar Anda sendiri. Berkas itu tetap milik Anda. Jangan memasukkan kode sumber HorizonUI atau build resmi ke dalamnya.
+
+Fork publik yang ada hanya untuk membuka pull request diperbolehkan. Menerbitkan fork itu sebagai unduhan tidak diperbolehkan.
+
+3. Yang tidak boleh Anda lakukan
+
+a. Mengunggah ulang sumber, build resmi, atau build yang Anda buat, termasuk di Modrinth, CurseForge, GitHub, atau cermin.
+b. Mengganti merek Proyek, atau menerbitkan fork sebagai mod lain.
+c. Menyalin kode dari Proyek ke proyek lain.
+d. Menjual, menyewakan, mensublisensikan, atau memungut bayaran untuk Proyek atau versi ubahannya.
+e. Menaruh unduhan di balik iklan, tautan berbayar, atau cermin berbayar.
+f. Menghapus atau mengubah pemberitahuan hak cipta.
+g. Memakai Proyek untuk melanggar hukum, atau menyiratkan bahwa Penulis, atau permainan atau perusahaan mana pun, membuat atau mendukung salinan Anda.
+
+4. Pemakaian non-komersial
+
+Build resmi gratis untuk permainan pribadi. Iklan, langganan, atau akses berbayar yang bergantung pada Proyek membutuhkan izin tertulis dari Penulis.
+
+5. Tidak ada afiliasi
+
+HorizonUI adalah proyek independen. Proyek ini tidak berafiliasi dengan, didukung oleh, atau terkait dengan perusahaan, permainan, atau merek pihak ketiga mana pun. Anda bertanggung jawab atas berkas latar yang Anda buat atau pakai.
+
+6. Kepemilikan
+
+Hak cipta Proyek tetap pada Penulis. Lisensi ini hanya mengizinkan hal yang tercantum di bagian 2. Lisensi ini tidak memindahkan kepemilikan.
+
+7. Berakhirnya lisensi
+
+Lisensi ini berlaku selama Anda mematuhinya. Jika Anda melanggarnya, lisensi berakhir. Hentikan pemakaian yang melanggar, dan hapus salinan yang tidak lagi boleh Anda simpan. Penulis dapat meminta platform menurunkan salinan yang melanggar syarat ini.
+
+8. Tanpa jaminan
+
+Proyek disediakan "APA ADANYA". Penulis tidak menjanjikan bahwa Proyek akan berjalan, tetap stabil, atau cocok untuk tujuan tertentu.
+
+9. Tanggung jawab
+
+Penulis tidak bertanggung jawab atas kerugian akibat pemakaian Proyek, termasuk data yang hilang atau kerusakan.
+
+10. Hukum
+
+Syarat ini mengikuti hukum Indonesia, tempat Penulis tinggal. Layanan seperti Modrinth, CurseForge, atau GitHub juga dapat menerapkan aturannya sendiri pada berkas yang disimpan di sana.
+
+11. Keseluruhan perjanjian
+
+Berkas ini adalah seluruh lisensi antara Anda dan Penulis untuk Proyek. Jika terjemahan berbeda dari teks Inggris, teks Inggris yang menang.
+
+12. Perubahan kemudian
+
+Penulis dapat memperbarui lisensi ini. Perubahan yang material akan diumumkan di kanal resmi paling lambat 30 hari sebelum berlaku.
+
+13. Kredit
+
+Sebut nokarin saat Anda menampilkan Proyek di depan umum. Bagikan Proyek dengan menaut ke halaman resmi, bukan dengan mengunggah salinan Anda sendiri.
+
+Memakai Proyek berarti Anda telah membaca syarat ini dan menyetujuinya.

@@ -12,7 +12,7 @@ if [ ! -d "$DOCS" ]; then
 fi
 
 cp -f "$ROOT/Changes.md" "$DOCS/update/changelog.md"
-cp -f "$ROOT/versions/update.json" "$DOCS/update/update.json"
+cp -f "$ROOT/update/update.json" "$DOCS/update/update.json"
 
 python3 - "$ROOT/Changes.md" "$DOCS/update/changelog.txt" <<'PY'
 import re

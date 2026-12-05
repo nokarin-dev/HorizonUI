@@ -1,7 +1,7 @@
 import groovy.json.JsonSlurper
 
 ext.changelogFor = { proj ->
-    def updateJsonFile = rootProject.file("versions/update.json")
+    def updateJsonFile = rootProject.file("update/update.json")
     def updateJson = new JsonSlurper().parse(updateJsonFile)
 
     def rawMcVersion = proj.minecraft_version.toString()

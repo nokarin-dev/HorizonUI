@@ -15,6 +15,8 @@ All notable changes to HorizonUI will be documented here.
 
 ### Release Candidates
 
+- **Unreleased** - [ CRITICAL ] NeoForge 26.2 no longer crashes at startup after ModListScreen moved packages. The mods button opens Better ModList when that mod is installed, and falls back to the loader list otherwise.
+- **v1.0.0-rc.2 - 2026-08-06** - [ HIGH ] Fixed Forge and NeoForge 26.x launch crashes and incomplete JARs. CurseForge builds ship without the auto-updater. Improved release pipeline and Java 25 compatibility for 26.x.
 - **v1.0.0-rc.1 - 2026-08-02** - [ HIGH ] First release candidate for all supported versions. Fixed inaccurate colors on JPG and GIF backgrounds. Initial release for Minecraft 26.1 and 26.2.
 
 ### Beta Releases
@@ -32,6 +34,24 @@ All notable changes to HorizonUI will be documented here.
 ## Stable Release Versions
 
 ## Beta Release Versions
+
+## Unreleased
+
+### Fixed
+
+- NeoForge 26.2 startup crash (`NoClassDefFoundError: ModListScreen`) after NeoForge moved the mod list screen.
+- Mods button now opens Better ModList when it is installed. If that screen cannot be created, the loader mod list is used instead.
+
+## HorizonUI 1.0.0-RC.2 - 2026-08-06
+
+### Added
+
+- Separate CurseForge distribution build (`*-cf.jar`) with the auto-updater removed, per CurseForge platform policy.
+
+### Fixed
+
+- Forge and NeoForge 26.x crashing on launch due to bundled SLF4J/Gson conflicting with Java module layers.
+- 26.x JARs missing bundled libraries (abnormally small file size on Fabric, Forge, and NeoForge).
 
 ## HorizonUI 1.0.0-RC.1 - 2026-08-02
 

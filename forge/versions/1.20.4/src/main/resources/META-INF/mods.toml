@@ -1,6 +1,6 @@
 modLoader = "javafml"
 loaderVersion = "${fml_version_range}"
-license = "All Rights Reserved."
+license = "Source-Available"
 logoFile = "${mod_id}.png"
 credits = "All Contributor Of Han's Projects"
 issueTrackerURL = "https://github.strivo.xyz/nekoui-download/issues"

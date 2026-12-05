@@ -12,6 +12,8 @@ apply from: rootProject.file('gradle/spotless-config.gradle')
 apply from: rootProject.file('gradle/changelog.gradle')
 apply from: rootProject.file('gradle/jar-naming.gradle')
 apply from: rootProject.file('gradle/platform-common-deps.gradle')
+apply from: rootProject.file('gradle/bundled-runtime-deps.gradle')
+apply from: rootProject.file('gradle/shadow-jar-filters.gradle')
 apply from: rootProject.file('gradle/publisher.gradle')
 
 repositories {
@@ -50,22 +52,11 @@ dependencies {
         }
     }
 
-    implementation(include("net.lenni0451:Reflect:$project.reflect_version"))
-
-    // ImageIO Implementation
-    implementation(include("com.twelvemonkeys.common:common-image:$project.imageio_version"))
-    implementation(include("com.twelvemonkeys.common:common-io:$project.imageio_version"))
-    implementation(include("com.twelvemonkeys.common:common-lang:$project.imageio_version"))
-    implementation(include("com.twelvemonkeys.imageio:imageio-core:$project.imageio_version"))
-    implementation(include("com.twelvemonkeys.imageio:imageio-metadata:$project.imageio_version"))
-    implementation(include("com.twelvemonkeys.imageio:imageio-jpeg:$project.imageio_version"))
-
-    // DiscordRPC Implementation
-    implementation(include("io.github.cdagaming:DiscordIPC:$project.discord_ipc"))
-    implementation(include("com.kohlschutter.junixsocket:junixsocket-common:$project.junixsocket_version"))
-    implementation(include("com.kohlschutter.junixsocket:junixsocket-native-common:$project.junixsocket_version"))
+    configureBundledRuntimeDeps(project, false)
 
 }
+
+configureShadowJarFilters(project)
 
 configureCommonProjectDeps('transformProductionFabric')
 

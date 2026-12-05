@@ -1,0 +1,41 @@
+apply from: rootProject.file('gradle/mc-version.gradle')
+
+// Libraries Minecraft / Forge already provide as named modules — never merge flat into shadow JARs.
+ext.MC_PROVIDED_SHADOW_GROUPS = [
+    'org.slf4j',
+    'com.google.code.gson',
+    'com.google.guava',
+    'org.apache.commons',
+    'org.apache.logging.log4j',
+    'org.apache.logging',
+    'commons-codec',
+    'commons-io',
+    'commons-logging',
+]
+
+ext.MC_PROVIDED_SHADOW_PATHS = [
+    'org/slf4j/',
+    'com/google/gson/',
+    'com/google/common/',
+    'org/apache/commons/',
+    'org/apache/logging/',
+    'org/jetbrains/',
+    'javax/annotation/',
+    'it/unimi/dsi/',
+    'META-INF/versions/',
+]
+
+// Fabric 26.x: shadowJar merges bundled libs — strip MC-provided packages if they slip in.
+ext.configureShadowJarFilters = { Project p ->
+    p.configurations.named('shadowCommon').configure {
+        MC_PROVIDED_SHADOW_GROUPS.each { group ->
+            exclude group: group
+        }
+    }
+    p.tasks.named('shadowJar') {
+        MC_PROVIDED_SHADOW_PATHS.each { path ->
+            exclude path + '**'
+        }
+        exclude '**/module-info.class'
+    }
+}
