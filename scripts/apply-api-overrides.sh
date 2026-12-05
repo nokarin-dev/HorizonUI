@@ -24,7 +24,7 @@ for ver in 1.21.3 1.21.4; do copy_template "_template_1.21.2+" "$ver"; done
 for ver in 1.21.5; do copy_template "_template_1.21.5+" "$ver"; done
 for ver in 1.21.6; do copy_template "_template_1.21.6+" "$ver"; done
 for ver in 1.21.10; do copy_template "_template_1.21.10+" "$ver"; done
-for ver in 26.1 26.2; do copy_template "_template_26.1+" "$ver"; done
+for ver in 26.1 26.2 26.3; do copy_template "_template_26.1+" "$ver"; done
 
 VER=1.21.11
 TEMPLATE="_template_1.21.10+"
@@ -60,7 +60,7 @@ for rel in "${IDENT_FILES[@]}"; do
     echo "  → common/$VER $rel (Identifier)"
 done
 
-for VER in 26.1 26.2; do
+for VER in 26.1 26.2 26.3; do
     for rel in "${IDENT_FILES[@]}"; do
         src="$ROOT/common/src/main/java/org/nokarin/horizonui/$rel"
         dest="$ROOT/common/versions/${VER}/src/main/java/org/nokarin/horizonui/$rel"
@@ -83,10 +83,10 @@ INPUT_FILES=(
     core/gui/button/TextIconButton.java
 )
 
-for ver in 1.21.10 1.21.11 26.1 26.2; do
+for ver in 1.21.10 1.21.11 26.1 26.2 26.3; do
     for rel in "${INPUT_FILES[@]}"; do
         src="$ROOT/common/src/main/java/org/nokarin/horizonui/$rel"
-        if [ "$ver" = "1.21.11" ] || [ "$ver" = "26.1" ] || [ "$ver" = "26.2" ]; then
+        if [ "$ver" = "1.21.11" ] || [ "$ver" = "26.1" ] || [ "$ver" = "26.2" ] || [ "$ver" = "26.3" ]; then
             ident_src="$ROOT/common/versions/${ver}/src/main/java/org/nokarin/horizonui/$rel"
             for ident_rel in "${IDENT_FILES[@]}"; do
                 if [ "$ident_rel" = "$rel" ] && [ -f "$ident_src" ]; then
@@ -106,7 +106,7 @@ for ver in 1.21.10 1.21.11 26.1 26.2; do
 done
 
 # 1.21.11 / 26.x: Util moved to net.minecraft.util; AbstractButton uses renderContents
-for VER in 1.21.11 26.1 26.2; do
+for VER in 1.21.11 26.1 26.2 26.3; do
 for rel in core/gui/screens/TitleScreen.java core/gui/screens/AgreementPopupScreen.java; do
     dest="$ROOT/common/versions/${VER}/src/main/java/org/nokarin/horizonui/$rel"
     [ -f "$dest" ] || continue
@@ -126,7 +126,7 @@ MIXIN_FILES=(
     mixin/common/client/TitleScreenMixin.java
     mixin/common/client/UIInterceptorMixin.java
 )
-for ver in 26.1 26.2; do
+for ver in 26.1 26.2 26.3; do
     while IFS= read -r -d '' file; do
         python3 "$ROOT/scripts/patch-26-render-api.py" "$file" "$file"
     done < <(find "$ROOT/common/versions/${ver}/src/main/java" -name '*.java' -print0)
@@ -168,17 +168,17 @@ for ver in 26.1 26.2; do
 done
 
 echo "Applying MC 26.2 GUI API patches..."
-ver=26.2
-while IFS= read -r -d '' file; do
-    python3 "$ROOT/scripts/patch-26.2-gui-api.py" "$file" "$file"
-done < <(find "$ROOT/common/versions/${ver}/src/main/java" -name '*.java' -print0 2>/dev/null || true)
-echo "  → common/$ver GUI API (sources)"
-
 EXTRA_26_2_GUI=(
     utils/GameUtils.java
     mixin/common/client/MinecraftSetScreenMixin.java
     mixin/common/client/MinecraftWindowTitleMixin.java
 )
+for ver in 26.2 26.3; do
+while IFS= read -r -d '' file; do
+    python3 "$ROOT/scripts/patch-26.2-gui-api.py" "$file" "$file"
+done < <(find "$ROOT/common/versions/${ver}/src/main/java" -name '*.java' -print0 2>/dev/null || true)
+echo "  → common/$ver GUI API (sources)"
+
 for rel in "${EXTRA_26_2_GUI[@]}"; do
     src="$ROOT/common/src/main/java/org/nokarin/horizonui/$rel"
     dest="$ROOT/common/versions/${ver}/src/main/java/org/nokarin/horizonui/$rel"
@@ -195,9 +195,10 @@ if [ -f "$fabric_gui_src" ]; then
     python3 "$ROOT/scripts/patch-26.2-gui-api.py" "$fabric_gui_src" "$fabric_gui_dest"
     echo "  → fabric/$ver HorizonUIFabric (26.2 GUI)"
 fi
+done
 
 FORGE_EB7="$ROOT/forge/versions/1.21.11/src/main/java/org/nokarin/horizonui/forge/HorizonUIForge.java"
-for ver in 1.21.6 1.21.10 26.1 26.2; do
+for ver in 1.21.6 1.21.10 26.1 26.2 26.3; do
     dest="$ROOT/forge/versions/${ver}/src/main/java/org/nokarin/horizonui/forge/HorizonUIForge.java"
     mkdir -p "$(dirname "$dest")"
     cp -f "$FORGE_EB7" "$dest"
@@ -209,7 +210,7 @@ for ver in 1.21.6 1.21.10 26.1 26.2; do
 done
 
 NEOFORGE_DIST="$ROOT/neoforge/versions/1.21.11/src/main/java/org/nokarin/horizonui/neoforge/HorizonUINeoForge.java"
-for ver in 1.21.10 26.1 26.2; do
+for ver in 1.21.10 26.1 26.2 26.3; do
     dest="$ROOT/neoforge/versions/${ver}/src/main/java/org/nokarin/horizonui/neoforge/HorizonUINeoForge.java"
     mkdir -p "$(dirname "$dest")"
     cp -f "$NEOFORGE_DIST" "$dest"

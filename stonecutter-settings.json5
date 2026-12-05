@@ -14,6 +14,7 @@
     "1.21.10": ["common", "fabric", "forge", "neoforge"],
     "1.21.11": ["common", "fabric", "forge", "neoforge"],
     "26.1": ["common", "fabric", "forge", "neoforge"],
-    "26.2": ["common", "fabric", "forge", "neoforge"]
+    "26.2": ["common", "fabric", "forge", "neoforge"],
+    "26.3": ["common", "fabric", "forge", "neoforge"]
   }
 }

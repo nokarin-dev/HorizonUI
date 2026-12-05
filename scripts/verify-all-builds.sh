@@ -19,9 +19,10 @@ declare -A VERSION_LOADERS=(
     [1.21.11]="fabric forge neoforge"
     [26.1]="fabric forge neoforge"
     [26.2]="fabric forge neoforge"
+    [26.3]="fabric forge neoforge"
 )
 
-VERSIONS=(1.20.1 1.20.2 1.20.4 1.20.6 1.21.1 1.21.3 1.21.4 1.21.5 1.21.6 1.21.10 1.21.11 26.1 26.2)
+VERSIONS=(1.20.1 1.20.2 1.20.4 1.20.6 1.21.1 1.21.3 1.21.4 1.21.5 1.21.6 1.21.10 1.21.11 26.1 26.2 26.3)
 
 MOD_VER="$(grep '^version_id=' gradle.properties | cut -d= -f2)"
 MOD_STATE="$(grep '^version_label=' gradle.properties | cut -d= -f2)"

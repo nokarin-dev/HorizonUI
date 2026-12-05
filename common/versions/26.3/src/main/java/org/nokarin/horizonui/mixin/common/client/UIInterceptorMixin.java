@@ -1,0 +1,29 @@
+/**
+ * Copyright © 2026 nokarin. All Rights Reserved.
+ * <p>
+ * HorizonUI Source Available License. The terms are in the LICENSE file.
+ * You may read this file and submit a contribution to the official repository.
+ * You may not redistribute, rebrand, or publish a copy of this code.
+ */
+package org.nokarin.horizonui.mixin.common.client;
+
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(TitleScreen.class)
+public abstract class UIInterceptorMixin {
+    @Inject(method = "extractBackground", at = @At("HEAD"), cancellable = true)
+    private void horizonui$onRenderBackground(GuiGraphicsExtractor guiGraphics, int i, int j, float f, CallbackInfo ci) {
+        Screen screen = (Screen) (Object) this;
+
+        if (!screen.getClass().getName().startsWith("org.nokarin.horizonui")) {
+            ci.cancel();
+        }
+    }
+}

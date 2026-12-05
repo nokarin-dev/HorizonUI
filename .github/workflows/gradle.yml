@@ -76,6 +76,10 @@ jobs:
             java: "25"
             loaders: fabric forge neoforge
             task: shadowJar
+          - version: "26.3"
+            java: "25"
+            loaders: fabric forge neoforge
+            task: shadowJar
 
     steps:
       - uses: actions/checkout@v7
