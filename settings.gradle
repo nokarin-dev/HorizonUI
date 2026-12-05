@@ -26,6 +26,12 @@ plugins {
     id 'com.hypherionmc.modutils.modpublisher' version '2.2.4' apply false
 }
 
+stonecutter {
+    // This build is Groovy. 0.10 uses a Kotlin controller unless this is set.
+    kotlinController = false
+    centralScript = 'build.gradle'
+}
+
 stonecutter.create(rootProject, file('stonecutter-settings.json5'))
 
 // Loom remapJar copies JARs via java.io.tmpdir; keep temp files on the project disk.
