@@ -17,7 +17,7 @@ pluginManagement {
 
 plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
-    id 'dev.kikugie.stonecutter' version '0.7.9'
+    id 'dev.kikugie.stonecutter' version '0.10.1'
     id 'dev.architectury.loom' version '1.17-SNAPSHOT' apply false
     id 'dev.architectury.loom-no-remap' version '1.17-SNAPSHOT' apply false
     id 'architectury-plugin' version '3.5-SNAPSHOT' apply false
