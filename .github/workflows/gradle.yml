@@ -2,34 +2,109 @@ name: Build HorizonUI
 
 on:
   push:
-    branches: [ "mc/*", "main", "develop" ]
+    branches: [main]
   pull_request:
-    branches: [ "mc/*", "main", "develop" ]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Minecraft ${{ matrix.version }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: "1.20.1"
+            java: "21"
+            loaders: fabric forge
+            task: remapJar
+          - version: "1.20.2"
+            java: "21"
+            loaders: fabric forge neoforge
+            task: remapJar
+          - version: "1.20.4"
+            java: "21"
+            loaders: fabric forge neoforge
+            task: remapJar
+          - version: "1.20.6"
+            java: "21"
+            loaders: fabric forge neoforge
+            task: remapJar
+          - version: "1.21.1"
+            java: "21"
+            loaders: fabric forge neoforge
+            task: remapJar
+          - version: "1.21.3"
+            java: "21"
+            loaders: fabric forge neoforge
+            task: remapJar
+          - version: "1.21.4"
+            java: "21"
+            loaders: fabric forge neoforge
+            task: remapJar
+          - version: "1.21.5"
+            java: "21"
+            loaders: fabric forge neoforge
+            task: remapJar
+          - version: "1.21.6"
+            java: "21"
+            loaders: fabric forge neoforge
+            task: remapJar
+          - version: "1.21.10"
+            java: "21"
+            loaders: fabric forge neoforge
+            task: remapJar
+          - version: "1.21.11"
+            java: "21"
+            loaders: fabric forge neoforge
+            task: remapJar
+          - version: "26.1"
+            java: "25"
+            loaders: fabric forge neoforge
+            task: shadowJar
+          - version: "26.2"
+            java: "25"
+            loaders: fabric forge neoforge
+            task: shadowJar
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up JDK 21
+      - name: Set up JDK ${{ matrix.java }}
         uses: actions/setup-java@v4
         with:
-          java-version: '21'
-          distribution: 'temurin'
+          java-version: ${{ matrix.java }}
+          distribution: temurin
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Set Gradlew Executable
-        run: chmod +x ./gradlew
+      - name: Prepare Loom temp directory
+        run: mkdir -p build/tmp
 
-      - name: Build active Stonecutter version
-        run: ./gradlew :fabric:1.21.1:remapJar --no-daemon
-
-      - name: Build all Stonecutter versions
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/mc/')
-        run: ./gradlew :fabric:1.21.1:remapJar :forge:1.21.1:remapJar :neoforge:1.21.1:remapJar --no-daemon
+      - name: Build Minecraft ${{ matrix.version }}
+        env:
+          HORIZONUI_BUILD_TMP: ${{ github.workspace }}/build/tmp
+          TMPDIR: ${{ github.workspace }}/build/tmp
+          JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=${{ github.workspace }}/build/tmp
+          MC_VERSION: ${{ matrix.version }}
+          MC_LOADERS: ${{ matrix.loaders }}
+          MC_TASK: ${{ matrix.task }}
+        run: |
+          chmod +x ./gradlew
+          tasks=()
+          for loader in $MC_LOADERS; do
+            tasks+=(":${loader}:${MC_VERSION}:${MC_TASK}")
+          done
+          ./gradlew --no-daemon --console=plain \
+            -I gradle/loom-tmpdir.init.gradle \
+            "${tasks[@]}"
