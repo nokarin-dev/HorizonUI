@@ -20,16 +20,17 @@ import org.nokarin.horizonui.core.gui.layout.Spacing;
 import org.nokarin.horizonui.core.gui.layout.UIAnchor;
 import org.nokarin.horizonui.core.gui.widget.AnimatedWidget;
 
-import net.minecraft.util.Util;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
+import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.systems.RenderSystem;
 import org.jetbrains.annotations.NotNull;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -262,10 +263,10 @@ public class AgreementPopupScreen extends Screen {
     int button = event.button();
 
         if (hoveredLink != null) {
-            String url = hoveredLink;
+            URI url = URI.create(hoveredLink);
             Minecraft.getInstance().setScreenAndShow(new ConfirmLinkScreen(open -> {
                 if (open) {
-                    Util.getPlatform().openUri(url);
+                    Blaze3D.openUri(url);
                 }
                 Minecraft.getInstance().setScreenAndShow(this);
             }, url, false));

@@ -8,6 +8,7 @@
 package org.nokarin.horizonui.core.config.screen;
 
 import net.minecraft.client.input.KeyEvent;
+import org.lwjgl.sdl.SDLKeycode;
 import net.minecraft.client.input.MouseButtonEvent;
 
 import org.nokarin.horizonui.utils.McCompat;
@@ -622,19 +623,18 @@ public class ConfigScreen extends Screen {
 
   @Override
   public boolean keyPressed(KeyEvent event) {
-    int keyCode = event.key();
-    int scanCode = event.scancode();
-    int modifiers = event.modifiers();
+    // 26.3 key() is the physical scancode. keycode() is the semantic key.
+    int keyCode = event.keycode();
 
-    if (keyCode == 256) {
+    if (keyCode == SDLKeycode.SDLK_ESCAPE) {
       Minecraft.getInstance().setScreenAndShow(parent);
       return true;
     }
-    if (tab == 1 && (keyCode == 45 || keyCode == 333 || keyCode == 263)) {
+    if (tab == 1 && (keyCode == SDLKeycode.SDLK_MINUS || keyCode == SDLKeycode.SDLK_KP_MINUS || keyCode == SDLKeycode.SDLK_LEFT)) {
       fps = Math.max(1, fps - 1);
       return true;
     }
-    if (tab == 1 && (keyCode == 61 || keyCode == 521 || keyCode == 334 || keyCode == 262)) {
+    if (tab == 1 && (keyCode == SDLKeycode.SDLK_EQUALS || keyCode == SDLKeycode.SDLK_KP_PLUS || keyCode == SDLKeycode.SDLK_RIGHT)) {
       fps = Math.min(60, fps + 1);
       return true;
     }

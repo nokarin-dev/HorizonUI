@@ -42,6 +42,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class BackgroundRenderer {
@@ -236,18 +237,23 @@ public class BackgroundRenderer {
                 String packId = res.get().sourcePackId();
                 Pack pack = Minecraft.getInstance().getResourcePackRepository().getPack(packId);
                 if (pack != null) {
-                    try (PackResources resources = pack.open()) {
-                        IoSupplier<InputStream> supplier = resources.getRootResource("pack.mcmeta");
-                        if (supplier != null) {
-                            try (InputStream is = supplier.get()) {
-                                JsonObject json = JsonParser.parseReader(
-                                        new InputStreamReader(is, StandardCharsets.UTF_8)).getAsJsonObject();
-                                if (json.has("pack")) {
-                                    JsonObject packObj = json.getAsJsonObject("pack");
-                                    if (packObj.has("creator")) {
-                                        String creator = packObj.get("creator").getAsString();
-                                        CREATOR_CACHE.put(bgName, creator);
-                                        return creator;
+                    try (Stream<PackResources> opened = pack.open()) {
+                        for (PackResources resources : opened.toList()) {
+                            try (resources) {
+                                IoSupplier<InputStream> supplier = resources.getRootResource("pack.mcmeta");
+                                if (supplier == null) {
+                                    continue;
+                                }
+                                try (InputStream is = supplier.get()) {
+                                    JsonObject json = JsonParser.parseReader(
+                                            new InputStreamReader(is, StandardCharsets.UTF_8)).getAsJsonObject();
+                                    if (json.has("pack")) {
+                                        JsonObject packObj = json.getAsJsonObject("pack");
+                                        if (packObj.has("creator")) {
+                                            String creator = packObj.get("creator").getAsString();
+                                            CREATOR_CACHE.put(bgName, creator);
+                                            return creator;
+                                        }
                                     }
                                 }
                             }

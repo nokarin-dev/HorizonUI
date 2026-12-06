@@ -7,6 +7,7 @@
  */
 package org.nokarin.horizonui.core.gui.screens;
 
+import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.ChatFormatting;
@@ -24,7 +25,6 @@ import org.nokarin.horizonui.core.gui.widget.AnimatedWidget;
 import org.nokarin.horizonui.utils.ModUtils;
 import org.nokarin.horizonui.utils.McCompat;
 
-import net.minecraft.util.Util;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
@@ -37,6 +37,7 @@ import org.jetbrains.annotations.NotNull;
 import com.mojang.realmsclient.RealmsMainScreen;
 
 import java.lang.reflect.Method;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -123,11 +124,11 @@ public class TitleScreen extends Screen {
         }
 
         headerLayout.add(new ImageButton(0, 0, 65, 16, SUPPORT_TEXTURE, button -> {
-            Util.getPlatform().openUri("https://ko-fi.com/nokarin");
+            Blaze3D.openUri(URI.create("https://ko-fi.com/nokarin"));
         }, Component.translatable("horizonui.menu.support")));
 
         headerLayout.add(new ImageButton(0, 0, 55, 16, DISCORD_TEXTURE, button -> {
-            Util.getPlatform().openUri("https://discord.gg/PgfBrGrd9b");
+            Blaze3D.openUri(URI.create("https://discord.gg/PgfBrGrd9b"));
         }, Component.translatable("horizonui.menu.discord")));
 
         if (ModUtils.isModLoaded("replaymod")) {
@@ -156,7 +157,7 @@ public class TitleScreen extends Screen {
         }
 
         headerLayout.add(new ImageButton(0, 0, 16, 16, OPTIONS_TEXTURE,
-                button -> this.minecraft.setScreenAndShow(new OptionsScreen(this, this.minecraft.options, false)), Component.translatable("horizonui.menu.options")));
+                button -> this.minecraft.setScreenAndShow(new OptionsScreen(this, this.minecraft.options)), Component.translatable("horizonui.menu.options")));
 
         headerLayout.add(new ImageButton(0, 0, 16, 16, EXIT_TEXTURE,
                 button -> this.minecraft.stop(), Component.translatable("horizonui.menu.close")));
@@ -221,7 +222,7 @@ public class TitleScreen extends Screen {
         }
 
         ImageButton feedbackButton = new ImageButton(0, 0, 65, 16, FEEDBACK_TEXTURE, button -> {
-            Util.getPlatform().openUri("https://github.com/nokarin-dev/HorizonUI/issues");
+            Blaze3D.openUri(URI.create("https://github.com/nokarin-dev/HorizonUI/issues"));
         }, Component.translatable("horizonui.menu.feedback"));
 
         ImageButton cleanButton = new ImageButton(0, 0, 16, 16, CLEAN_TEXTURE,

@@ -438,7 +438,7 @@ public class DiscordRpc {
                 activity = "Sleeping";
             } else if (mc.gui.screen() != null) {
                 activity = detectScreenActivity();
-            } else if (player.swinging) {
+            } else if (player.isSwinging()) {
                 String item = player.getMainHandItem().getItem().toString().toLowerCase();
                 if (item.contains("pickaxe") || item.contains("shovel")) miningTicks = 10;
                 else if (item.contains("axe") && !item.contains("pick")) activity = "Chopping Wood";
