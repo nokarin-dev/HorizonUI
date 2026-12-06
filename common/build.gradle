@@ -2,6 +2,9 @@ plugins {
     id 'architectury-plugin'
 }
 
+// Stonecutter 0.10 evaluates version projects before the root allprojects block.
+apply plugin: 'java'
+
 apply from: rootProject.file('gradle/mc-version.gradle')
 apply from: rootProject.file('gradle/distribution-channel.gradle')
 configureDistributionChannel(project)

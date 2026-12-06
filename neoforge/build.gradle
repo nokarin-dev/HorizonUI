@@ -4,6 +4,9 @@ plugins {
     id 'com.hypherionmc.modutils.modpublisher'
 }
 
+// Stonecutter 0.10 evaluates version projects before the root allprojects block.
+apply plugin: 'java'
+
 apply from: rootProject.file('gradle/mc-version.gradle')
 applyLoomPlugin(project)
 apply from: rootProject.file('gradle/minecraft-deps.gradle')
